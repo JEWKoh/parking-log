@@ -3,15 +3,6 @@
  * Tests compile against these. At run time the modules do not exist yet, so the tests fail
  * with "Cannot find module". Delete each block (or this whole file) when the real module lands.
  */
-declare module '@/shared/fake-data' {
-  declare const brand: unique symbol;
-  /** One in-memory store shared by the fake building and parking repositories. */
-  export interface FakeData {
-    readonly [brand]: true;
-  }
-  export function createFakeData(): FakeData;
-}
-
 declare module '@/shared/services' {
   import type { ReactElement, ReactNode } from 'react';
   import type { BuildingService } from '@/features/buildings/types';
@@ -34,33 +25,6 @@ declare module '@/shared/components/app-cover' {
   import type { ReactElement, ReactNode } from 'react';
   /** Covers its children with a neutral screen (testID "privacy-cover") while the app is not active. */
   export function AppCover(props: { children: ReactNode }): ReactElement;
-}
-
-declare module '@/features/buildings' {
-  import type { BuildingService, BuildingServiceDeps } from '@/features/buildings/types';
-  export * from '@/features/buildings/types';
-  export function createBuildingService(deps: BuildingServiceDeps): BuildingService;
-}
-
-declare module '@/features/buildings/sqlite-repository' {
-  import type { Databases } from '@/shared/db/types';
-  import type { BuildingRepository } from '@/features/buildings/types';
-  export function createSqliteBuildingRepository(
-    databases: Pick<Databases, 'write' | 'read'>,
-  ): BuildingRepository;
-}
-
-declare module '@/features/buildings/fake-repository' {
-  import type { FakeData } from '@/shared/fake-data';
-  import type { BuildingRepository } from '@/features/buildings/types';
-  export function createFakeBuildingRepository(data: FakeData): BuildingRepository;
-}
-
-declare module '@/features/buildings/rows' {
-  import type { Building, Zone } from '@/features/buildings/types';
-  /** Throws when a value has the wrong type or length. */
-  export function parseZoneRow(row: unknown): Zone;
-  export function parseBuildingRow(row: unknown): Omit<Building, 'zones' | 'lastUsedAt'>;
 }
 
 declare module '@/features/parking' {
