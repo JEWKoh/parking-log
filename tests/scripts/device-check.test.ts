@@ -1,0 +1,296 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { buildLevelOptions } from '@/features/parking';
+
+const root = join(__dirname, '..', '..');
+
+// ---------------------------------------------------------------------------------------------
+// Source text: every string a user can see or a test tool can address.
+// ---------------------------------------------------------------------------------------------
+
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return walk(path);
+    return /\.tsx?$/.test(name) ? [path] : [];
+  });
+}
+
+/** String and template literals of one source file. Comments are skipped. */
+function literals(source: string): string[] {
+  const found: string[] = [];
+  let i = 0;
+  while (i < source.length) {
+    const char = source[i]!;
+    if (char === '/' && source[i + 1] === '/') {
+      while (i < source.length && source[i] !== '\n') i += 1;
+    } else if (char === '/' && source[i + 1] === '*') {
+      const end = source.indexOf('*/', i + 2);
+      i = end < 0 ? source.length : end + 2;
+    } else if (char === "'" || char === '"' || char === '`') {
+      let text = '';
+      i += 1;
+      let depth = 0;
+      while (i < source.length) {
+        const next = source[i]!;
+        if (next === '\\') {
+          text += source[i + 1] ?? '';
+          i += 2;
+          continue;
+        }
+        if (char === '`' && next === '$' && source[i + 1] === '{') {
+          depth += 1;
+          text += '${';
+          i += 2;
+          continue;
+        }
+        if (depth > 0) {
+          if (next === '{') depth += 1;
+          if (next === '}') depth -= 1;
+          text += next;
+          i += 1;
+          continue;
+        }
+        if (next === char) break;
+        if (next === '\n' && char !== '`') break;
+        text += next;
+        i += 1;
+      }
+      found.push(text);
+      i += 1;
+    } else {
+      i += 1;
+    }
+  }
+  return found;
+}
+
+/** Text written directly between JSX tags. */
+function jsxText(source: string): string[] {
+  return [...source.matchAll(/>\s*([A-Za-z][^<>{}=;\n]*?)\s*</g)].map((match) => match[1]!);
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+interface SourceText {
+  exact: Set<string>;
+  /** Template literals as case-insensitive patterns, "${...}" standing for any text. */
+  patterns: RegExp[];
+}
+
+function collectSourceText(): SourceText {
+  const exact = new Set<string>();
+  const patterns: RegExp[] = [];
+  const texts = walk(join(root, 'src')).flatMap((file) => {
+    const source = readFileSync(file, 'utf8');
+    return [...literals(source), ...jsxText(source)];
+  });
+  for (const text of texts) {
+    if (!text.includes('${')) {
+      exact.add(text.toLowerCase());
+      continue;
+    }
+    const parts = text.split(/\$\{[^}]*\}/);
+    if (parts.join('').trim() === '') continue;
+    patterns.push(new RegExp(`^${parts.map(escapeRegExp).join('.+')}$`, 'i'));
+  }
+  // Level rows are generated from a list, not written as literals.
+  for (const option of buildLevelOptions(['B1'])) exact.add(option.label.toLowerCase());
+  return { exact, patterns };
+}
+
+/** Maestro reads a selector as a case-insensitive regular expression. The flow only escapes characters. */
+function literalOf(selector: string): string {
+  return selector.replace(/\\(.)/g, '$1');
+}
+
+/** True when the shown text, or each part of a ", " joined line such as "Level 3A, Lot 12", is in src. */
+function inSource(text: string, source: SourceText): boolean {
+  const lower = text.toLowerCase();
+  if (source.exact.has(lower) || source.patterns.some((pattern) => pattern.test(text))) return true;
+  const parts = text.split(', ');
+  return parts.length > 1 && parts.every((part) => inSource(part, source));
+}
+
+// ---------------------------------------------------------------------------------------------
+// A reader for the small part of YAML that the flow uses.
+// ---------------------------------------------------------------------------------------------
+
+interface Step {
+  command: string;
+  /** The inline value, or the entries of a nested block. */
+  value: string | Record<string, string>;
+}
+
+function unquote(text: string): string {
+  const trimmed = text.trim();
+  const quoted = /^"(.*)"$|^'(.*)'$/.exec(trimmed);
+  return quoted ? (quoted[1] ?? quoted[2] ?? '') : trimmed;
+}
+
+function readFlow(text: string): { header: Record<string, string>; steps: Step[] } {
+  const [headerText = '', stepsText = ''] = text.split(/^---\s*$/m);
+  const header: Record<string, string> = {};
+  for (const line of headerText.split('\n')) {
+    const match = /^([A-Za-z]\w*):\s*(.*)$/.exec(line);
+    if (match) header[match[1]!] = unquote(match[2]!);
+  }
+  const steps: Step[] = [];
+  for (const line of stepsText.split('\n')) {
+    if (/^\s*(#.*)?$/.test(line)) continue;
+    const item = /^- ([A-Za-z]+):?\s*(.*)$/.exec(line);
+    if (item) {
+      const value = unquote(item[2]!);
+      steps.push({ command: item[1]!, value: line.includes(':') && value === '' ? {} : value });
+      continue;
+    }
+    const nested = /^\s+([A-Za-z]+):\s*(.*)$/.exec(line);
+    const last = steps[steps.length - 1];
+    if (nested && last && typeof last.value === 'object') last.value[nested[1]!] = unquote(nested[2]!);
+    else throw new Error(`Unreadable line in the flow: ${line}`);
+  }
+  return { header, steps };
+}
+
+/** The texts and ids a step looks for on screen. */
+function targetsOf(step: Step): { kind: 'text' | 'id'; value: string }[] {
+  if (!['tapOn', 'assertVisible', 'scrollUntilVisible'].includes(step.command)) return [];
+  if (typeof step.value === 'string') return [{ kind: 'text', value: step.value }];
+  const out: { kind: 'text' | 'id'; value: string }[] = [];
+  for (const [key, value] of Object.entries(step.value)) {
+    if (key === 'text' || key === 'element') out.push({ kind: 'text', value });
+    if (key === 'id') out.push({ kind: 'id', value });
+  }
+  return out;
+}
+
+const flowText = readFileSync(join(root, '.maestro', 'main-flow.yaml'), 'utf8');
+const flow = readFlow(flowText);
+const source = collectSourceText();
+
+describe('Maestro flow', () => {
+  it('T-CI-012: starts clean, uses only text and ids that exist in src, runs the seven actions in order and names screenshots with MODE', () => {
+    // The parser reads the flow.
+    expect(flow.steps.length).toBeGreaterThan(20);
+
+    // Started from an empty app, for the app in app.json.
+    const appJson = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')) as { expo: { android: { package: string } } };
+    expect(flow.header['appId']).toBe(appJson.expo.android.package);
+    expect(flow.steps[0]).toEqual({ command: 'launchApp', value: { clearState: 'true' } });
+
+    // Every selector exists in src.
+    const missing: string[] = [];
+    for (const step of flow.steps) {
+      for (const target of targetsOf(step)) {
+        const text = literalOf(target.value);
+        if (!inSource(text, source)) missing.push(`${step.command} ${target.kind} "${text}"`);
+      }
+    }
+    expect(missing).toEqual([]);
+
+    // Typed text goes into a labelled field that was tapped just before.
+    const fieldLabels = new Set(
+      walk(join(root, 'src')).flatMap((file) =>
+        [...readFileSync(file, 'utf8').matchAll(/<TextField[^>]*?\blabel="([^"]+)"/gs)].map((match) => match[1]!.toLowerCase()),
+      ),
+    );
+    expect(fieldLabels.has('filter buildings')).toBe(true);
+    let lastTap: string | null = null;
+    for (const step of flow.steps) {
+      if (step.command === 'tapOn') lastTap = typeof step.value === 'string' ? literalOf(step.value) : null;
+      if (step.command === 'inputText') {
+        expect({ typedInto: lastTap, labelled: fieldLabels.has((lastTap ?? '').toLowerCase()) }).toEqual({
+          typedInto: lastTap,
+          labelled: true,
+        });
+        expect(step.value).not.toBe('');
+      }
+    }
+
+    // The building is added by tapping the "Add <name>" action for the name that was typed.
+    const typed = flow.steps.find((step) => step.command === 'inputText' && lastTapBefore(step) === 'Filter buildings');
+    expect(typed).toBeDefined();
+    const addAction = `Add ${String(typed?.value)}`;
+
+    // The seven actions, in order.
+    const order = [
+      ['add a building', tapIndex(addAction)],
+      ['choose a level', tapIndex('Choose level')],
+      ['enter a lot', inputAfterTap('Lot number')],
+      ['save', tapIndex('Save')],
+      ['edit', visibleIndex('Edit parking')],
+      ['delete', visibleIndex('Delete this parking?')],
+      ['set Home', tapIndex('Set as Home')],
+      ['delete all my data', tapIndex('Delete all my data')],
+      ['confirm delete all', tapIndex('Delete everything')],
+    ] as const;
+    expect(order.filter(([, index]) => index < 0).map(([name]) => name)).toEqual([]);
+    const indexes = order.map(([, index]) => index);
+    expect(indexes).toEqual([...indexes].sort((a, b) => a - b));
+    expect(new Set(indexes).size).toBe(indexes.length);
+
+    // Screenshots carry the mode, so the light and dark runs keep separate files.
+    const shots = flow.steps.filter((step) => step.command === 'takeScreenshot');
+    expect(shots.length).toBeGreaterThanOrEqual(4);
+    for (const shot of shots) expect(String(shot.value)).toContain('${MODE}');
+    expect(new Set(shots.map((shot) => shot.value)).size).toBe(shots.length);
+  });
+});
+
+function lastTapBefore(target: Step): string | null {
+  let last: string | null = null;
+  for (const step of flow.steps) {
+    if (step === target) return last;
+    if (step.command === 'tapOn' && typeof step.value === 'string') last = literalOf(step.value);
+  }
+  return last;
+}
+
+function tapIndex(text: string): number {
+  return flow.steps.findIndex((step) => step.command === 'tapOn' && typeof step.value === 'string' && literalOf(step.value).toLowerCase() === text.toLowerCase());
+}
+
+function visibleIndex(text: string): number {
+  return flow.steps.findIndex(
+    (step) => step.command === 'assertVisible' && typeof step.value === 'string' && literalOf(step.value).toLowerCase() === text.toLowerCase(),
+  );
+}
+
+function inputAfterTap(field: string): number {
+  const tap = tapIndex(field);
+  return tap >= 0 && flow.steps[tap + 1]?.command === 'inputText' ? tap + 1 : -1;
+}
+
+describe('device-check workflow', () => {
+  const workflow = readFileSync(join(root, '.github', 'workflows', 'device-check.yml'), 'utf8');
+
+  it('T-CI-013: runs on pull_request and workflow_dispatch, uploads screenshots always and keeps the Gradle result', () => {
+    expect(workflow).toMatch(/^on:\n\s+pull_request:/m);
+    expect(workflow).toMatch(/^\s+workflow_dispatch:/m);
+    expect(workflow).toMatch(/^name: Device check$/m);
+    expect(workflow).toMatch(/^permissions:\s*\n\s+contents:\s*read\b/m);
+
+    // Not a required check: no list of required checks in the repository names it.
+    for (const file of ['.github/dependabot.yml', '.github/workflows/ci.yml']) {
+      expect(readFileSync(join(root, file), 'utf8')).not.toMatch(/device-check/i);
+    }
+    expect(existsSync(join(root, '.github', 'rulesets'))).toBe(false);
+
+    // Light and dark runs, then screenshots uploaded even after a failure.
+    expect(workflow).toMatch(/uimode night no[\s\S]*-e MODE=light/);
+    expect(workflow).toMatch(/uimode night yes[\s\S]*-e MODE=dark/);
+    expect(workflow).toMatch(/if: always\(\)[^\n]*\n\s+with:\n\s+name: device-check-screenshots\n\s+path: screenshots/);
+
+    // The Gradle step keeps its exit code, shows the error and uploads the log.
+    expect(workflow).toContain('./gradlew assembleRelease');
+    expect(workflow).toMatch(/code=\$\?/);
+    expect(workflow).toContain('What went wrong');
+    expect(workflow).toContain('::error');
+    expect(workflow).toMatch(/exit "\$code"/);
+    expect(workflow).toMatch(/if: always\(\)[^\n]*\n\s+with:\n\s+name: [\w-]*gradle-log\n\s+path: gradle-build\.log/);
+    expect(workflow).not.toMatch(/\benv\b\s*(\||$)|\bprintenv\b|\bset -x\b/m);
+  });
+});
