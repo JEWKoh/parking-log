@@ -608,6 +608,14 @@ Tests: T-UI-010
 Scenarios: SC-UI-09a
 Tests: T-UI-011
 
+### F-UI-10: Header follows the colour mode   (Part 1)
+
+- R1. WHILE the system is in dark mode THE home screen header SHALL use the dark surface colour as background, the dark divider colour as bottom border and the dark text colour for its title.
+- R2. WHILE the system is in light mode THE home screen header SHALL use the light surface, divider and text colours.
+
+Scenarios: SC-UI-10a, SC-UI-10b
+Tests: T-UI-012, T-UI-013
+
 ### NF-UI-03: Touch targets and labels   (Part 1)
 
 - R1. EVERY button SHALL be at least 48 dp high and wide and every button and image SHALL have an accessibility label.
@@ -769,7 +777,7 @@ Tests: T-ICON-001, T-ICON-002, T-ICON-003, T-ICON-004, T-ICON-005
 
 ### NF-CI-13: The device check updates the Android command-line tools   (Part 1)
 
-- R1. THE device-check workflow SHALL update the Android command-line tools in a step named "Update the Android command-line tools" before the emulator step, so the emulator packages install completely.
+- R1. THE device-check workflow SHALL update the Android command-line tools in a step named "Update the Android command-line tools" before the emulator step, so the emulator packages install completely. The step SHALL NOT compare the sdkmanager version, because the new `latest` is the Android CLI with its own version numbers (1.1.x). The proof that the tools work is that the emulator starts.
 - R2. THE workflow SHALL stay out of every required check list and SHALL NOT use `continue-on-error`.
 - R3. THE flow SHALL pass in light and in dark mode, and the workflow SHALL upload the screenshots as an artifact.
 

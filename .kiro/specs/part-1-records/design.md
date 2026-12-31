@@ -305,6 +305,8 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-UI-009 | F-UI-07 | SC-UI-07b | component | Only the first message is announced, once |
 | T-UI-010 | F-UI-08 | SC-UI-08a | component | The home screen declares a header titled "Parking" |
 | T-UI-011 | F-UI-09 | SC-UI-09a | component | The empty state fills the space above the button and centres its content |
+| T-UI-012 | F-UI-10 | SC-UI-10a | component | In dark mode the header uses the dark surface, divider and text colours |
+| T-UI-013 | F-UI-10 | SC-UI-10b | component | In light mode the header uses the light surface, divider and text colours |
 | T-UI-004 | NF-UI-03 | SC-UI-03a | component | All buttons on the screens have a label and a minimum 48 dp target |
 | T-UI-005 | NF-UI-04 | SC-UI-04a | script | No raw colour literal exists outside src/shared/theme |
 | T-UI-006 | NF-UI-05 | SC-UI-05a | component | The tab bar shows no Trends tab |
@@ -329,7 +331,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-CI-015 | NF-CI-11 | SC-CI-11b | script | The device check's Gradle step pipes through tee and keeps the exit code |
 | T-CI-016 | NF-CI-12 | SC-CI-12a | script | The build job greps the generated MainActivity.kt for setRecentsScreenshotEnabled(false) |
 | T-CI-013 | NF-CI-11 | SC-CI-11a | script | The device check runs on pull_request and workflow_dispatch, uploads screenshots with if: always() and keeps the Gradle exit code, error annotation and log |
-| T-CI-017 | NF-CI-13 | SC-CI-13a | script | The device check has the step "Update the Android command-line tools" before the emulator step, installing cmdline-tools 19.0 and latest, testing avdmanager, extending the path, and failing when the sdkmanager version did not change (the new latest is the Android CLI and reports 1.1.x, not 19.0) |
+| T-CI-017 | NF-CI-13 | SC-CI-13a | script | The device check has the step "Update the Android command-line tools" before the emulator step, installing cmdline-tools 19.0 and latest, testing avdmanager, extending the path, and not comparing any sdkmanager version (the new latest is the Android CLI and reports 1.1.x; the emulator starting is the proof) |
 | T-CI-018 | NF-CI-13 | SC-CI-13b | script | The device check has no continue-on-error, runs on pull_request and uploads the screenshots |
 | T-ICON-001 | F-ICON-01 | SC-ICON-01a | config | The six icon files are 1024 by 1024 px |
 | T-ICON-002 | F-ICON-01 | SC-ICON-01b | config | The three iPhone icons have no transparent pixel |

@@ -55,6 +55,18 @@ Feature: Screens
     When the home screen opens
     Then its header reads "Parking"
 
+  @F-UI-10 @SC-UI-10a
+  Scenario: Header in dark mode
+    Given the system is in dark mode
+    When the home screen opens
+    Then the header uses the dark surface, divider and text colours
+
+  @F-UI-10 @SC-UI-10b
+  Scenario: Header in light mode
+    Given the system is in light mode
+    When the home screen opens
+    Then the header uses the light surface, divider and text colours
+
   @F-UI-09 @SC-UI-09a
   Scenario: Empty state is centred
     Given no parking is saved

@@ -101,6 +101,7 @@ Feature: Continuous integration checks
     When .github/workflows/device-check.yml is read
     Then the step "Update the Android command-line tools" installs cmdline-tools 19.0 and latest and puts avdmanager on the path
     And it comes before the emulator step
+    And it does not compare the sdkmanager version
 
   @NF-CI-13 @SC-CI-13b
   Scenario: The device check stays optional and keeps its screenshots
