@@ -182,6 +182,29 @@ Tests: T-LEVEL-007, T-LEVEL-008
 Scenarios: SC-LEVEL-05a
 Tests: T-LEVEL-009
 
+### F-LEVEL-06: Group headings in the level list   (Part 1)
+
+- R1. THE level list SHALL show a small heading above each group of options: "Used here" for the levels used before at the building, "Open air", "Basement", "Levels" for 1 to 21, and "Other".
+- R2. WHEN no level was used before at the building THE list SHALL NOT show the "Used here" heading.
+
+Scenarios: SC-LEVEL-06a, SC-LEVEL-06b
+Tests: T-LEVEL-010, T-LEVEL-011
+
+### F-LEVEL-07: Typed levels are saved in capitals   (Part 1)
+
+- R1. WHEN a parking is saved THE system SHALL save the level in capitals with every run of spaces reduced to one space, so "3a" and "3A" are the same level.
+- R2. THE system SHALL apply the length limit to the level after this change.
+
+Scenarios: SC-LEVEL-07a, SC-LEVEL-07b
+Tests: T-LEVEL-012, T-LEVEL-013
+
+### F-LEVEL-08: The A and B choice stays on one line   (Part 1)
+
+- R1. WHILE the text size is normal and the screen is 390 dp wide THE none, A and B choice SHALL stay on one line.
+
+Scenarios: SC-LEVEL-08a
+Tests: T-LEVEL-014
+
 
 ## Parkings
 
@@ -234,7 +257,7 @@ Tests: T-PARK-013, T-PARK-014
 ### F-PARK-07: Parking list   (Part 1)
 
 - R1. THE list SHALL group parkings by month, newest first, and within a day newest added first.
-- R2. EACH row SHALL show the building name, then zone, level and lot (for example "Green Zone, B2, Lot 145"), and the date (for example "Thu 31 Dec 2026").
+- R2. EACH row SHALL show the building name, then zone, level and lot (for example "Green Zone, B2, Lot 145"; numbered levels follow F-PARK-12), and the date (for example "Thu 31 Dec 2026").
 - R3. WHEN the user taps a row THE app SHALL open it for editing.
 
 Scenarios: SC-PARK-07a, SC-PARK-07b, SC-PARK-07c
@@ -261,6 +284,22 @@ Tests: T-PARK-019, T-PARK-020
 
 Scenarios: SC-PARK-10a
 Tests: T-PARK-021
+
+### F-PARK-11: Save reports every problem   (Part 1)
+
+- R1. IF more than one field is invalid THEN THE system SHALL refuse the parking, returning E_VALIDATION, and SHALL list every problem with its field.
+- R2. THE first problem in the list SHALL be the one that F-PARK-10 puts first.
+
+Scenarios: SC-PARK-11a
+Tests: T-PARK-022
+
+### F-PARK-12: Numbered levels read "Level 3A" in the list   (Part 1)
+
+- R1. WHEN a row shows a level from 1 to 21, with or without A or B, THE list SHALL write it as "Level 3A" (for example "Level 3A, Lot 12") and the spoken label SHALL use the same words.
+- R2. THE list SHALL NOT change the wording of basement levels, Open air and typed levels.
+
+Scenarios: SC-PARK-12a, SC-PARK-12b
+Tests: T-PARK-023, T-PARK-024
 
 
 ## Date
@@ -541,6 +580,28 @@ Tests: T-UI-001
 
 Scenarios: SC-UI-02a, SC-UI-02b
 Tests: T-UI-002, T-UI-003
+
+### F-UI-07: All validation messages at once   (Part 1)
+
+- R1. WHEN the user saves a form with several invalid fields THE form SHALL show every message at once, each next to its own field.
+- R2. THE form SHALL announce the first message, in the order building, zone, level, lot number, date, to screen readers and SHALL NOT announce the others.
+
+Scenarios: SC-UI-07a, SC-UI-07b
+Tests: T-UI-008, T-UI-009
+
+### F-UI-08: Home screen title   (Part 1)
+
+- R1. THE home screen SHALL show the title "Parking" as its header.
+
+Scenarios: SC-UI-08a
+Tests: T-UI-010
+
+### F-UI-09: Empty state is centred   (Part 1)
+
+- R1. WHILE no parking is saved THE empty state SHALL be centred in the space above the "Add parking" button.
+
+Scenarios: SC-UI-09a
+Tests: T-UI-011
 
 ### NF-UI-03: Touch targets and labels   (Part 1)
 

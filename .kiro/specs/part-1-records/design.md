@@ -21,7 +21,7 @@ Names are the plan; the code may refine them without changing the behaviour in r
 | Module | Exports | Callers | F-IDs |
 |---|---|---|---|
 | buildings | `createBuildingService`, `useBuildings`, `useBuildingActions`, `Building`, `Zone`, `BuildingRepository` | screens, parking | F-BLD-01 to 05, F-ZONE-01 to 04, F-HOME-01 to 03 |
-| parking | `createParkingService`, `useParkings`, `useParkingForm`, `buildLevelOptions`, `Parking`, `ParkingRepository`, `deleteAllData` | screens | F-PARK-01 to 10, F-LEVEL-01 to 05, F-DATE-01 to 04, F-ZONE-05, F-DATA-01 |
+| parking | `createParkingService`, `useParkings`, `useParkingForm`, `buildLevelOptions`, `Parking`, `ParkingRepository`, `deleteAllData` | screens | F-PARK-01 to 12, F-LEVEL-01 to 08, F-DATE-01 to 04, F-ZONE-05, F-DATA-01 |
 | shared/db | `openDatabases`, `startAgain`, `Database`, `runMigrations` | repositories, app root | F-DB-01 to 12 |
 
 ## 3. Errors (only codes Part 1 can emit)
@@ -69,6 +69,9 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | F-LEVEL-03 | Split levels A and B | features/level.feature | 1 |
 | F-LEVEL-04 | Other level | features/level.feature | 1 |
 | F-LEVEL-05 | Level is required | features/level.feature | 1 |
+| F-LEVEL-06 | Group headings in the level list | features/level.feature | 1 |
+| F-LEVEL-07 | Typed levels are saved in capitals | features/level.feature | 1 |
+| F-LEVEL-08 | The A and B choice stays on one line | features/level.feature | 1 |
 | F-PARK-01 | Create a parking | features/park.feature | 1 |
 | F-PARK-02 | Edit a parking | features/park.feature | 1 |
 | F-PARK-03 | Delete a parking | features/park.feature | 1 |
@@ -79,6 +82,8 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | F-PARK-08 | Save once | features/park.feature | 1 |
 | F-PARK-09 | Unsaved changes | features/park.feature | 1 |
 | F-PARK-10 | Check order | features/park.feature | 1 |
+| F-PARK-11 | Save reports every problem | features/park.feature | 1 |
+| F-PARK-12 | Numbered levels read "Level 3A" in the list | features/park.feature | 1 |
 | F-DATE-01 | Date defaults to today | features/date.feature | 1 |
 | F-DATE-02 | No future date | features/date.feature | 1 |
 | F-DATE-03 | Date window of 60 days | features/date.feature | 1 |
@@ -112,6 +117,9 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | NF-SEC-13 | Android recents screenshot is off | features/sec.feature | 1 |
 | F-UI-01 | Empty state | features/ui.feature | 1 |
 | F-UI-02 | Validation messages | features/ui.feature | 1 |
+| F-UI-07 | All validation messages at once | features/ui.feature | 1 |
+| F-UI-08 | Home screen title | features/ui.feature | 1 |
+| F-UI-09 | Empty state is centred | features/ui.feature | 1 |
 | NF-UI-03 | Touch targets and labels | features/ui.feature | 1 |
 | NF-UI-04 | Theme in one file | features/ui.feature | 1 |
 | NF-UI-05 | Two-tab shell without Trends | features/ui.feature | 1 |
@@ -183,6 +191,11 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-LEVEL-007 | F-LEVEL-04 | SC-LEVEL-04a | service | An Other level of 20 characters is accepted and 21 is refused |
 | T-LEVEL-008 | F-LEVEL-04 | SC-LEVEL-04b | component | Picking Other shows the text field |
 | T-LEVEL-009 | F-LEVEL-05 | SC-LEVEL-05a | service | A parking with no level is refused |
+| T-LEVEL-010 | F-LEVEL-06 | SC-LEVEL-06a | component | The level list has the headings Used here, Open air, Basement, Levels and Other above their groups |
+| T-LEVEL-011 | F-LEVEL-06 | SC-LEVEL-06b | component | With no level used before there is no Used here heading |
+| T-LEVEL-012 | F-LEVEL-07 | SC-LEVEL-07a | service | Levels "3a", " 3A " and "3A" are saved as "3A" and "mezzanine  2" as "MEZZANINE 2" |
+| T-LEVEL-013 | F-LEVEL-07 | SC-LEVEL-07b | service | The 20 character limit applies after repeated spaces are reduced |
+| T-LEVEL-014 | F-LEVEL-08 | SC-LEVEL-08a | component | At 390 dp and normal text size the none, A and B choice does not wrap and shares the width |
 | T-PARK-001 | F-PARK-01 | SC-PARK-01a | service | A valid parking is stored with building, zone, level, lot, date, id and created time |
 | T-PARK-002 | F-PARK-01 | SC-PARK-01b | contract | The SQLite repository and the fake create, read and list parkings the same way |
 | T-PARK-003 | F-PARK-02 | SC-PARK-02a | service | An edit keeps the id and changes the values |
@@ -204,6 +217,9 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-PARK-019 | F-PARK-09 | SC-PARK-09a | component | Leaving with changes asks for confirmation |
 | T-PARK-020 | F-PARK-09 | SC-PARK-09b | component | Leaving without changes does not ask |
 | T-PARK-021 | F-PARK-10 | SC-PARK-10a | service | Shape checks run before the zone rules |
+| T-PARK-022 | F-PARK-11 | SC-PARK-11a | service | A parking with a missing building, level and lot is refused with all three problems listed, level first |
+| T-PARK-023 | F-PARK-12 | SC-PARK-12a | component | A row for level 3A reads "Level 3A, Lot 12" and its spoken label says the same |
+| T-PARK-024 | F-PARK-12 | SC-PARK-12b | component | Rows for B2, Open air and a typed level keep their wording |
 | T-DATE-001 | F-DATE-01 | SC-DATE-01a | service | The default date is today's local date |
 | T-DATE-002 | F-DATE-01 | SC-DATE-01b | service | At 00:30 local time in UTC+8 the date is the local day, not the UTC day |
 | T-DATE-003 | F-DATE-02 | SC-DATE-02a | service | Tomorrow is refused and today is accepted |
@@ -274,6 +290,10 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-UI-001 | F-UI-01 | SC-UI-01a | component | An empty database shows the sentence and the button |
 | T-UI-002 | F-UI-02 | SC-UI-02a | component | An empty lot shows "Enter the lot number" beside the field |
 | T-UI-003 | F-UI-02 | SC-UI-02b | component | Validation messages are announced as alerts |
+| T-UI-008 | F-UI-07 | SC-UI-07a | component | Saving an empty form shows the building, level and lot messages at once, each beside its field |
+| T-UI-009 | F-UI-07 | SC-UI-07b | component | Only the first message is announced, once |
+| T-UI-010 | F-UI-08 | SC-UI-08a | component | The home screen declares a header titled "Parking" |
+| T-UI-011 | F-UI-09 | SC-UI-09a | component | The empty state fills the space above the button and centres its content |
 | T-UI-004 | NF-UI-03 | SC-UI-03a | component | All buttons on the screens have a label and a minimum 48 dp target |
 | T-UI-005 | NF-UI-04 | SC-UI-04a | script | No raw colour literal exists outside src/shared/theme |
 | T-UI-006 | NF-UI-05 | SC-UI-05a | component | The tab bar shows no Trends tab |

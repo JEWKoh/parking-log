@@ -106,3 +106,14 @@ Depends on: Batch 1.7
 | K-1.8.1 | docs | Requirements, scenarios, design tables, SPEC.md, SECURITY.md and D-28 | NF-SEC-12, NF-SEC-13 | - |
 | K-1.8.2 | test | Failing tests: cover over an open sheet, MainActivity recents call and no FLAG_SECURE, empty taskAffinity | NF-SEC-12, NF-SEC-13 | T-SEC-025..027 |
 | K-1.8.3 | fix | Shared inactive state for the sheet cover, MainActivity mod and taskAffinity in the config plugin | NF-SEC-12, NF-SEC-13 | T-SEC-025..027 |
+
+## Batch 1.9: Review fixes, form and list details      Services touched: docs, tests, parking, screens
+
+Covers: F-LEVEL-06 to F-LEVEL-08, F-PARK-11, F-PARK-12, F-UI-07 to F-UI-09
+Depends on: Batch 1.8
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.9.1 | docs | Requirements, scenarios, design tables, SPEC.md and UIUX.md | F-LEVEL-06..08, F-PARK-11, F-PARK-12, F-UI-07..09 | - |
+| K-1.9.2 | test | Failing tests: all messages at once, level headings, one-line A and B choice, "Level 3A" wording, capitals, home title, centred empty state | F-LEVEL-06..08, F-PARK-11, F-PARK-12, F-UI-07..09 | T-LEVEL-010..014, T-PARK-022..024, T-UI-008..011 |
+| K-1.9.3 | fix | Problem list on AppError, quiet field errors with one announcement, group headings, level normalisation, one-line suffix choice, list wording, home header, centred empty state | F-LEVEL-06..08, F-PARK-11, F-PARK-12, F-UI-07..09 | T-LEVEL-010..014, T-PARK-022..024, T-UI-008..011 |

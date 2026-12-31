@@ -89,11 +89,11 @@ Each value is defined here once. Code names each constant in one file (`src/shar
 | E_IMAGE | A picked image cannot be decoded (Part 2) | "That photo could not be used. Please choose another." |
 | E_PHOTO_LIMIT | A fourth photo was added (Part 2) | "A parking can hold up to 3 photos." |
 
-Check order when saving a parking: shape and length of each field (building, level, lot number), then existence of building and zone, then the zone rules, then the date window, then the write. Fail fast: nothing is written before every check passes.
+Check order when saving a parking: shape and length of each field (building, level, lot number), then existence of building and zone, then the zone rules, then the date window, then the write. Nothing is written before every check passes. The checks do not stop at the first problem: an E_VALIDATION error carries the first problem as its field and message and lists every problem (field and message) in the same order, so the form can show all of them at once. A missing or unknown building stops the checks that need it (zone), and an unknown building is still E_NOT_FOUND when no field has a problem.
 
 ### 4.3 Level options
 
-Dropdown order: levels used before at this building (most recent first, at most 5, no repeats); "Open air"; basements B1, B2, B2M, B3, B4, B5; levels 1 to 21; "Other", which asks for the level as printed on the sign (at most 20 characters). For levels 1 to 21 a small choice beside the dropdown offers none, A or B and the value is saved as one string such as "3A". "Open air" is saved as OPEN_AIR.
+Dropdown order: levels used before at this building (most recent first, at most 5, no repeats); "Open air"; basements B1, B2, B2M, B3, B4, B5; levels 1 to 21; "Other", which asks for the level as printed on the sign (at most 20 characters). For levels 1 to 21 a small choice beside the dropdown offers none, A or B and the value is saved as one string such as "3A". "Open air" is saved as OPEN_AIR. The list has a small heading above each group: "Used here" (hidden when empty), "Open air", "Basement", "Levels" and "Other". A level is saved in capitals with every run of spaces reduced to one ("3a" and "3A" are the same level, "mezzanine  2" is "MEZZANINE 2"); the limit of 20 characters applies after this change. Levels saved earlier are not rewritten.
 
 ### 4.4 Dates
 
@@ -403,10 +403,11 @@ Two tabs, "Parking" and "Trends", plus one add/edit screen. Until Part 3 there i
 ### 10.1 Parking (home)
 
 - Records grouped by month, newest first.
-- Each row: building name, then zone, level and lot (for example "Green Zone, B2, Lot 145"), the date (for example "Thu 31 Dec 2026") and the first photo thumbnail. If there are more photos, show the count.
+- Each row: building name, then zone, level and lot (for example "Green Zone, B2, Lot 145"; a numbered level reads "Level 3A", for example "Level 3A, Lot 12", and the spoken label uses the same words), the date (for example "Thu 31 Dec 2026") and the first photo thumbnail. If there are more photos, show the count.
 - One clear "Add parking" button within thumb reach.
 - Tapping a row opens it for editing.
-- Empty state: one short sentence and the "Add parking" button.
+- The screen has the header "Parking".
+- Empty state: one short sentence, centred in the space above the "Add parking" button, and the button.
 
 ### 10.2 Add / edit
 
@@ -415,6 +416,8 @@ Two tabs, "Parking" and "Trends", plus one add/edit screen. Until Part 3 there i
 - Each building in the list has an edit action: rename, set as Home or remove Home, and delete. A building used by any parking cannot be deleted; explain why.
 - **Zone dropdown** is shown only when the chosen building has zones, with "Add zone" as the last row. For a building without zones, a small "Add zone" action creates the first one. Each zone has an edit action: rename and delete. A zone in use cannot be deleted. Adding the first zone does not change old records, which keep no zone.
 - **Level dropdown**: see section 4.3. For levels 1 to 21 show a small choice beside the dropdown: none, A or B.
+- **Save** shows every problem at once, each beside its field, and announces the first one to screen readers.
+- The none, A and B choice stays on one line at normal text size on a 390 dp screen.
 - **Lot number** field beside the level. On small screens or large text they stack. If empty, the message is "Enter the lot number".
 - Changing the building clears zone, level and lot number.
 - Part 3 adds up to 3 chips (top levels). Tapping a chip fills zone and level. Never fill without a tap. Never suggest a lot number.
@@ -551,6 +554,9 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-LEVEL-03 | Split levels A and B | T-LEVEL-005, T-LEVEL-006 |
 | F-LEVEL-04 | Other level | T-LEVEL-007, T-LEVEL-008 |
 | F-LEVEL-05 | Level is required | T-LEVEL-009 |
+| F-LEVEL-06 | Group headings in the level list | T-LEVEL-010, T-LEVEL-011 |
+| F-LEVEL-07 | Typed levels are saved in capitals | T-LEVEL-012, T-LEVEL-013 |
+| F-LEVEL-08 | The A and B choice stays on one line | T-LEVEL-014 |
 | F-PARK-01 | Create a parking | T-PARK-001, T-PARK-002 |
 | F-PARK-02 | Edit a parking | T-PARK-003, T-PARK-004 |
 | F-PARK-03 | Delete a parking | T-PARK-005, T-PARK-006 |
@@ -561,6 +567,8 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-PARK-08 | Save once | T-PARK-018 |
 | F-PARK-09 | Unsaved changes | T-PARK-019, T-PARK-020 |
 | F-PARK-10 | Check order | T-PARK-021 |
+| F-PARK-11 | Save reports every problem | T-PARK-022 |
+| F-PARK-12 | Numbered levels read "Level 3A" in the list | T-PARK-023, T-PARK-024 |
 | F-DATE-01 | Date defaults to today | T-DATE-001, T-DATE-002 |
 | F-DATE-02 | No future date | T-DATE-003 |
 | F-DATE-03 | Date window of 60 days | T-DATE-004, T-DATE-005 |
@@ -594,6 +602,9 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | NF-SEC-13 | Android recents screenshot is off | T-SEC-026, T-SEC-027 |
 | F-UI-01 | Empty state | T-UI-001 |
 | F-UI-02 | Validation messages | T-UI-002, T-UI-003 |
+| F-UI-07 | All validation messages at once | T-UI-008, T-UI-009 |
+| F-UI-08 | Home screen title | T-UI-010 |
+| F-UI-09 | Empty state is centred | T-UI-011 |
 | NF-UI-03 | Touch targets and labels | T-UI-004 |
 | NF-UI-04 | Theme in one file | T-UI-005 |
 | NF-UI-05 | Two-tab shell without Trends | T-UI-006 |

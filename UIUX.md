@@ -95,10 +95,10 @@ Every component has the states below. Tests use hard data (an 80-character name,
 
 | Component | Empty | Loading | Error | Filled | Long content |
 |---|---|---|---|---|---|
-| Parking list | One sentence and "Add parking" | Plain row skeletons without motion | "Could not load your parkings." with a Try again button | Rows grouped by month | Building name wraps up to 2 lines then ends with an ellipsis; row grows with text size |
+| Parking list | One sentence centred above "Add parking"; header "Parking" | Plain row skeletons without motion | "Could not load your parkings." with a Try again button | Rows grouped by month | Building name wraps up to 2 lines then ends with an ellipsis; row grows with text size |
 | Building list sheet | "Type a name to add your first building." | Skeleton rows | Plain message with retry | Home row on top, buildings, filter box | Names wrap to 2 lines |
 | Zone list sheet | "Add zone" row only | Skeleton rows | Plain message with retry | Zones then "Add zone" | Names wrap |
-| Level dropdown | Placeholder text "Choose level" with visible label "Level" | n/a (local list) | Message beside the field | Selected value, A or B choice for 1 to 21 | Other text up to 20 characters wraps |
+| Level dropdown | Placeholder text "Choose level" with visible label "Level" | n/a (local list) | Message beside the field | Selected value, A or B choice for 1 to 21 on one line (none, A, B share the width, 390 dp, normal text). The list has small group headings: Used here (only when used levels exist), Open air, Basement, Levels, Other | Other text up to 20 characters wraps |
 | Lot field | Visible label "Lot number" | n/a | "Enter the lot number" beside the field with an error icon | Typed text | 20 characters fit; stacks below level at large text |
 | Date row | Today | n/a | Message beside the date | Date with previous and next buttons; next disabled on today | Date text wraps below the buttons at large text |
 | Save button | Enabled | Disabled with "Saving" while the write runs, blocks a second tap | Error message above the button | "Save" | Label wraps |
@@ -134,7 +134,8 @@ Rare and short. Allowed: a 150 ms fade for sheets and dialogs, a 100 ms press fe
 
 - WCAG 2.2 AA contrast as in section 2. Automated checks do not prove conformance and no compliance claim is made.
 - Every button, image and chart bar has an accessibility label and a role.
-- Validation messages are beside the field and announced as an alert.
+- Validation messages are beside the field and announced as an alert. When Save finds several problems, all are shown at once and only the first (building, zone, level, lot number, date) is announced.
+- List rows say "Level 3A" for numbered levels, in the text and in the spoken label.
 - Everything works without dragging. Reordering and swiping are not used.
 - The layout survives the largest system text and a 320 dp wide screen.
 - Words stay plain: "Add parking", "Save", "Delete", "Set home", "Add zone", "Enter the lot number". No "demo" wording and no invented names, addresses or testimonials.

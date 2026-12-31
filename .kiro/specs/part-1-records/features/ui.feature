@@ -38,3 +38,25 @@ Feature: Screens
     Given the system font scale is 2
     When the form is shown
     Then the lot number field is stacked under the level dropdown
+
+  @F-UI-07 @SC-UI-07a
+  Scenario: All messages at once
+    Given nothing is chosen on a new form
+    When the user presses Save
+    Then the messages for the building, the level and the lot number are shown at once, each beside its field
+
+  @F-UI-07 @SC-UI-07b
+  Scenario: Only the first message is announced
+    Given the form shows several messages
+    Then the first message is announced to screen readers and the others are not
+
+  @F-UI-08 @SC-UI-08a
+  Scenario: Home title
+    When the home screen opens
+    Then its header reads "Parking"
+
+  @F-UI-09 @SC-UI-09a
+  Scenario: Empty state is centred
+    Given no parking is saved
+    When the home screen opens
+    Then the sentence is centred in the space above the "Add parking" button

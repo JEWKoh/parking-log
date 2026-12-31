@@ -124,3 +124,20 @@ Feature: Parking records
     Given a building with zones
     When the user saves with no zone and a lot number of 25 characters
     Then the first error names the lot number
+
+  @F-PARK-11 @SC-PARK-11a
+  Scenario: Every problem is reported
+    When the user saves with no building, no level and no lot number
+    Then the result is E_VALIDATION listing the building, the level and the lot number, with the building first
+
+  @F-PARK-12 @SC-PARK-12a
+  Scenario: A numbered level reads Level 3A
+    Given a parking at "Mall One", level "3A", lot "12"
+    When the list shows it
+    Then the row and its spoken label read "Level 3A, Lot 12"
+
+  @F-PARK-12 @SC-PARK-12b
+  Scenario: Other levels keep their wording
+    Given parkings with level "B2", "Open air" and "MEZZANINE"
+    When the list shows them
+    Then the rows read "B2, Lot 12", "Open air, Lot 12" and "MEZZANINE, Lot 12"

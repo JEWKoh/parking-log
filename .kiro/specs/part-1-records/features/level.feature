@@ -56,3 +56,37 @@ Feature: Levels
   Scenario: Level is required
     When the user saves a parking with no level
     Then the result is E_VALIDATION for the level
+
+  @F-LEVEL-06 @SC-LEVEL-06a
+  Scenario: Group headings
+    Given "B2" was used at "Mall One"
+    When the user opens the Level dropdown
+    Then the headings "Used here", "Open air", "Basement", "Levels" and "Other" are shown above their groups
+
+  @F-LEVEL-06 @SC-LEVEL-06b
+  Scenario: No used levels, no Used here heading
+    Given no level was used before at "Mall One"
+    When the user opens the Level dropdown
+    Then the heading "Used here" is not shown
+
+  @F-LEVEL-07 @SC-LEVEL-07a
+  Scenario Outline: Levels are saved in capitals
+    When the user saves a parking with the level "<typed>"
+    Then the saved level is "<saved>"
+
+    Examples:
+      | typed         | saved         |
+      | 3a            | 3A            |
+      |  3A           | 3A            |
+      | mezzanine  2  | MEZZANINE 2   |
+
+  @F-LEVEL-07 @SC-LEVEL-07b
+  Scenario: The length limit applies after the change
+    When the user saves a parking with a level of 20 characters that has a double space
+    Then the result is accepted
+
+  @F-LEVEL-08 @SC-LEVEL-08a
+  Scenario: A and B choice on one line
+    Given the screen is 390 dp wide and the text size is normal
+    When the user picks level "3"
+    Then none, A and B are shown on one line
