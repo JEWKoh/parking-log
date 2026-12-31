@@ -113,7 +113,24 @@ jobs:
           profile: pixel_6
           arch: x86_64
           target: google_apis
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          # The action runs each line of the script as its own shell command, so loops stay on one line.
+          # Run 52934755346 failed because a "Pixel Launcher isn't responding" dialog covered the app on
+          # a freshly booted, loaded emulator. First wait until the system is settled. Then hide system
+          # "isn't responding" dialogs (hide_error_dialogs). This does not hide app crashes: a crashed
+          # app still fails the flow, because its assertions fail. The flow is not changed.
           script: |
+            adb wait-for-device
+            until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep 2; done
+            until adb shell cmd package list packages > /dev/null 2>&1; do sleep 2; done
+            sleep 20
+            adb shell settings put global hide_error_dialogs 1
+            adb shell input keyevent 82
+            adb shell input keyevent KEYCODE_HOME
+            sleep 5
             adb install parking-log-test.apk
             mkdir -p screenshots
             adb shell cmd uimode night no
