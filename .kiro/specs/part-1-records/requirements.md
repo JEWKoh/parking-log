@@ -58,6 +58,14 @@ Tests: T-BLD-010, T-BLD-011, T-BLD-012
 Scenarios: SC-BLD-05a, SC-BLD-05b, SC-BLD-05c, SC-BLD-05d
 Tests: T-BLD-013, T-BLD-014, T-BLD-015, T-BLD-016
 
+### F-BLD-06: Building list loading and error   (Part 1, added in the Part 3 design check)
+
+- R1. WHILE the building list is loading THE sheet SHALL show plain placeholder rows without motion and SHALL NOT show "Type a name to add your first building." or the "Set home" row.
+- R2. IF the building list cannot be read THEN THE sheet SHALL show "Could not load your buildings." with an alert role and a "Try again" button, with no technical text, and "Try again" SHALL read the list again.
+
+Scenarios: SC-BLD-06a, SC-BLD-06b
+Tests: T-BLD-017, T-BLD-018
+
 
 ## Zones
 
@@ -627,8 +635,10 @@ Tests: T-UI-004
 
 - R1. COLOURS, type sizes and spacing SHALL come from src/shared/theme and components SHALL contain no raw colour values.
 
-Scenarios: SC-UI-04a
-Tests: T-UI-005
+- R2. A component SHALL NOT write a font size as a number; it takes the size from a type role of the theme (added in the Part 3 design check, the text field wrote 16).
+
+Scenarios: SC-UI-04a, SC-UI-04b
+Tests: T-UI-005, T-UI-014
 
 ### NF-UI-05: Two-tab shell   (Part 1, changed in Part 3)
 

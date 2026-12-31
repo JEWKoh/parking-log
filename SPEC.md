@@ -554,6 +554,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-BLD-03 | Rename a building | T-BLD-008, T-BLD-009 |
 | F-BLD-04 | Delete a building | T-BLD-010, T-BLD-011, T-BLD-012 |
 | F-BLD-05 | Building dropdown order and filter | T-BLD-013, T-BLD-014, T-BLD-015, T-BLD-016 |
+| F-BLD-06 | Building list loading and error | T-BLD-017, T-BLD-018 |
 | F-ZONE-01 | Add a zone | T-ZONE-001, T-ZONE-002, T-ZONE-003 |
 | F-ZONE-02 | Zone names are unique inside one building | T-ZONE-004, T-ZONE-005, T-ZONE-006 |
 | F-ZONE-03 | Rename a zone | T-ZONE-007, T-ZONE-008 |
@@ -620,7 +621,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-UI-08 | Home screen title | T-UI-010 |
 | F-UI-09 | Empty state is centred | T-UI-011 |
 | NF-UI-03 | Touch targets and labels | T-UI-004 |
-| NF-UI-04 | Theme in one file | T-UI-005 |
+| NF-UI-04 | Theme in one file | T-UI-005, T-UI-014 |
 | NF-UI-05 | Two-tab shell | T-UI-006 |
 | NF-UI-06 | Large text | T-UI-007 |
 | NF-ARC-01 | Module borders | T-ARC-001, T-ARC-002 |
@@ -658,7 +659,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | DATA | F-DATA-04 (delete all removes memory) |
 | SEC | NF-SEC-21 to NF-SEC-24 (read-only reader, deleted text gone, no logging, no new permission or package) |
 | ARC | NF-ARC-04 to NF-ARC-05 (trends borders, one contract two implementations) |
-| UI, CI | NF-UI-11, NF-CI-15 |
+| UI, CI | NF-UI-11, NF-UI-12, NF-CI-15 |
 | FIX | F-FIX-01 and F-FIX-02 (camera-open mark on throw, one photo folder name) |
 
 ### 16.4 Later Parts (areas only)

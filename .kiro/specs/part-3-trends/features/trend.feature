@@ -181,3 +181,13 @@ Feature: Trends tab
   Scenario: Light and dark
     Given light or dark mode
     Then the bars and dots take their colours from the theme
+
+  @NF-UI-12 @SC-UI-12a
+  Scenario: Flat foot
+    Given the Trends tab with data
+    Then each bar has rounded top corners and square bottom corners
+
+  @NF-UI-12 @SC-UI-12b
+  Scenario: Tabular digits
+    Given the Trends tab with data
+    Then the figures, the bar counts and the building counts use tabular digits

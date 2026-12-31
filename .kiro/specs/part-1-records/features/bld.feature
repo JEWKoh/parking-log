@@ -104,3 +104,17 @@ Feature: Saved buildings
     Given the building list is open and the user typed "Mall Two"
     When the user taps "Add Mall Two"
     Then the building "Mall Two" is saved and selected on the form
+
+  @F-BLD-06 @SC-BLD-06a
+  Scenario: Loading shows placeholders, not the empty text
+    Given the building list has not answered yet
+    When the building sheet opens
+    Then plain placeholder rows are shown
+    And "Type a name to add your first building." and "Set home" are not shown
+
+  @F-BLD-06 @SC-BLD-06b
+  Scenario: Error and try again
+    Given the building list cannot be read
+    When the building sheet opens
+    Then "Could not load your buildings." and a "Try again" button are shown
+    And a tap on "Try again" reads the list again and shows the buildings

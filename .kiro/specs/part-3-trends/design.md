@@ -144,7 +144,7 @@ The parking list adds the footer `Records are kept for 60 days.` (caption type, 
 | tests/adapter/camera-mark.test.ts, photo-folder.test.ts | T-FIX-001..005 | mocked Expo packages |
 | tests/lint/trends-rules.test.ts | T-ARC-010, 013 | ESLint |
 | tests/scripts/trends-flow.test.ts | T-CI-030 | .maestro/main-flow.yaml |
-| tests/screens/trends-tab.test.tsx, trends.test.tsx | T-TREND-001, 002, 021..029, T-UI-020..022 | fake services |
+| tests/screens/trends-tab.test.tsx, trends.test.tsx | T-TREND-001, 002, 021..029, T-UI-020..024 | fake services |
 | tests/screens/chips.test.tsx | T-CHIP-003, 005..008 | fake services |
 | tests/screens/records-kept.test.tsx | T-EXP-015..017 | fake services |
 | tests/helpers/trends-app.ts | none | helper: `createFakeTrendsApp`, `createSqliteTrendsApp` |

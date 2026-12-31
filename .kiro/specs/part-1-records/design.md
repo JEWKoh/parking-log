@@ -55,6 +55,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | F-BLD-03 | Rename a building | features/bld.feature | 1 |
 | F-BLD-04 | Delete a building | features/bld.feature | 1 |
 | F-BLD-05 | Building dropdown order and filter | features/bld.feature | 1 |
+| F-BLD-06 | Building list loading and error | features/bld.feature | 1.15 |
 | F-ZONE-01 | Add a zone | features/zone.feature | 1 |
 | F-ZONE-02 | Zone names are unique inside one building | features/zone.feature | 1 |
 | F-ZONE-03 | Rename a zone | features/zone.feature | 1 |
@@ -161,6 +162,8 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-BLD-014 | F-BLD-05 | SC-BLD-05b | service | The filter matches ignoring case and extra spaces |
 | T-BLD-015 | F-BLD-05 | SC-BLD-05c | service | "Add <name>" is offered only when no building has exactly that name |
 | T-BLD-016 | F-BLD-05 | SC-BLD-05d | component | Tapping "Add <name>" saves the building and selects it |
+| T-BLD-017 | F-BLD-06 | SC-BLD-06a | component | While loading the sheet shows placeholders and neither the empty text nor "Set home" |
+| T-BLD-018 | F-BLD-06 | SC-BLD-06b | component | A failed read shows the plain message and "Try again" reads again |
 | T-ZONE-001 | F-ZONE-01 | SC-ZONE-01a | service | A zone is added with a new UUID and a normalised name |
 | T-ZONE-002 | F-ZONE-01 | SC-ZONE-01b | service | Adding the first zone leaves older records with no zone |
 | T-ZONE-003 | F-ZONE-01 | SC-ZONE-01c | service | An empty zone name and a 31-character zone name are refused; 30 characters are accepted |
@@ -309,6 +312,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-UI-013 | F-UI-10 | SC-UI-10b | component | In light mode the header uses the light surface, divider and text colours |
 | T-UI-004 | NF-UI-03 | SC-UI-03a | component | All buttons on the screens have a label and a minimum 48 dp target |
 | T-UI-005 | NF-UI-04 | SC-UI-04a | script | No raw colour literal exists outside src/shared/theme |
+| T-UI-014 | NF-UI-04 | SC-UI-04b | script | No font size number is written outside src/shared/theme |
 | T-UI-006 | NF-UI-05 | SC-UI-05a | component | The tab bar shows the Parking and Trends tabs |
 | T-UI-007 | NF-UI-06 | SC-UI-06a | component | At font scale 2 the lot field stacks below the level |
 | T-ARC-001 | NF-ARC-01 | SC-ARC-01a | lint | A bad example importing another module's internals fails |

@@ -204,3 +204,15 @@ Status: done. Both pull requests were merged before Part 2 was merged (PR #9 `43
 | K-1.14.4 | docs | PR #10 (`814cfcc`): NF-CI-11 R9, the script clears the app and waits 5 seconds before each flow run | NF-CI-11 | - |
 | K-1.14.5 | test | PR #10 (`f36b783`): T-CI-022 and T-CI-024 check `pm clear` and the 5 s wait | NF-CI-11 | T-CI-022, T-CI-024 |
 | K-1.14.6 | fix | PR #10 (`11b14ba`): `scripts/device-check.sh` clears the app and waits 5 s before each flow run | NF-CI-11 | T-CI-022, T-CI-024 |
+
+## Batch 1.15: Design check fixes on Part 1 screens (recorded in Part 3, batch 3.6)      Services touched: screens, shared components, tests
+
+Covers: F-BLD-06, NF-UI-04
+Depends on: Batch 1.14
+Status: done. The design check of Part 3 (K-3.6.9 to K-3.6.14) found these two on Part 1 screens. UIUX.md already gives the building sheet states (skeleton rows, plain message with retry), so no UI rule changed.
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.15.1 | docs | F-BLD-06 and NF-UI-04 R2 with scenarios, design rows and SPEC index (K-3.6.9) | F-BLD-06, NF-UI-04 | - |
+| K-1.15.2 | test | Failing tests: building sheet loading and error, no literal font size (K-3.6.11) | F-BLD-06, NF-UI-04 | T-BLD-017, T-BLD-018, T-UI-014 |
+| K-1.15.3 | fix | Building sheet shows placeholder rows and a retry message; the text field takes its size from the `body` type role (K-3.6.13, K-3.6.14) | F-BLD-06, NF-UI-04 | T-BLD-017, T-BLD-018, T-UI-014 |

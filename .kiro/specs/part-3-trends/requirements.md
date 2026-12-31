@@ -106,6 +106,14 @@ Tests: T-TREND-021, T-TREND-022, T-TREND-023, T-TREND-024, T-TREND-025, T-TREND-
 Scenarios: SC-UI-11a, SC-UI-11b, SC-UI-11c
 Tests: T-UI-020, T-UI-021, T-UI-022
 
+### NF-UI-12: Bars and numbers of the Trends tab   (Part 3, added in the design check)
+
+- R1. A BAR SHALL have a flat foot on the shared baseline and rounded top corners only, with the `radiusSmall` token.
+- R2. EVERY count and figure of the Trends tab (the two figures, the bar counts, the building counts) SHALL use tabular digits, so a number keeps its width when the range changes.
+
+Scenarios: SC-UI-12a, SC-UI-12b
+Tests: T-UI-023, T-UI-024
+
 ## Strength and trend
 
 ### F-SCORE-01: One pure scoring function   (Part 3)
