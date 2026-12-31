@@ -34,9 +34,9 @@ Tests: T-PHOTO-080, T-PHOTO-081, T-PHOTO-090
 
 - R1. THE constants SHALL be MAX_PHOTOS 3, PHOTO_DAYS 30, PHOTO_MAX_SIDE 1600 and PHOTO_QUALITY 0.7.
 - R2. IF a save would leave a parking with more than 3 photos THEN THE system SHALL refuse it with E_PHOTO_LIMIT and write nothing.
-- R3. WHEN the user takes or chooses a photo with no free slot THE system SHALL return E_PHOTO_LIMIT and not open the camera or the library.
-- R4. WHEN the user chooses several photos THE system SHALL fill only the free slots and report the photos left out.
-- R5. WHEN the user removes a photo in an edit THE slot SHALL be free again for a new photo in the same save.
+- R3. WHEN the user takes or chooses a photo with no free place THE system SHALL return E_PHOTO_LIMIT and not open the camera or the library.
+- R4. WHEN the user chooses several photos THE system SHALL fill only the free places and report the photos left out.
+- R5. WHEN the user removes a photo in an edit THE place SHALL be free again for a new photo in the same save.
 
 Scenarios: SC-PHOTO-02a, SC-PHOTO-02b, SC-PHOTO-02c, SC-PHOTO-02d, SC-PHOTO-02e, SC-PHOTO-02f, SC-PHOTO-02g
 Tests: T-PHOTO-001, T-PHOTO-028, T-PHOTO-029, T-PHOTO-042, T-PHOTO-043, T-PHOTO-082, T-PHOTO-083
@@ -52,7 +52,7 @@ Tests: T-PHOTO-022, T-PHOTO-025, T-PHOTO-070, T-PHOTO-084
 
 ### F-PHOTO-04: Choose photos from the library   (Part 2)
 
-- R1. WHEN the user chooses photos THE system SHALL use the system photo picker with the number of free slots as the limit.
+- R1. WHEN the user chooses photos THE system SHALL use the system photo picker with the number of free places as the limit.
 - R2. THE system SHALL NOT save a chosen photo to the gallery again.
 - R3. THE system SHALL ask for no library permission to choose photos.
 
@@ -100,7 +100,7 @@ Tests: T-PHOTO-002, T-PHOTO-026, T-PHOTO-027, T-PHOTO-085
 
 - R1. WHEN a photo is removed or its parking is deleted THE system SHALL change the database first and delete the file after.
 - R2. IF a file is missing or cannot be deleted THEN THE system SHALL not fail and SHALL not crash.
-- R3. WHILE a photo file is missing THE slot SHALL show "Photo not available" and a Remove button, with no error.
+- R3. WHILE a photo file is missing THE photo SHALL show "Photo not available" and a Remove button, with no error.
 - R4. WHEN a restored database has no photo files THE records SHALL show and clean-up SHALL work without error.
 
 Scenarios: SC-PHOTO-09a, SC-PHOTO-09b, SC-PHOTO-09c, SC-PHOTO-09d, SC-PHOTO-09e, SC-PHOTO-09f, SC-PHOTO-09g
@@ -136,7 +136,7 @@ Tests: T-PHOTO-015, T-PHOTO-064, T-PHOTO-067, T-PHOTO-096
 
 ### F-PHOTO-13: A photo is not lost when Android closes the app   (Part 2)
 
-- R1. WHEN the form opens THE system SHALL read ImagePicker.getPendingResultAsync and attach every photo it returns, up to the free slots.
+- R1. WHEN the form opens THE system SHALL read ImagePicker.getPendingResultAsync and attach every photo it returns, up to the free places.
 - R2. A recovered camera photo SHALL be saved to the gallery once like any taken photo.
 - R3. Cancelled and failed entries SHALL be ignored.
 - R4. A recovered photo that came from the photo picker SHALL NOT be saved to the gallery again. WHEN the camera opens THE app SHALL mark it as open with an empty file in its cache folder, because Android does not say where a held-back result came from. A held-back result without that file came from the picker.
@@ -163,7 +163,7 @@ Tests: T-PHOTO-009, T-PHOTO-010, T-PHOTO-012, T-PHOTO-013, T-PHOTO-016
 
 ### F-PHOTO-16: Viewer and list thumbnails   (Part 2)
 
-- R1. A filled slot SHALL open the photo full screen with "Photo <n> of <total>" and a Close button.
+- R1. A photo SHALL open the photo full screen with "Photo <n> of <total>" and a Close button.
 - R2. A list row SHALL show the first photo as a thumbnail and, with several photos, their count with the spoken label "<n> photos".
 - R3. A parking without photos SHALL show neither.
 

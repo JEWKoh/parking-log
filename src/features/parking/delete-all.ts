@@ -4,7 +4,7 @@ import { AppError, COPY_NOT_REMOVED_MESSAGE } from '@/shared/errors';
 import type { Database, DatabaseOpener } from '@/shared/db/types';
 
 /**
- * Removes every parking, zone and building in one transaction, then truncates the WAL file.
+ * Removes every memory score, parking, zone and building in one transaction, then truncates the WAL file.
  * With secure_delete on, the freed content is overwritten, so no readable text stays behind.
  * Then removes every photo file and the damaged-database copy and its -wal and -shm files, if they exist.
  * Throws when the checkpoint stays busy (old log frames may still hold text) or when a copy file
@@ -16,6 +16,7 @@ export async function deleteAllData(
   photos: Pick<PhotoStore, 'removeAll'>,
 ): Promise<void> {
   await write.transaction(async () => {
+    await write.run('DELETE FROM building_memory');
     await write.run('DELETE FROM parking');
     await write.run('DELETE FROM building_zone');
     await write.run('DELETE FROM building');

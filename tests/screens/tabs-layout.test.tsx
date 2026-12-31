@@ -6,7 +6,7 @@ import * as ReactNative from 'react-native';
 
 import TabsLayout from '@/app/(tabs)/_layout';
 
-import { darkPalette, lightPalette } from '@/shared/theme';
+import { darkPalette, lightPalette, type } from '@/shared/theme';
 
 import { resetRouterMock, tabScreens, tabsScreenOptions } from '../helpers/router-mock';
 
@@ -21,15 +21,26 @@ describe('tab layout', () => {
     jest.restoreAllMocks();
   });
 
-  it('T-UI-006: the tab bar shows no Trends tab', async () => {
+  it('T-UI-006: the tab bar shows the two tabs Parking and Trends, in that order, each with its own header', async () => {
     await render(<TabsLayout />);
 
     const tabs = [...tabScreens.values()];
-    expect(tabs.map((t) => t.title)).toEqual(['Parking']);
-    expect(tabs.some((t) => /trends/i.test(`${t.name} ${t.title ?? ''}`))).toBe(false);
+    expect(tabs.map((t) => t.title)).toEqual(['Parking', 'Trends']);
+    expect(tabs.map((t) => t.name)).toEqual(['index', 'trends']);
+    expect(tabs.every((t) => t.headerShown === true)).toBe(true);
 
     const routeFiles = readdirSync(join(__dirname, '../../src/app'), { recursive: true }).map(String);
-    expect(routeFiles.filter((file) => /trends/i.test(file))).toEqual([]);
+    expect(routeFiles.filter((file) => /trends/i.test(file))).toEqual([join('(tabs)', 'trends.tsx')]);
+  });
+
+  it('T-UI-027: the tab names use the label size and no empty icon space is kept', async () => {
+    await render(<TabsLayout />);
+
+    expect(tabsScreenOptions.current).toMatchObject({
+      tabBarIconStyle: { display: 'none' },
+      tabBarLabelPosition: 'beside-icon',
+      tabBarLabelStyle: type.label,
+    });
   });
 
   it('T-UI-010: the home screen declares a header titled "Parking"', async () => {

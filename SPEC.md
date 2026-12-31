@@ -47,9 +47,9 @@ Part 5 (backup service) is built only on request. See section 3.
 | 4 | Store | Store builds, signing, listing, privacy policy, store checks |
 | 5 | Backup | On request only. One line: backup becomes one small microservice with its own database and file storage; each request carries a short-lived signed token that the service checks itself; the app works fully without it. Nothing is built for it. |
 
-One branch and one pull request per Part (`part-<n>-<name>`). Inside a Part, work is split into batches `K-<part>.<batch>.<n>`. Part 1 batches: 1.1 project set-up, 1.2 spec documents and failing tests, 1.3 storage, rules and configuration, 1.4 screens, 1.5 CI and wrap-up (see `.kiro/specs/part-1-records/tasks.md`). Part 2 batches: 2.1 spec documents, 2.2 feature files and failing tests, 2.3 storage, rules and configuration, 2.4 screens, 2.5 CI and wrap-up (see `.kiro/specs/part-2-photos/tasks.md`).
+One branch and one pull request per Part (`part-<n>-<name>`). Inside a Part, work is split into batches `K-<part>.<batch>.<n>`. Part 1 batches: 1.1 project set-up, 1.2 spec documents and failing tests, 1.3 storage, rules and configuration, 1.4 screens, 1.5 CI and wrap-up (see `.kiro/specs/part-1-records/tasks.md`). Part 2 batches: 2.1 spec documents, 2.2 feature files and failing tests, 2.3 storage, rules and configuration, 2.4 screens, 2.5 CI and wrap-up (see `.kiro/specs/part-2-photos/tasks.md`). Part 3 batches: 3.1 spec documents, 3.2 feature files and failing tests, 3.3 storage, rules, services and the two start-of-Part-3 fixes, 3.4 screens, 3.5 CI, documents and review (see `.kiro/specs/part-3-trends/tasks.md`).
 
-Part 1 builds no photo, trend or expiry code. The 60-day record expiry runs together with the memory update, so it ships in Part 3. Until then Part 1 keeps records, enforces the 60-day date window on new and changed dates, and does not show the line "Records are kept for 60 days." (D-12).
+Part 1 built no photo, trend or expiry code. The 60-day record expiry runs together with the memory update, so it ships in Part 3 (D-12). Part 1 and Part 2 kept records and enforced the 60-day date window on new and changed dates. From Part 3 the app deletes records older than 60 days, shows the line "Records are kept for 60 days." at the end of the parking list, and starts with the two fixes of section 5.5.
 
 ## 4. Contracts, limits and constants
 
@@ -171,7 +171,7 @@ Photo retention and handling:
 - Photos: resize so the longest side is at most 1600 px without enlarging, re-encode as JPEG at about 0.7, store in the app document folder under a generated name, and save only the file name in the database. Re-encoding drops metadata including GPS.
 - Saving: write new photo files first, then change the database in one transaction. On failure delete the new files and keep the old record.
 - Deleting: change the database first, then delete the file. A missing file never crashes.
-- Handle `ImagePicker.getPendingResultAsync` so a photo is not lost when Android closes the app while the camera is open.
+- Handle `ImagePicker.getPendingResultAsync` so a photo is not lost when Android closes the app while the camera is open. Android keeps one held-back result for both the camera and the photo picker. The camera-open mark (an empty file in the cache folder that exists only while the camera is open) tells them apart, so a chosen photo is never saved to the gallery again. The mark is cleared whenever the pending result has been read, also when `getPendingResultAsync` throws (section 5.5).
 
 ### 5.3 Migration 3 (Part 3)
 
@@ -194,11 +194,20 @@ Record retention (Part 3):
 - Same clean-up as photos: when the app opens, after the first screen, nothing in the background.
 - Buildings, zones and Home stay until the user deletes them.
 - One quiet line at the end of the parking list: "Records are kept for 60 days."
-- When a record expires, apply it to stored memory and delete it in the same transaction, oldest first.
+- When a record expires, apply it to stored memory and delete it in the same transaction, oldest first. A record expires when its date is before today minus 60 days, so a record on day 60 stays and one on day 61 goes. A failed clean-up changes nothing.
+- Delete the photo files of the removed records after the database change (database first, then files). A missing file never crashes.
+- Delete a building's stored memory when its last visit was more than 180 days ago (both the newest `last_on` and the newest saved record of the building are before today minus 180), or when the building is deleted (cascade). "Delete all my data" removes the memory as well.
+- After the clean-up run `wal_checkpoint(TRUNCATE)` on the write connection (`secure_delete` is ON), so no expired text stays in the database file or the -wal file.
+- Stored memory holds only visits whose records expired. A card or a chip starts from it and applies the building's remaining records in memory, never saved. Editing or deleting a record changes the card at once.
 
 ### 5.4 Local storage rules
 
 All data stays in one SQLite file under the app's private storage (`files/SQLite`) and in the app document folder for photos. Nothing leaves the phone except through the phone's own backup (section 6.4).
+
+### 5.5 Start of Part 3: two fixes
+
+- `recoverPending` of the camera port clears the camera-open mark also when `ImagePicker.getPendingResultAsync` throws. Each fix has a test.
+- The name of the photo folder is written once, as `PHOTO_FOLDER` in `src/shared/photo-folder.js`, a plain CommonJS file with no imports and a `photo-folder.d.ts` beside it for the types. Expo loads config plugins as plain Node and cannot read a `.ts` file from a plugin, so the shared file is `.js`. The photos adapter (`photoDirectory`) and `plugins/android-security.ts` (the backup rule path) both import it. A test changes the value and checks that both follow. A second test loads the plugin in a plain Node process, as `expo prebuild` does.
 
 ## 6. Security and privacy
 
@@ -298,7 +307,7 @@ Upgrade from migration 1 with existing records; fourth photo rejected; files cle
 
 ### 7.5 Part 3 targets
 
-Exact 28 and 56 day boundaries; empty weeks; renamed building counted once; tie order; top 3 order, dots and trend for one level, two alternating levels, four or more levels, and a change of habit; level forgotten below 0.5; same level in two zones; no trend when both periods are empty; same answer before and after records expire; edited or deleted record corrects it; record on day 60 and day 61; most recent parking kept; memory older than 180 days removed; failed clean-up changes nothing; chips fill only when tapped; delete all my data also removes photos and scores; range crossing the year end; the 4 and 8 week switch.
+The two start-of-Part-3 fixes; migration 3 on a new database and as an upgrade from version 2; exact 28 and 56 day boundaries; empty weeks; renamed building counted once; tie order; top 3 order, dots and trend for one level, two alternating levels, four or more levels, and a change of habit; level forgotten below 0.5; same level in two zones; no trend when both periods are empty; same answer before and after records expire; edited or deleted record corrects it; record on day 60 and day 61; most recent parking kept; memory older than 180 days removed; failed clean-up changes nothing; chips fill only when tapped; delete all my data also removes photos and scores; range crossing the year end; the 4 and 8 week switch; the trends reader refuses writes; expired text gone from the database file and the -wal file; no logging of details.
 
 ### 7.6 ID chain (S2)
 
@@ -336,6 +345,7 @@ Commit order: spec docs, feature file and failing tests (type `test`), code (`fe
 | B | emilkowalski/skills | 3ee2f065beba5b627beba0217d79d17b9c2a8423 | Copy `skills/animate-expo` and `skills/break-ui` only |
 | C | nextlevelbuilder/ui-ux-pro-max-skill | c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6 | Design-system search |
 | D | Leonxlnx/taste-skill | 033b4aa63209158a6a8dd90c8a20bc2e782efbca | Not used |
+| E | nutlope/hallmark | 04977e15f3dfd6ee4b74c887dac3eb52665d6c92 | Review checklist for app screens and charts. Read only, never copied. |
 
 For C, query "parking log utility mobile" first, then `--stack react-native` for component questions. Do not use D or B's mobile-native skill. Skills are advice; this spec wins. Ignore any "Initial Response" section, do not ask questions, and do not add packages or features because a skill suggests them.
 
@@ -382,7 +392,7 @@ src/
     buildings/            rules, service, repository interface, SQLite repository, hooks, index.ts
     parking/              rules, service, repository interface, SQLite repository, hooks, index.ts
     photos/               rules, service, photo store interface, file system store, hooks, index.ts   (Part 2)
-    trends/               pure calculations, service, hooks, index.ts                                (Part 3)
+    trends/               pure calculations, service, read-only reader interfaces, hooks, index.ts   (Part 3)
   shared/                 database set-up, clock, ID generator, theme, constants, common components
 tests/                    contract, service, component, lint and script tests
 scripts/                  traceability, APK permission check, repository checks
@@ -392,7 +402,7 @@ plugins/                  Expo config plugin for backup rules and manifest edits
 ```
 
 - A module is used only through its `index.ts`. A lint rule fails on imports into another module's internals.
-- Trends depends on a read-only `ParkingReader` interface and cannot write.
+- Trends depends on a read-only `ParkingReader` interface and cannot write. It imports no other feature module and nothing from Expo (lint). The record expiry is a service of the parking module that receives the scoring function as a parameter.
 - Services receive the repository, photo store, clock and ID generator. Nothing in a service imports Expo.
 - Open/closed applies to the trend range: 4 and 8 weeks are entries in one list.
 - Contract tests: the SQLite repository and the in-memory fake pass the same suite; so do the file photo store and its fake.
@@ -400,7 +410,7 @@ plugins/                  Expo config plugin for backup rules and manifest edits
 
 ## 10. Screens (P4)
 
-Two tabs, "Parking" and "Trends", plus one add/edit screen. Until Part 3 there is no Trends tab.
+Two tabs, "Parking" and "Trends", plus one add/edit screen. The Trends tab was added in Part 3.
 
 ### 10.1 Parking (home)
 
@@ -416,13 +426,13 @@ Two tabs, "Parking" and "Trends", plus one add/edit screen. Until Part 3 there i
 - **Building dropdown** opens a list with: Home at the top with a home icon (if Home is not set, the row says "Set home"); the other saved buildings, most recently used first; a filter box; and, if no saved building has the typed name, "Add <name>", which saves a new building with a new UUID and selects it.
 - Home works as a saved shortcut: tap to choose that building. "Set home" lets the user pick a saved building or add one. Choosing a new Home replaces the old one; the old building stays saved.
 - Each building in the list has an edit action: rename, set as Home or remove Home, and delete. A building used by any parking cannot be deleted; explain why.
-- **Zone dropdown** is shown only when the chosen building has zones, with "Add zone" as the last row. For a building without zones, a small "Add zone" action creates the first one. Each zone has an edit action: rename and delete. A zone in use cannot be deleted. Adding the first zone does not change old records, which keep no zone.
+- **Zone dropdown** is shown only when the chosen building has zones, with "Add zone" as the last row. For a building without zones, a small "Add zone" action creates the first one. Each zone has an edit action: rename and delete. Delete asks for confirmation. A zone in use cannot be deleted. Adding the first zone does not change old records, which keep no zone.
 - **Level dropdown**: see section 4.3. For levels 1 to 21 show a small choice beside the dropdown: none, A or B.
 - **Save** shows every problem at once, each beside its field, and announces the first one to screen readers.
 - The none, A and B choice stays on one line at normal text size on a 390 dp screen.
 - **Lot number** field beside the level. On small screens or large text they stack. If empty, the message is "Enter the lot number".
 - Changing the building clears zone, level and lot number.
-- Part 3 adds up to 3 chips (top levels). Tapping a chip fills zone and level. Never fill without a tap. Never suggest a lot number.
+- Part 3 adds up to 3 chips (top levels) after a building is chosen, for example "Green Zone, B2". Tapping a chip fills zone and level. Never fill without a tap. Never suggest a lot number.
 - The app ships with no buildings and no zones. There is no ready-made list.
 - There is no separate settings screen. Home and buildings are managed in this list.
 - **Date row** with previous-day and next-day buttons around the date. Next-day is disabled on today. No date picker library.
@@ -437,10 +447,11 @@ Two tabs, "Parking" and "Trends", plus one add/edit screen. Until Part 3 there i
 
 - A switch "4 weeks" (the last 28 days including today) and "8 weeks" (the last 56 days including today). Default 4 weeks.
 - Two figures: total parkings and number of different buildings.
-- Bar chart of parkings per week. Each bar is a 7-day block and the last block ends today. There are exactly 4 or 8 bars. The count is on each bar and the block start date is under it. Empty weeks show 0.
+- Bar chart of parkings per week. Each bar is a 7-day block and the last block ends today. There are exactly 4 or 8 bars, and all of them fit the screen at normal text size, from 320 dp. When large text makes the chart wider than the screen, it scrolls sideways and opens at the newest week. The count is on each bar and the block start date is under it. Empty weeks show 0.
 - "Most used buildings": top 5 with counts and a simple proportional bar. Ties are alphabetical. Count by building UUID and show the current name. Mark Home with its icon.
 - "Where you usually park": one card for every saved building with a visit or a memory. Home first, then most recently used. Not affected by the switch. Each card lists the building's top 3 levels, strongest first. Each line shows the level with the zone when there is one (for example "Green Zone, B2"; zone and level together count as one, and 3A and 3B differ), the strength as five dots, and the trend as an arrow and the word "Up", "Down" or "Same". Fewer lines when there are fewer levels. Lot numbers are not used. Every line has a full accessibility label, for example "Green Zone, B2, strength 4 of 5, trend up".
-- An empty state for a range with no records.
+- An empty state for a range with no records. It reads "No parkings in the last 4 weeks." (or "8 weeks"). The usual-level cards do not depend on the range and stay.
+- Loading and error states: "Loading trends" and "Trends could not be loaded." with a "Try again" button.
 - Charts use plain React Native views. No chart library.
 
 ### 10.4 Strength and trend (Part 3)
@@ -452,7 +463,7 @@ Two tabs, "Parking" and "Trends", plus one add/edit screen. Until Part 3 there i
 - Trend: compare the visits to that level in the last 28 days with the 28 days before. More is Up, fewer is Down, equal is Same. Show no trend when both are 0.
 - Stored memory holds scores from visits whose records expired. To show a card, start from the memory and apply the building's remaining records. Do not save that result.
 - Editing or deleting a record corrects the card at once.
-- Delete a building's stored memory when its last visit was more than 180 days ago, or when the building is deleted.
+- Delete a building's stored memory when its last visit was more than 180 days ago, or when the building is deleted. A saved record is a visit too, so a building visited since then keeps its memory.
 - The constants 3, 5, 0.8, 0.5, 28, 60 and 180 are named in one place (section 4.1).
 - Scoring is one pure function that takes the scores and one visit.
 
@@ -478,6 +489,7 @@ Clean, calm and consistent. One accent colour. Light and dark follow the phone. 
 - device-check (from Part 1, not required): start an Android emulator, install the APK, and run a pinned Maestro flow for the main flow of the finished Parts. Upload light and dark screenshots as an artifact. If the app fails the flow, fix the app. The check runs on pull requests and on demand, never as a required check (NF-CI-11). The flow starts from a clean app state and uses only text and ids that exist in `src`, checked by a script test (NF-CI-10). The emulator step runs `scripts/device-check.sh`, which saves the device log next to the screenshots (NF-CI-11).
 - The README says plainly that iOS is bundled in CI but is not released or tested on a device unless that changes.
 - Other jobs: see section 8.5.
+- Rules settled in Parts 1 and 2: installed native packages match `expo/bundledNativeModules.json` (T-CI-005). The Jest limit is 20 seconds and is not raised; keep single tests fast. Dependabot opens one grouped pull request for npm and one for GitHub Actions and ignores versions that Expo sets, and every `github/codeql-action` step uses one commit (T-CI-004). Job names `check`, `test`, `traceability`, `build`, `audit`, `secret-scan`, `mobsfscan`, `codeql` and `dependency-review` are not renamed. `scripts/device-check.sh` clears the app and waits 5 seconds before each run: do not remove that and do not add a retry. Each Part extends `.maestro/main-flow.yaml` with its main steps; a step that cannot be automated reliably, such as the camera, is said to be manual and is not faked. A splash screenshot is taken because the splash has not been seen on a device yet. When a job fails, read its log and artifacts, name the cause from that evidence, then fix it.
 
 ## 13. Part 4: store (P9)
 
@@ -542,10 +554,11 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-BLD-03 | Rename a building | T-BLD-008, T-BLD-009 |
 | F-BLD-04 | Delete a building | T-BLD-010, T-BLD-011, T-BLD-012 |
 | F-BLD-05 | Building dropdown order and filter | T-BLD-013, T-BLD-014, T-BLD-015, T-BLD-016 |
+| F-BLD-06 | Building list loading and error | T-BLD-017, T-BLD-018 |
 | F-ZONE-01 | Add a zone | T-ZONE-001, T-ZONE-002, T-ZONE-003 |
 | F-ZONE-02 | Zone names are unique inside one building | T-ZONE-004, T-ZONE-005, T-ZONE-006 |
 | F-ZONE-03 | Rename a zone | T-ZONE-007, T-ZONE-008 |
-| F-ZONE-04 | Delete a zone | T-ZONE-009, T-ZONE-010, T-ZONE-011 |
+| F-ZONE-04 | Delete a zone | T-ZONE-009, T-ZONE-010, T-ZONE-011, T-ZONE-019 |
 | F-ZONE-05 | Zone is required only for buildings with zones | T-ZONE-012, T-ZONE-013, T-ZONE-014, T-ZONE-015 |
 | F-ZONE-06 | Zone controls on the form | T-ZONE-016, T-ZONE-017, T-ZONE-018 |
 | F-HOME-01 | Only one Home building | T-HOME-001, T-HOME-002, T-HOME-003, T-HOME-008 |
@@ -608,8 +621,8 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-UI-08 | Home screen title | T-UI-010 |
 | F-UI-09 | Empty state is centred | T-UI-011 |
 | NF-UI-03 | Touch targets and labels | T-UI-004 |
-| NF-UI-04 | Theme in one file | T-UI-005 |
-| NF-UI-05 | Two-tab shell without Trends | T-UI-006 |
+| NF-UI-04 | Theme in one file | T-UI-005, T-UI-014 |
+| NF-UI-05 | Two-tab shell | T-UI-006 |
 | NF-UI-06 | Large text | T-UI-007 |
 | NF-ARC-01 | Module borders | T-ARC-001, T-ARC-002 |
 | NF-ARC-02 | One contract, two implementations | T-ARC-003, T-ARC-004 |
@@ -629,16 +642,30 @@ Backup becomes one small microservice with its own database and file storage. Ea
 
 | Area | IDs |
 |---|---|
-| PHOTO | F-PHOTO-01 to F-PHOTO-16 (slots, limit, camera, library, gallery save, removal, image processing, deleting and missing files, safe save, retention, clean-up, pending result, store and repository contracts, viewer and list) |
+| PHOTO | F-PHOTO-01 to F-PHOTO-16 (photos on the form, limit, camera, library, gallery save, removal, image processing, deleting and missing files, safe save, retention, clean-up, pending result, store and repository contracts, viewer and list) |
 | DB | F-DB-13 to F-DB-15 (migration 2, failed migration, photo table rules) |
 | SEC | NF-SEC-14 to NF-SEC-20 (no metadata, temporary files, permissions, write-only gallery port, media library lint rule, file names, viewer cover) |
 | DATA, ARC, CI | F-DATA-03, NF-ARC-03, NF-CI-14 |
 
-### 16.3 Later Parts (areas only; IDs are written at the start of each Part)
+### 16.3 Part 3 (planned scenarios and tests are in `.kiro/specs/part-3-trends/requirements.md`)
+
+| Area | IDs |
+|---|---|
+| TREND | F-TREND-01 to F-TREND-08 (tab, ranges, figures, week bars, most used buildings, service, reader, screen states) |
+| SCORE | F-SCORE-01 to F-SCORE-05 (scoring function, dots, order, trend, worked examples) |
+| EXP | F-EXP-01 to F-EXP-10 (60-day expiry, most recent kept, one transaction oldest first, same answer, corrections, 180-day memory, photo files, clean-up on open, list line) |
+| CHIP | F-CHIP-01 to F-CHIP-02 (up to 3 chips, tap fills zone and level only) |
+| DB | F-DB-16 to F-DB-19 (migration 3, upgrade from 2, constraints, row checks) |
+| DATA | F-DATA-04 (delete all removes memory) |
+| SEC | NF-SEC-21 to NF-SEC-24 (read-only reader, deleted text gone, no logging, no new permission or package) |
+| ARC | NF-ARC-04 to NF-ARC-05 (trends borders, one contract two implementations) |
+| UI, CI | NF-UI-11, NF-UI-12, NF-UI-13, NF-CI-15 |
+| FIX | F-FIX-01 and F-FIX-02 (camera-open mark on throw, one photo folder name) |
+
+### 16.4 Later Parts (areas only)
 
 | Part | Areas |
 |---|---|
-| 3 | TREND (ranges, bars, buildings, usual levels, scoring), EXP (expiry and memory), CHIP (form chips), DATA (delete all with photos and scores) |
 | 4 | STORE (builds, signing, listing, policy, checks) |
 
 ## 17. Known limitations
@@ -649,7 +676,8 @@ Backup becomes one small microservice with its own database and file storage. Ea
 - iOS is bundled in CI but is not released or tested on a device.
 - No database encryption of the app's own (see "Not added" in section 6.2). The phone's own storage encryption applies.
 - The neutral cover in the app switcher is best effort and depends on the OS snapshot timing.
-- In Part 1 old records do not expire (section 3).
+- Records older than 60 days are deleted when the app opens, except the most recent parking. The strength scores of deleted records stay as memory for up to 180 days after the last visit to the building, then they are deleted (section 5.3).
+- A card on the Trends tab is only as good as the visits the user saved. A building not visited for 180 days loses its memory even if its most recent parking is kept.
 - Building and zone names use SQLite NOCASE, which folds ASCII case only. Names that differ only by a non-ASCII capital (for example "É" and "é") count as different (D-16).
 - Release APKs signed with Expo's public debug key before Part 4 are for testing only.
 - Sandbox checks cannot run an emulator, Gradle or Docker. Those checks run in CI.

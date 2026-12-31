@@ -55,21 +55,22 @@ describe('database (node:sqlite behind the app Database interface)', () => {
     await dbs.cleanup();
   });
 
-  it('T-DB-001: a new database gets the four tables, the indexes and user_version 2', async () => {
+  it('T-DB-001: a new database gets the five tables, the indexes and user_version 3', async () => {
     const tables = await dbs.write.getAll(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
     );
-    expect(tables.map((t) => t.name)).toEqual(['building', 'building_zone', 'parking', 'parking_photo']);
+    expect(tables.map((t) => t.name)).toEqual(['building', 'building_memory', 'building_zone', 'parking', 'parking_photo']);
     const indexes = await dbs.write.getAll(
       "SELECT name FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL ORDER BY name",
     );
     expect(indexes.map((i) => i.name)).toEqual([
+      'building_memory_level_idx',
       'building_one_home_idx',
       'parking_building_idx',
       'parking_date_idx',
       'parking_photo_added_idx',
     ]);
-    expect(await pragma(dbs.write, 'user_version')).toBe(2);
+    expect(await pragma(dbs.write, 'user_version')).toBe(3);
   });
 
   it('T-DB-002: opening an up-to-date database runs no migration and keeps the data', async () => {
@@ -81,14 +82,14 @@ describe('database (node:sqlite behind the app Database interface)', () => {
     const second = await openDatabases(createNodeSqliteOpener(dbs.path));
     const rows = await second.read.getAll('SELECT name FROM building');
     expect(rows.map((r) => r.name)).toEqual(['Mall One']);
-    expect(await pragma(second.write, 'user_version')).toBe(2);
+    expect(await pragma(second.write, 'user_version')).toBe(3);
     await second.close();
   });
 
   it('T-DB-003: a failing migration step leaves the old tables, rows and user_version intact', async () => {
     await addBuilding(dbs.write, 'b-1', 'Mall One');
     const failing = {
-      version: 3,
+      version: 4,
       sql: 'CREATE TABLE extra_table (id TEXT) STRICT; INSERT INTO table_that_is_missing VALUES (1);',
     };
 
@@ -99,7 +100,7 @@ describe('database (node:sqlite behind the app Database interface)', () => {
 
     expect(message).not.toBe('');
     expect(message).not.toMatch(/table_that_is_missing|INSERT|SQLITE/i);
-    expect(await pragma(dbs.write, 'user_version')).toBe(2);
+    expect(await pragma(dbs.write, 'user_version')).toBe(3);
     const extra = await dbs.write.getAll("SELECT name FROM sqlite_master WHERE name = 'extra_table'");
     expect(extra).toEqual([]);
     expect((await dbs.write.getAll('SELECT name FROM building')).map((r) => r.name)).toEqual(['Mall One']);

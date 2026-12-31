@@ -12,3 +12,6 @@ export {
 export { deleteAllData } from './delete-all';
 export { createSqliteParkingRepository } from './sqlite-repository';
 export { createFakeParkingRepository } from './fake-repository';
+export { createExpiryService } from './expiry-service';
+export { createSqliteExpiryRepository } from './expiry-sqlite';
+export { createFakeExpiryRepository } from './expiry-fake';

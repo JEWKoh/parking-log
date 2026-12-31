@@ -45,12 +45,12 @@ describe('migration 2 (photos)', () => {
     temp.remove();
   });
 
-  it('T-DB-030: the migration list has versions 1 and 2 and a new database ends at user_version 2 with the photo table and index', async () => {
-    expect(MIGRATIONS.map((m) => m.version)).toEqual([1, 2]);
+  it('T-DB-030: the migration list has versions 1, 2 and 3 and a new database ends at user_version 3 with the photo table and index', async () => {
+    expect(MIGRATIONS.map((m) => m.version)).toEqual([1, 2, 3]);
     const dbs: TestDatabases = await openTestDatabases();
     try {
-      expect(await userVersion(dbs.write)).toBe(2);
-      expect(await tableNames(dbs.write)).toEqual(['building', 'building_zone', 'parking', 'parking_photo']);
+      expect(await userVersion(dbs.write)).toBe(3);
+      expect(await tableNames(dbs.write)).toEqual(['building', 'building_memory', 'building_zone', 'parking', 'parking_photo']);
       const indexes = await dbs.write.getAll("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'parking_photo'");
       expect(indexes.map((i) => i.name)).toContain('parking_photo_added_idx');
       const strict = await dbs.write.getAll('PRAGMA table_list');
@@ -69,7 +69,7 @@ describe('migration 2 (photos)', () => {
 
     const databases = await openDatabases(createNodeSqliteOpener(temp.path));
     try {
-      expect(await userVersion(databases.write)).toBe(2);
+      expect(await userVersion(databases.write)).toBe(3);
       expect((await databases.write.getAll('SELECT id FROM parking ORDER BY id')).map((r) => r.id)).toEqual(['p-1', 'p-2']);
       expect(await databases.write.getAll('SELECT name FROM building')).toEqual([{ name: 'Mall One' }]);
       expect(await databases.write.getAll('SELECT name FROM building_zone')).toEqual([{ name: 'Green Zone' }]);

@@ -74,6 +74,18 @@ export const shape = {
   thumbnail: 56,
   /** Side of a photo slot on the form. */
   photoSlot: 96,
+  /** Height of the tallest bar of the Trends chart. */
+  barMaxHeight: 120,
+  /** A week with no parking still shows a thin bar. */
+  barMinHeight: 4,
+  /** Narrowest column of the 8 week chart at normal text size, so 8 bars fit a 320 dp screen. */
+  barNarrowWidth: 28,
+  /** Room for the trend arrow and word, so the strength dots of all lines stand under each other. */
+  trendWidth: 72,
+  /** Side of one strength dot. */
+  dot: 10,
+  /** Height of the meter under a most used building. */
+  meterHeight: 8,
 } as const;
 
 interface TextStyleToken {

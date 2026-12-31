@@ -66,3 +66,40 @@ Depends on: Batch 2.4
 | K-2.5.1 | feat | scripts/check-apk-permissions.mjs allow list for CAMERA and WRITE_EXTERNAL_STORAGE up to SDK 32 | NF-SEC-16 | T-CI-025 |
 | K-2.5.2 | ci | Workflows keep working with the new packages (prebuild, APK check, device check flow still starts) | NF-CI-14 | T-CI-026 |
 | K-2.5.3 | docs | SECURITY.md, README, PROGRESS.md and review.md | - | - |
+
+## Batch 2.6: Review pass      Services touched: tests, screens, docs
+
+Covers: F-PHOTO-01, F-PHOTO-02
+Depends on: Batch 2.5
+Status: done (in PR #11)
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-2.6.1 | test | T-PHOTO-080 expects the visible words Take photo and Choose photo (`d0f6fd5`) | F-PHOTO-01 | T-PHOTO-080 |
+| K-2.6.2 | fix | The empty place buttons read Take photo and Choose photo (`30d1cee`) | F-PHOTO-01 | T-PHOTO-080 |
+| K-2.6.3 | test | The parking service checks the three-photo limit by itself, with a repository that accepts any rows (`58fdb2a`) | F-PHOTO-02 | T-PHOTO-042 |
+| K-2.6.4 | test | The adapter test mocks the installed Expo packages without the virtual flag (`89604a4`) | - | - |
+| K-2.6.5 | docs | Review result and progress (`0d42d49`) | - | - |
+
+## Batch 2.7: Clean-up and the pending result      Services touched: tests, photos, docs
+
+Covers: F-PHOTO-07, F-PHOTO-12
+Depends on: Batch 2.6
+Status: done (in PR #11)
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-2.7.1 | test | Clean-up keeps a pending camera result, spares this session's new files and survives one failed removal (`bf7b7ce`) | F-PHOTO-07, F-PHOTO-12 | T-PHOTO-064, T-PHOTO-065 |
+| K-2.7.2 | fix | Clean-up reads the pending result before the cache wipe; the sweep spares this session's files and one failed removal no longer stops it (`120a964`, D-37) | F-PHOTO-07, F-PHOTO-12 | T-PHOTO-063..065 |
+
+## Batch 2.8: Fixes after review      Services touched: docs, tests, photos, screens, config
+
+Covers: F-PHOTO-01, F-PHOTO-13, NF-SEC-07
+Depends on: Batch 2.7
+Status: done (PR #11, D-38)
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-2.8.1 | docs | Spec for one pair of photo buttons, photos in the device transfer and picker photos not saved again (`0f72c9d`) | F-PHOTO-01, F-PHOTO-13, NF-SEC-07 | - |
+| K-2.8.2 | test | Tests follow that spec (`253acd8`) | F-PHOTO-01, F-PHOTO-13, NF-SEC-07 | T-PHOTO-031, T-PHOTO-071, T-PHOTO-080, T-PHOTO-081, T-PHOTO-087, T-SEC-016 |
+| K-2.8.3 | fix | One pair of photo buttons, photos in the device-transfer rules, camera-open mark so a recovered picker photo is not saved again (`e6dc169`) | F-PHOTO-01, F-PHOTO-13, NF-SEC-07 | T-PHOTO-031, T-PHOTO-071, T-PHOTO-080, T-PHOTO-081, T-PHOTO-087, T-SEC-016 |

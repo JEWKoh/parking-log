@@ -35,20 +35,29 @@ export function BuildingSheet({ selectedId, onSelect, onClose, onChanged, onData
   const [editingId, setEditingId] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let current = true;
-    void Promise.all([buildings.listBuildings(), buildings.searchBuildings(filter)]).then(([all, search]) => {
-      if (current) setLoaded({ all, search });
-    });
+    Promise.all([buildings.listBuildings(), buildings.searchBuildings(filter)]).then(
+      ([all, search]) => {
+        if (!current) return;
+        setFailed(false);
+        setLoaded({ all, search });
+      },
+      () => {
+        if (current) setFailed(true);
+      },
+    );
     return () => {
       current = false;
     };
   }, [buildings, filter, version]);
 
   function refresh() {
+    setFailed(false);
     setVersion((value) => value + 1);
   }
 
@@ -127,8 +136,9 @@ export function BuildingSheet({ selectedId, onSelect, onClose, onChanged, onData
     });
   }
 
-  const all = loaded?.all ?? [];
-  const search = loaded?.search ?? { buildings: [], addOffer: null };
+  const data = failed ? null : loaded;
+  const all = data?.all ?? [];
+  const search = data?.search ?? { buildings: [], addOffer: null };
   const home = all.find((building) => building.isHome) ?? null;
   const showHome = home !== null && search.buildings.some((building) => building.id === home.id);
   const others = search.buildings.filter((building) => !building.isHome);
@@ -138,7 +148,17 @@ export function BuildingSheet({ selectedId, onSelect, onClose, onChanged, onData
       <TextField label="Filter buildings" value={filter} onChangeText={setFilter} />
       <FieldError message={message} />
 
-      {home === null && filter.trim() === '' ? (
+      {failed ? (
+        <View style={{ gap: space.s3 }}>
+          <View accessible accessibilityRole="alert">
+            <AppText tone="error">Could not load your buildings.</AppText>
+          </View>
+          <Button label="Try again" onPress={refresh} />
+        </View>
+      ) : null}
+      {data === null && !failed ? <Skeleton /> : null}
+
+      {data !== null && home === null && filter.trim() === '' ? (
         <View testID="building-row" style={{ gap: space.s1 }}>
           <RowButton
             label="Set home"
@@ -201,7 +221,7 @@ export function BuildingSheet({ selectedId, onSelect, onClose, onChanged, onData
         />
       ))}
 
-      {all.length === 0 && filter.trim() === '' ? (
+      {data !== null && all.length === 0 && filter.trim() === '' ? (
         <AppText tone="textMuted">Type a name to add your first building.</AppText>
       ) : null}
 
@@ -217,6 +237,21 @@ export function BuildingSheet({ selectedId, onSelect, onClose, onChanged, onData
         <Button variant="danger" label="Delete all my data" onPress={confirmDeleteAll} />
       </View>
     </Sheet>
+  );
+}
+
+/** Plain placeholder rows without motion. */
+function Skeleton() {
+  const palette = usePalette();
+  return (
+    <View accessible accessibilityLabel="Loading" style={{ gap: space.s3 }}>
+      {[0, 1, 2].map((key) => (
+        <View
+          key={key}
+          style={{ height: shape.minTouch, borderRadius: shape.radiusSmall, backgroundColor: palette.divider }}
+        />
+      ))}
+    </View>
   );
 }
 

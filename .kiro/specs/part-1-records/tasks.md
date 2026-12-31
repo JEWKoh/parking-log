@@ -189,3 +189,41 @@ Depends on: Batch 1.12
 | K-1.13.29 | fix | Flow wait, scripts/device-check.sh, workflow profile and script step | NF-CI-10, NF-CI-11 | T-CI-012, T-CI-013, T-CI-019..024 |
 | K-1.13.30 | docs | README, DECISIONS.md, PROGRESS.md, SECURITY.md and review.md say what is verified and what is not | - | - |
 | K-1.13.31 | docs | README, DECISIONS.md, PROGRESS.md, SECURITY.md, review.md and flow header record device check run 52939199510 | - | - |
+
+## Batch 1.14: Dependabot groups and device check wait (PR #9 and PR #10)      Services touched: docs, tests, CI
+
+Covers: NF-CI-04, NF-CI-11
+Depends on: Batch 1.13
+Status: done. Both pull requests were merged before Part 2 was merged (PR #9 `43c7338`, PR #10 `c5f0ace`).
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.14.1 | docs | PR #9 (`3900a8d`): NF-CI-04 R2 to R4: one Dependabot group each, Expo-managed versions ignored, every codeql-action step on one commit | NF-CI-04 | - |
+| K-1.14.2 | test | PR #9 (`93b87e8`): T-CI-004 checks groups, ignore rules and the same CodeQL commit | NF-CI-04 | T-CI-004 |
+| K-1.14.3 | chore | PR #9 (`33b8cfb`): `.github/dependabot.yml` with groups and ignore rules, codeql-action init and analyze on `536ab0c` (v4.39.7) | NF-CI-04 | T-CI-004 |
+| K-1.14.4 | docs | PR #10 (`814cfcc`): NF-CI-11 R9, the script clears the app and waits 5 seconds before each flow run | NF-CI-11 | - |
+| K-1.14.5 | test | PR #10 (`f36b783`): T-CI-022 and T-CI-024 check `pm clear` and the 5 s wait | NF-CI-11 | T-CI-022, T-CI-024 |
+| K-1.14.6 | fix | PR #10 (`11b14ba`): `scripts/device-check.sh` clears the app and waits 5 s before each flow run | NF-CI-11 | T-CI-022, T-CI-024 |
+
+## Batch 1.15: Design check fixes on Part 1 screens (recorded in Part 3, batch 3.6)      Services touched: screens, shared components, tests
+
+Covers: F-BLD-06, NF-UI-04
+Depends on: Batch 1.14
+Status: done. The design check of Part 3 (K-3.6.9 to K-3.6.14) found these two on Part 1 screens. UIUX.md already gives the building sheet states (skeleton rows, plain message with retry), so no UI rule changed.
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.15.1 | docs | F-BLD-06 and NF-UI-04 R2 with scenarios, design rows and SPEC index (K-3.6.9) | F-BLD-06, NF-UI-04 | - |
+| K-1.15.2 | test | Failing tests: building sheet loading and error, no literal font size (K-3.6.11) | F-BLD-06, NF-UI-04 | T-BLD-017, T-BLD-018, T-UI-014 |
+| K-1.15.3 | fix | Building sheet shows placeholder rows and a retry message; the text field takes its size from the `body` type role (K-3.6.13, K-3.6.14) | F-BLD-06, NF-UI-04 | T-BLD-017, T-BLD-018, T-UI-014 |
+
+## Batch 1.16: Zone delete asks first (recorded in Part 3, batch 3.8)      Services touched: screens, tests
+
+Covers: F-ZONE-04
+Depends on: Batch 1.15
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.16.1 | docs | F-ZONE-04 R3 with scenario, design row, UIUX section 5 and SPEC | F-ZONE-04 | - |
+| K-1.16.2 | test | Failing test: the dialog, Cancel and Delete; T-ZONE-011 confirms the dialog first | F-ZONE-04 | T-ZONE-019, T-ZONE-011 |
+| K-1.16.3 | fix | Zone sheet uses `confirmAction` like the building sheet; the loading rows of the building sheet are one accessible element | F-ZONE-04, F-BLD-06 | T-ZONE-019, T-BLD-017 |

@@ -58,6 +58,14 @@ Tests: T-BLD-010, T-BLD-011, T-BLD-012
 Scenarios: SC-BLD-05a, SC-BLD-05b, SC-BLD-05c, SC-BLD-05d
 Tests: T-BLD-013, T-BLD-014, T-BLD-015, T-BLD-016
 
+### F-BLD-06: Building list loading and error   (Part 1, added in the Part 3 design check)
+
+- R1. WHILE the building list is loading THE sheet SHALL show plain placeholder rows without motion and SHALL NOT show "Type a name to add your first building." or the "Set home" row.
+- R2. IF the building list cannot be read THEN THE sheet SHALL show "Could not load your buildings." with an alert role and a "Try again" button, with no technical text, and "Try again" SHALL read the list again.
+
+Scenarios: SC-BLD-06a, SC-BLD-06b
+Tests: T-BLD-017, T-BLD-018
+
 
 ## Zones
 
@@ -90,9 +98,10 @@ Tests: T-ZONE-007, T-ZONE-008
 
 - R1. WHEN the user deletes a zone that no parking uses THE system SHALL remove it.
 - R2. IF any parking uses the zone THEN THE system SHALL refuse the delete, returning E_IN_USE, and the screen SHALL explain why.
+- R3. WHEN the user presses delete on a zone THE screen SHALL ask for confirmation, and cancelling SHALL keep the zone.
 
-Scenarios: SC-ZONE-04a, SC-ZONE-04b, SC-ZONE-04c
-Tests: T-ZONE-009, T-ZONE-010, T-ZONE-011
+Scenarios: SC-ZONE-04a, SC-ZONE-04b, SC-ZONE-04c, SC-ZONE-04d
+Tests: T-ZONE-009, T-ZONE-010, T-ZONE-011, T-ZONE-019
 
 ### F-ZONE-05: Zone is required only for buildings with zones   (Part 1)
 
@@ -514,7 +523,7 @@ Tests: T-SEC-013, T-SEC-014
 
 ### NF-SEC-07: Backup rules   (Part 1)
 
-- R1. THE Android config SHALL set allowBackup true and write dataExtractionRules with disableIfNoEncryptionCapabilities on cloud-backup that include only files/SQLite, and fullBackupContent with requireFlags clientSideEncryption.
+- R1. THE Android config SHALL set allowBackup true and write dataExtractionRules with disableIfNoEncryptionCapabilities on cloud-backup that include only files/SQLite and with device-transfer that include files/SQLite and files/photos (added in Part 2), and fullBackupContent with requireFlags clientSideEncryption that include only files/SQLite.
 - R2. THE iOS config SHALL keep database files in the document folder and SHALL NOT turn on file sharing.
 
 Scenarios: SC-SEC-07a, SC-SEC-07b, SC-SEC-07c
@@ -627,12 +636,14 @@ Tests: T-UI-004
 
 - R1. COLOURS, type sizes and spacing SHALL come from src/shared/theme and components SHALL contain no raw colour values.
 
-Scenarios: SC-UI-04a
-Tests: T-UI-005
+- R2. A component SHALL NOT write a font size as a number; it takes the size from a type role of the theme (added in the Part 3 design check, the text field wrote 16).
 
-### NF-UI-05: Two-tab shell without Trends   (Part 1)
+Scenarios: SC-UI-04a, SC-UI-04b
+Tests: T-UI-005, T-UI-014
 
-- R1. UNTIL Part 3 THE app SHALL show no Trends tab.
+### NF-UI-05: Two-tab shell   (Part 1, changed in Part 3)
+
+- R1. THE app SHALL show a tab bar with the tabs Parking and Trends, in that order. Part 1 and Part 2 showed only Parking; the Trends tab arrived in Part 3.
 
 Scenarios: SC-UI-05a
 Tests: T-UI-006

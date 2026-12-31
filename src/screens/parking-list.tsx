@@ -11,7 +11,7 @@ import { formatDisplayDate, formatMonthHeading } from '@/shared/date';
 import { useServices } from '@/shared/services';
 import { shape, space, usePalette } from '@/shared/theme';
 
-/** How long the first list is shown before the photo clean-up starts. */
+/** How long the first list is shown before the photo and record clean-up starts. */
 const CLEAN_UP_DELAY_MS = 250;
 
 type State =
@@ -25,7 +25,7 @@ function detailLine(item: ParkingListItem): string {
 }
 
 export function ParkingListScreen() {
-  const { parking, photos } = useServices();
+  const { parking, photos, expiry } = useServices();
   const router = useRouter();
   const palette = usePalette();
   const [state, setState] = useState<State>({ status: 'loading' });
@@ -49,22 +49,27 @@ export function ParkingListScreen() {
 
   useFocusEffect(load);
 
-  // Photo clean-up runs once per app start, after the first list is on screen, never before it.
+  // Photo and record clean-up run once per app start, after the first list is on screen, never before it.
   const shown = state.status !== 'loading';
   useEffect(() => {
     if (!shown || cleaned.current) return;
     // Give the first list a moment on screen (and the first touches priority), then clean up.
     const wait = setTimeout(() => {
       cleaned.current = true;
-      photos
-        .cleanUp()
-        .then((result) => {
-          if (result.expired > 0) load();
-        })
-        .catch(() => undefined);
+      // Each clean-up runs on its own: a failure is not shown and does not stop the other.
+      const quietly = (work: () => Promise<{ expired: number }>) =>
+        work().then(
+          (result) => result.expired > 0,
+          () => false,
+        );
+      void (async () => {
+        const photosRemoved = await quietly(() => photos.cleanUp());
+        const recordsRemoved = await quietly(() => expiry.cleanUp());
+        if (photosRemoved || recordsRemoved) load();
+      })();
     }, CLEAN_UP_DELAY_MS);
     return () => clearTimeout(wait);
-  }, [shown, photos, load]);
+  }, [shown, photos, expiry, load]);
 
   const empty = state.status === 'ready' && state.groups.length === 0;
 
@@ -89,6 +94,13 @@ export function ParkingListScreen() {
             sections={state.groups.map((group) => ({ title: group.month, data: [...group.items] }))}
             keyExtractor={(item) => item.id}
             stickySectionHeadersEnabled={false}
+            ListFooterComponent={
+              <View style={{ paddingTop: space.s4, alignItems: 'center' }}>
+                <AppText variant="caption" tone="textMuted">
+                  Records are kept for 60 days.
+                </AppText>
+              </View>
+            }
             contentContainerStyle={{ paddingHorizontal: space.s4, paddingBottom: space.s4 }}
             renderSectionHeader={({ section }) => (
               <View style={{ paddingTop: space.s4, paddingBottom: space.s2 }}>

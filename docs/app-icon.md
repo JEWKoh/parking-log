@@ -57,7 +57,6 @@ On Android the pack and the background are separate layers, and a one-colour ver
 - **The letter P.** It is already the sign for parking everywhere, so it says nothing about this app.
 - **A map pin.** The app does not use your location.
 - **Yellow parking lines.** Yellow lots have their own meaning in Singapore car parks.
-- **The Merlion.** It is a protected symbol and needs permission from the Singapore Tourism Board.
 
 ## Files
 
@@ -66,6 +65,5 @@ The drawing is code. `node scripts/make-icons.mjs` creates every image in `asset
 ## Sources
 
 - [Visit Singapore: foodie culture and choping](https://www.visitsingapore.com/editorials/foodie-culture/)
-- [Singapore Tourism Board: the Merlion symbol](https://www.stb.gov.sg/about-stb/stb-brand-assets)
 - [Apple: app icons](https://developer.apple.com/design/human-interface-guidelines/app-icons)
 - [Android: adaptive icons](https://developer.android.com/develop/ui/views/launch/icon_design_adaptive)

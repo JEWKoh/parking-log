@@ -20,7 +20,7 @@ Names are the plan; the code may refine them without changing the behaviour in r
 
 | Module | Exports | Callers | F-IDs |
 |---|---|---|---|
-| buildings | `createBuildingService`, `useBuildings`, `useBuildingActions`, `Building`, `Zone`, `BuildingRepository` | screens, parking | F-BLD-01 to 05, F-ZONE-01 to 04, F-HOME-01 to 03 |
+| buildings | `createBuildingService`, `useBuildings`, `useBuildingActions`, `Building`, `Zone`, `BuildingRepository` | screens, parking | F-BLD-01 to 06, F-ZONE-01 to 04, F-HOME-01 to 03 |
 | parking | `createParkingService`, `useParkings`, `useParkingForm`, `buildLevelOptions`, `Parking`, `ParkingRepository`, `deleteAllData` | screens | F-PARK-01 to 12, F-LEVEL-01 to 08, F-DATE-01 to 04, F-ZONE-05, F-DATA-01 |
 | shared/db | `openDatabases`, `startAgain`, `Database`, `runMigrations` | repositories, app root | F-DB-01 to 12 |
 
@@ -55,6 +55,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | F-BLD-03 | Rename a building | features/bld.feature | 1 |
 | F-BLD-04 | Delete a building | features/bld.feature | 1 |
 | F-BLD-05 | Building dropdown order and filter | features/bld.feature | 1 |
+| F-BLD-06 | Building list loading and error | features/bld.feature | 1.15 |
 | F-ZONE-01 | Add a zone | features/zone.feature | 1 |
 | F-ZONE-02 | Zone names are unique inside one building | features/zone.feature | 1 |
 | F-ZONE-03 | Rename a zone | features/zone.feature | 1 |
@@ -122,7 +123,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | F-UI-09 | Empty state is centred | features/ui.feature | 1 |
 | NF-UI-03 | Touch targets and labels | features/ui.feature | 1 |
 | NF-UI-04 | Theme in one file | features/ui.feature | 1 |
-| NF-UI-05 | Two-tab shell without Trends | features/ui.feature | 1 |
+| NF-UI-05 | Two-tab shell | features/ui.feature | 1 |
 | NF-UI-06 | Large text | features/ui.feature | 1 |
 | NF-ARC-01 | Module borders | features/arc.feature | 1 |
 | NF-ARC-02 | One contract, two implementations | features/arc.feature | 1 |
@@ -161,6 +162,8 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-BLD-014 | F-BLD-05 | SC-BLD-05b | service | The filter matches ignoring case and extra spaces |
 | T-BLD-015 | F-BLD-05 | SC-BLD-05c | service | "Add <name>" is offered only when no building has exactly that name |
 | T-BLD-016 | F-BLD-05 | SC-BLD-05d | component | Tapping "Add <name>" saves the building and selects it |
+| T-BLD-017 | F-BLD-06 | SC-BLD-06a | component | While loading the sheet shows placeholders and neither the empty text nor "Set home" |
+| T-BLD-018 | F-BLD-06 | SC-BLD-06b | component | A failed read shows the plain message and "Try again" reads again |
 | T-ZONE-001 | F-ZONE-01 | SC-ZONE-01a | service | A zone is added with a new UUID and a normalised name |
 | T-ZONE-002 | F-ZONE-01 | SC-ZONE-01b | service | Adding the first zone leaves older records with no zone |
 | T-ZONE-003 | F-ZONE-01 | SC-ZONE-01c | service | An empty zone name and a 31-character zone name are refused; 30 characters are accepted |
@@ -179,6 +182,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-ZONE-016 | F-ZONE-06 | SC-ZONE-06a | component | The Zone dropdown and its "Add zone" row show only when the building has zones |
 | T-ZONE-017 | F-ZONE-06 | SC-ZONE-06b | component | A building without zones shows the small "Add zone" action |
 | T-ZONE-018 | F-ZONE-06 | SC-ZONE-06c | component | Each zone has rename and delete actions |
+| T-ZONE-019 | F-ZONE-04 | SC-ZONE-04d | component | Deleting a zone asks first, and only Delete removes it |
 | T-HOME-001 | F-HOME-01 | SC-HOME-01a | service | Setting a new Home clears the old one and keeps both buildings |
 | T-HOME-002 | F-HOME-01 | SC-HOME-01b | contract | The database refuses two Home buildings |
 | T-HOME-003 | F-HOME-01 | SC-HOME-01c | contract | A failed Home change leaves the old Home in place |
@@ -309,7 +313,8 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-UI-013 | F-UI-10 | SC-UI-10b | component | In light mode the header uses the light surface, divider and text colours |
 | T-UI-004 | NF-UI-03 | SC-UI-03a | component | All buttons on the screens have a label and a minimum 48 dp target |
 | T-UI-005 | NF-UI-04 | SC-UI-04a | script | No raw colour literal exists outside src/shared/theme |
-| T-UI-006 | NF-UI-05 | SC-UI-05a | component | The tab bar shows no Trends tab |
+| T-UI-014 | NF-UI-04 | SC-UI-04b | script | No font size number is written outside src/shared/theme |
+| T-UI-006 | NF-UI-05 | SC-UI-05a | component | The tab bar shows the Parking and Trends tabs |
 | T-UI-007 | NF-UI-06 | SC-UI-06a | component | At font scale 2 the lot field stacks below the level |
 | T-ARC-001 | NF-ARC-01 | SC-ARC-01a | lint | A bad example importing another module's internals fails |
 | T-ARC-002 | NF-ARC-01 | SC-ARC-01b | lint | A bad example with a service importing expo or a screen importing a repository fails |

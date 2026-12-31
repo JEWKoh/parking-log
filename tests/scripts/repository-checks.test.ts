@@ -69,6 +69,19 @@ describe('source rules', () => {
   });
 });
 
+describe('type sizes', () => {
+  const literalSize = /\bfontSize:\s*\d/;
+
+  it('T-UI-014: no font size number is written outside src/shared/theme', () => {
+    const files = walk(join(root, 'src'), (file) => /\.(ts|tsx)$/.test(file) && !file.endsWith('.d.ts'));
+    const outside = files.filter((file) => !relative(join(root, 'src'), file).startsWith(join('shared', 'theme')));
+    const offenders = outside.filter((file) => literalSize.test(readFileSync(file, 'utf8')));
+    expect(offenders.map((file) => relative(root, file))).toEqual([]);
+    expect(literalSize.test('const style = { fontSize: 16 };')).toBe(true);
+    expect(literalSize.test('const style = { fontSize: type.body.fontSize };')).toBe(false);
+  });
+});
+
 describe('CI files', () => {
   it('T-CI-001: each workflow file has read-only permissions and no unpinned action', () => {
     const dir = join(root, '.github', 'workflows');

@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { withAndroidManifest, withDangerousMod, withMainActivity } from 'expo/config-plugins';
 import type { ExpoConfig } from 'expo/config';
 
+import { PHOTO_FOLDER } from '../src/shared/photo-folder';
+
 type Attributes = Record<string, string | undefined>;
 
 export interface ManifestIntentFilter {
@@ -30,7 +32,7 @@ const BACKUP_DOMAIN = 'file';
 /** expo-sqlite keeps the database in files/SQLite. It is the only path in the cloud backup. */
 const BACKUP_PATH = 'SQLite';
 /** The photo folder (photoDirectory in the photos adapter). Photos move only phone to phone, never to the cloud. */
-const PHOTO_PATH = 'photos';
+const PHOTO_PATH = PHOTO_FOLDER;
 
 /** Contents of res/xml/data_extraction_rules.xml (Android 12 and later). */
 export function dataExtractionRulesXml(): string {

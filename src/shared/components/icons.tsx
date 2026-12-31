@@ -83,9 +83,9 @@ export function CloseIcon({ label, tone }: IconProps) {
   );
 }
 
-type Direction = 'left' | 'right' | 'down';
+type Direction = 'left' | 'right' | 'down' | 'up';
 
-const ROTATION: Record<Direction, string> = { left: '135deg', right: '-45deg', down: '45deg' };
+const ROTATION: Record<Direction, string> = { left: '135deg', right: '-45deg', down: '45deg', up: '-135deg' };
 
 export function ChevronIcon({
   direction,

@@ -28,10 +28,15 @@ Feature: Screens
     When the source files are scanned
     Then no raw colour value exists outside src/shared/theme
 
+  @NF-UI-04 @SC-UI-04b
+  Scenario: No literal font size in a component
+    When the source files are scanned
+    Then no font size number is written outside src/shared/theme
+
   @NF-UI-05 @SC-UI-05a
-  Scenario: No Trends tab
+  Scenario: Two-tab shell
     When the tab layout is rendered
-    Then only the Parking tab is declared and no Trends route exists
+    Then the Parking and Trends tabs are declared, in that order, and one Trends route exists
 
   @NF-UI-06 @SC-UI-06a
   Scenario: Large text
