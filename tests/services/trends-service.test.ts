@@ -88,7 +88,8 @@ describe.each(variants)('trends service on $name', (variant) => {
     const busy = await app.buildings.addBuilding('Busy Mall');
     const zone = await app.buildings.addZone(busy.id, 'Green Zone');
     const one = await app.buildings.addBuilding('One Level');
-    await app.visit({ buildingId: one.id, level: 'B1', parkedOn: ago(3) });
+    // Used before Busy Mall, so its card comes second (most recently used first).
+    await app.visit({ buildingId: one.id, level: 'B1', parkedOn: ago(12) });
     for (const [i, level] of ['B1', 'B2', 'B3', 'B4', '3A'].entries()) {
       await app.visit({ buildingId: busy.id, zoneId: zone.id, level, parkedOn: ago(9 - i) });
     }
