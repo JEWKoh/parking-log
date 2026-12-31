@@ -318,7 +318,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-CI-001 | NF-CI-01 | SC-CI-01a | script | Each workflow file has read-only permissions and no unpinned third-party action |
 | T-CI-002 | NF-CI-02 | SC-CI-02a | script | The script passes on this repository and fails on a sample with a missing test |
 | T-CI-003 | NF-CI-03 | SC-CI-03a | script | The script fails on a sample manifest with a blocked permission and passes on a clean one |
-| T-CI-004 | NF-CI-04 | SC-CI-04a | script | dependabot.yml lists the npm and github-actions ecosystems |
+| T-CI-004 | NF-CI-04 | SC-CI-04a | script | dependabot.yml covers npm and github-actions in one group each, leaves Expo-managed versions alone, and every codeql-action step uses the same commit |
 | T-CI-005 | NF-CI-05 | SC-CI-05a | script | Every locked package named by Expo's bundledNativeModules.json, at any depth, is inside Expo's range, and the three native packages are direct exact dependencies |
 | T-CI-006 | NF-CI-05 | SC-CI-05b | script | The range check accepts exact, tilde and caret matches and rejects versions outside them |
 | T-CI-007 | NF-CI-06 | SC-CI-06a | script | The APK check fails on a permission off the allow list, ignores tools:node="remove" entries and accepts the package's own dynamic receiver permission |
@@ -336,7 +336,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-CI-017 | NF-CI-13 | SC-CI-13a | script | The device check has the step "Update the Android command-line tools" before the emulator step, installing cmdline-tools 19.0 and latest, testing avdmanager, extending the path, and not comparing any sdkmanager version (the new latest is the Android CLI and reports 1.1.x; the emulator starting is the proof) |
 | T-CI-018 | NF-CI-13 | SC-CI-13b | script | The device check has no continue-on-error, runs on pull_request and uploads the screenshots |
 | T-CI-021 | NF-CI-10 | SC-CI-10a | script | The step right after `launchApp` in the flow is `extendedWaitUntil` visible "No parking saved yet." with `timeout: 90000`, and both assertVisible lines follow it |
-| T-CI-022 | NF-CI-11 | SC-CI-11e | script | scripts/device-check.sh loops over `light dark`, nothing in the loop stops the second mode, failures set `failed=1` and the script ends with `exit "$failed"` |
+| T-CI-022 | NF-CI-11 | SC-CI-11e | script | scripts/device-check.sh loops over `light dark`, nothing in the loop stops the second mode, failures set `failed=1`, the app is cleared with a 5 s wait before each flow run, and the script ends with `exit "$failed"` |
 | T-CI-023 | NF-CI-11 | SC-CI-11d | script | scripts/device-check.sh uses `set -uo pipefail`, saves first-start, light and dark logcat into screenshots, and stops with `adb install parking-log-test.apk \|\| exit 1` |
 | T-CI-024 | NF-CI-11 | SC-CI-11e | script | scripts/device-check.sh run with stand-in adb and maestro: all pass gives exit 0; a failed light run still runs dark and gives exit 1; an app that is not running after the first start gives exit 1 and an ::error line; a failed install gives exit 1 |
 | T-ICON-001 | F-ICON-01 | SC-ICON-01a | config | The six icon files are 1024 by 1024 px |

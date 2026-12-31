@@ -24,7 +24,9 @@ Feature: Continuous integration checks
   @NF-CI-04 @SC-CI-04a
   Scenario: Dependabot
     When .github/dependabot.yml is read
-    Then it lists the npm and github-actions ecosystems
+    Then it lists the npm and github-actions ecosystems, each with one group
+    And it ignores version updates for packages that Expo manages
+    And every codeql-action step uses the same commit
 
   @NF-CI-05 @SC-CI-05a
   Scenario: Native module versions match Expo
@@ -101,6 +103,7 @@ Feature: Continuous integration checks
   Scenario: The device check script runs both modes and returns the failure
     When scripts/device-check.sh runs with stand-in adb and maestro commands
     Then light and dark both run, even when light fails
+    And the app is cleared and given 5 seconds before each flow run
     And the exit code is 1 after any failed install, failed start or failed flow, and 0 when all pass
 
   @NF-CI-08 @SC-CI-08b

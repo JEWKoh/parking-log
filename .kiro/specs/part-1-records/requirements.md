@@ -689,6 +689,9 @@ Tests: T-CI-003
 ### NF-CI-04: Dependabot   (Part 1)
 
 - R1. THE repository SHALL configure Dependabot for npm and GitHub Actions.
+- R2. DEPENDABOT SHALL open at most one version update pull request for npm and one for GitHub Actions at a time (one group each).
+- R3. DEPENDABOT SHALL NOT propose version updates for packages whose version the Expo SDK sets.
+- R4. EVERY github/codeql-action step SHALL use the same commit.
 
 Scenarios: SC-CI-04a
 Tests: T-CI-004
@@ -760,6 +763,8 @@ Tests: T-CI-012, T-CI-021
 - R6. THE job `device-check` SHALL set `MAESTRO_CLI_NO_ANALYTICS` to "1", and the workflow SHALL stay optional, with no `continue-on-error` and no retry action.
 - R7. THE emulator step SHALL run `scripts/device-check.sh`. The script installs the APK, sets `hide_error_dialogs` to 1 before the first `maestro test` so a system "isn't responding" dialog does not cover the app, does a first start with `am start -W` and a `pidof` check, runs the flow in light and in dark mode (both always), exits 1 on any failure, and saves `first-start-logcat.txt`, `light-logcat.txt` and `dark-logcat.txt` into `screenshots/`, which is uploaded with the screenshots. The emulator is empty and holds made-up data only. The app gets no logging. App crashes still fail the flow, because its assertions fail.
 - R8. THE flow SHALL wait directly after `launchApp` for "No parking saved yet." for up to 90 seconds (NF-CI-10 R7).
+- R9. THE script SHALL clear the app and wait 5 seconds before each flow run, so Android has finished removing the open app before the flow starts it again.
+- Recorded reason for R9 (run 52949633952): the flow cleared the app while it was open and started it 1 s later. Android's delayed clean-up of the old task ("Destroy timeout of remove-task") came 65 ms after the new start and killed the new process, so the splash screen stayed for 90 s. The app had not run any code. In light mode the same clean-up came 308 ms before the start, and the flow passed.
 - Recorded reason (run 52934755346): a "Pixel Launcher isn't responding" dialog covered the correctly rendered app (screenshot and hierarchy contain only `android:id/aerr_close` and `android:id/aerr_wait`; logcat shows MainActivity displayed after 2 s and no crash). The earlier inline boot wait, sleep and home key (K-1.13.23..25) are replaced, because the emulator action already waits for `boot_completed`, and the dialog is handled by `hide_error_dialogs` and the 90 s wait. T-CI-020 is kept and now checks the script.
 
 Scenarios: SC-CI-11a, SC-CI-11b, SC-CI-11c, SC-CI-11d, SC-CI-11e
