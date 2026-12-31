@@ -28,6 +28,23 @@
     "plugins": [
       "expo-router",
       [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Parking Log uses the camera so you can take a photo of where you parked.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": false,
+          "savePhotosPermission": "Parking Log saves the photos you take to your gallery. It never reads your gallery.",
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": []
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#2563EB",

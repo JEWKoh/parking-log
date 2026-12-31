@@ -3,7 +3,9 @@ export type ErrorCode =
   | 'E_DUPLICATE'
   | 'E_IN_USE'
   | 'E_NOT_FOUND'
-  | 'E_DB_DAMAGED';
+  | 'E_DB_DAMAGED'
+  | 'E_IMAGE'
+  | 'E_PHOTO_LIMIT';
 
 const MESSAGES: Record<ErrorCode, string> = {
   E_VALIDATION: 'Check the details and try again.',
@@ -11,6 +13,8 @@ const MESSAGES: Record<ErrorCode, string> = {
   E_IN_USE: 'This is used by a saved parking, so it cannot be deleted.',
   E_NOT_FOUND: 'That item could not be found.',
   E_DB_DAMAGED: 'The saved data looks damaged. A copy was kept. Nothing was deleted.',
+  E_IMAGE: 'That photo could not be used. Please choose another.',
+  E_PHOTO_LIMIT: 'A parking can hold up to 3 photos.',
 };
 
 /** Shown when the damaged file could not be copied. */

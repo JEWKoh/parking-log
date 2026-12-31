@@ -339,8 +339,8 @@ describe('check scripts', () => {
     expect(check({}).status).toBe(0);
     for (const name of [
       'android.permission.VIBRATE',
-      'android.permission.WRITE_EXTERNAL_STORAGE',
-      'android.permission.CAMERA',
+      'android.permission.RECORD_AUDIO',
+      'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.ACCESS_NETWORK_STATE',
     ]) {
       const result = check({ permissions: [name] });

@@ -27,8 +27,10 @@ export interface AndroidManifestJson {
 }
 
 const BACKUP_DOMAIN = 'file';
-/** expo-sqlite keeps the database in files/SQLite. It is the only path that is backed up. */
+/** expo-sqlite keeps the database in files/SQLite. It is the only path in the cloud backup. */
 const BACKUP_PATH = 'SQLite';
+/** The photo folder (photoDirectory in the photos adapter). Photos move only phone to phone, never to the cloud. */
+const PHOTO_PATH = 'photos';
 
 /** Contents of res/xml/data_extraction_rules.xml (Android 12 and later). */
 export function dataExtractionRulesXml(): string {
@@ -39,6 +41,7 @@ export function dataExtractionRulesXml(): string {
   </cloud-backup>
   <device-transfer>
     <include domain="${BACKUP_DOMAIN}" path="${BACKUP_PATH}"/>
+    <include domain="${BACKUP_DOMAIN}" path="${PHOTO_PATH}"/>
   </device-transfer>
 </data-extraction-rules>
 `;

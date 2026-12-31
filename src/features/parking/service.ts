@@ -1,8 +1,9 @@
-import { RECENT_LEVELS } from '@/shared/constants';
+import { MAX_PHOTOS, RECENT_LEVELS } from '@/shared/constants';
 import { toLocalDate } from '@/shared/date';
 import { AppError, type FieldProblem } from '@/shared/errors';
 
 import { buildLevelOptions, validateDate, validateLevel, validateLot } from './rules';
+import type { PhotoChanges, PhotoRowInput } from '@/features/photos';
 import type {
   Parking,
   ParkingInput,
@@ -14,6 +15,8 @@ import type {
 export function createParkingService({
   repository,
   buildings,
+  photos,
+  photoStore,
   clock,
   newId,
 }: ParkingServiceDeps): ParkingService {
@@ -70,31 +73,71 @@ export function createParkingService({
     };
   }
 
+  const NO_PHOTOS: PhotoChanges = { add: [], remove: [] };
+
+  /**
+   * Throws E_PHOTO_LIMIT when the kept and the new photos would be more than MAX_PHOTOS. File
+   * names are checked by the photo store before any file is written (NF-SEC-19).
+   */
+  function checkPhotoLimit(kept: number, changes: PhotoChanges): void {
+    if (kept + changes.add.length > MAX_PHOTOS) throw new AppError('E_PHOTO_LIMIT');
+  }
+
+  /**
+   * Writes the new files first, then calls the database write. When either fails the new files are
+   * removed again and the error is passed on. The old record, rows and files stay.
+   */
+  async function withNewFiles<T>(changes: PhotoChanges, write: (rows: PhotoRowInput[]) => Promise<T>): Promise<T> {
+    const written: string[] = [];
+    try {
+      for (const photo of changes.add) {
+        written.push(photo.fileName);
+        await photoStore.write(photo.fileName, photo.bytes);
+      }
+      return await write(changes.add.map((photo) => ({ fileName: photo.fileName, addedOn: today() })));
+    } catch (error) {
+      for (const fileName of written) await photoStore.remove(fileName).catch(() => undefined);
+      throw error;
+    }
+  }
+
+  /** Deletes files after the database no longer names them. A file that stays is cleaned up on the next start. */
+  async function removeFiles(fileNames: readonly string[]): Promise<void> {
+    for (const fileName of fileNames) await photoStore.remove(fileName).catch(() => undefined);
+  }
+
   return {
     defaultDate: today,
 
-    async createParking(input) {
+    async createParking(input, changes = NO_PHOTOS) {
       const values = await validate(input, null);
+      checkPhotoLimit(0, { ...changes, remove: [] });
       const parking: Parking = {
         id: newId(),
         ...values,
         createdAt: clock.now().toISOString(),
       };
-      await repository.insert(parking);
+      await withNewFiles(changes, (rows) => repository.insert(parking, rows));
       return parking;
     },
 
-    async updateParking(id, input) {
+    async updateParking(id, input, changes = NO_PHOTOS) {
       const stored = await repository.get(id);
       if (!stored) throw new AppError('E_NOT_FOUND');
       const values = await validate(input, stored.parkedOn);
+      const saved = (await photos.listForParking(id)).map((photo) => photo.fileName);
+      const remove = changes.remove.filter((fileName) => saved.includes(fileName));
+      checkPhotoLimit(saved.length - remove.length, changes);
       const parking: Parking = { id, ...values, createdAt: stored.createdAt };
-      await repository.update(parking);
+      await withNewFiles(changes, (rows) => repository.update(parking, { add: rows, remove }));
+      await removeFiles(remove);
       return parking;
     },
 
     async deleteParking(id) {
+      const fileNames = (await photos.listForParking(id)).map((photo) => photo.fileName);
       await repository.delete(id);
+      await removeFiles(fileNames);
     },
 
     async getParking(id) {
@@ -102,7 +145,12 @@ export function createParkingService({
     },
 
     async listParkings() {
-      const items = await repository.list();
+      const [rows, summaries] = await Promise.all([repository.list(), photos.summaryByParking()]);
+      const summaryOf = new Map(summaries.map((summary) => [summary.parkingId, summary]));
+      const items = rows.map((row) => {
+        const summary = summaryOf.get(row.id);
+        return { ...row, photoCount: summary?.count ?? 0, firstPhoto: summary?.firstFileName ?? null };
+      });
       const groups: { month: string; items: typeof items }[] = [];
       for (const item of items) {
         const month = item.parkedOn.slice(0, 7);

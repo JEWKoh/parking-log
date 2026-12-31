@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Checks the ID chain of a Part: requirement -> Gherkin scenario -> test.
-// Usage: node scripts/check-traceability.mjs [--spec <dir>] [--tests <dir>]
-// The ID format is written at the top of the Part's requirements.md.
+// Usage: node scripts/check-traceability.mjs [--spec <dir>]... [--tests <dir>]
+// Without --spec every folder in .kiro/specs that holds a requirements.md is checked together, so
+// a test of one Part is never reported as unlisted. The ID format is written at the top of each
+// Part's requirements.md.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -11,7 +13,21 @@ function option(name, fallback) {
   return index >= 0 && args[index + 1] ? args[index + 1] : fallback;
 }
 
-const specDir = resolve(option('--spec', '.kiro/specs/part-1-records'));
+function specDirectories() {
+  const given = [];
+  args.forEach((arg, index) => {
+    if (arg === '--spec' && args[index + 1]) given.push(resolve(args[index + 1]));
+  });
+  if (given.length > 0) return given;
+  const root = resolve('.kiro/specs');
+  if (!existsSync(root)) return [resolve('.kiro/specs/part-1-records')];
+  return readdirSync(root)
+    .map((name) => join(root, name))
+    .filter((path) => statSync(path).isDirectory() && existsSync(join(path, 'requirements.md')))
+    .sort();
+}
+
+const specDirs = specDirectories();
 const testsDir = resolve(option('--tests', 'tests'));
 const errors = [];
 
@@ -28,25 +44,32 @@ function walk(dir, accept) {
 }
 
 // 1. Requirements: "### F-XXX-nn: title", then "Scenarios:" and "Tests:" lines.
-const requirementsPath = join(specDir, 'requirements.md');
-if (!existsSync(requirementsPath)) {
-  console.error(`Missing ${requirementsPath}`);
-  process.exit(1);
-}
 const requirements = [];
-let current = null;
-for (const line of readFileSync(requirementsPath, 'utf8').split('\n')) {
-  const heading = /^###\s+((?:N?F)-[A-Z]{2,5}-\d{2}):/.exec(line);
-  if (heading) {
-    current = { id: heading[1], scenarios: [], tests: [] };
-    requirements.push(current);
-    continue;
+for (const specDir of specDirs) {
+  const requirementsPath = join(specDir, 'requirements.md');
+  if (!existsSync(requirementsPath)) {
+    console.error(`Missing ${requirementsPath}`);
+    process.exit(1);
   }
-  if (!current) continue;
-  const scenarios = /^Scenarios:\s*(.*)$/.exec(line);
-  const tests = /^Tests:\s*(.*)$/.exec(line);
-  if (scenarios) current.scenarios.push(...ids(scenarios[1]));
-  if (tests) current.tests.push(...ids(tests[1]));
+  readRequirements(requirementsPath);
+}
+
+function readRequirements(requirementsPath) {
+  let current = null;
+  for (const line of readFileSync(requirementsPath, 'utf8').split('\n')) {
+    const heading = /^###\s+((?:N?F)-[A-Z]{2,5}-\d{2}):/.exec(line);
+    if (heading) {
+      current = { id: heading[1], scenarios: [], tests: [] };
+      if (requirements.some((requirement) => requirement.id === current.id)) errors.push(`${current.id}: defined twice`);
+      requirements.push(current);
+      continue;
+    }
+    if (!current) continue;
+    const scenarios = /^Scenarios:\s*(.*)$/.exec(line);
+    const tests = /^Tests:\s*(.*)$/.exec(line);
+    if (scenarios) current.scenarios.push(...ids(scenarios[1]));
+    if (tests) current.tests.push(...ids(tests[1]));
+}
 }
 
 function ids(text) {
@@ -58,7 +81,7 @@ function ids(text) {
 
 // 2. Gherkin: tags above each Scenario. Tags can sit on one line or several.
 const scenarioTags = new Map(); // SC id -> Set of requirement tags
-const featureFiles = walk(join(specDir, 'features'), (name) => name.endsWith('.feature'));
+const featureFiles = specDirs.flatMap((specDir) => walk(join(specDir, 'features'), (name) => name.endsWith('.feature')));
 for (const file of featureFiles) {
   let tags = [];
   for (const raw of readFileSync(file, 'utf8').split('\n')) {

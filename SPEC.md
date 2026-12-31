@@ -47,7 +47,7 @@ Part 5 (backup service) is built only on request. See section 3.
 | 4 | Store | Store builds, signing, listing, privacy policy, store checks |
 | 5 | Backup | On request only. One line: backup becomes one small microservice with its own database and file storage; each request carries a short-lived signed token that the service checks itself; the app works fully without it. Nothing is built for it. |
 
-One branch and one pull request per Part (`part-<n>-<name>`). Inside a Part, work is split into batches `K-<part>.<batch>.<n>`. Part 1 batches: 1.1 project set-up, 1.2 spec documents and failing tests, 1.3 storage, rules and configuration, 1.4 screens, 1.5 CI and wrap-up (see `.kiro/specs/part-1-records/tasks.md`).
+One branch and one pull request per Part (`part-<n>-<name>`). Inside a Part, work is split into batches `K-<part>.<batch>.<n>`. Part 1 batches: 1.1 project set-up, 1.2 spec documents and failing tests, 1.3 storage, rules and configuration, 1.4 screens, 1.5 CI and wrap-up (see `.kiro/specs/part-1-records/tasks.md`). Part 2 batches: 2.1 spec documents, 2.2 feature files and failing tests, 2.3 storage, rules and configuration, 2.4 screens, 2.5 CI and wrap-up (see `.kiro/specs/part-2-photos/tasks.md`).
 
 Part 1 builds no photo, trend or expiry code. The 60-day record expiry runs together with the memory update, so it ships in Part 3. Until then Part 1 keeps records, enforces the 60-day date window on new and changed dates, and does not show the line "Records are kept for 60 days." (D-12).
 
@@ -66,6 +66,8 @@ Each value is defined here once. Code names each constant in one file (`src/shar
 | RECORD_DAYS | 60 | A date more than 60 days before today is refused; records expire after 60 days (Part 3) |
 | MAX_PHOTOS | 3 | Photos per parking (Part 2) |
 | PHOTO_DAYS | 30 | Photos are deleted 30 days after they were added (Part 2) |
+| PHOTO_MAX_SIDE | 1600 | Longest side of a stored photo in pixels, never enlarged (Part 2) |
+| PHOTO_QUALITY | 0.7 | JPEG quality of a stored photo (Part 2) |
 | RECENT_LEVELS | 5 | Recently used levels at the top of the level dropdown |
 | DECAY | 0.8 | Score multiplier per visit (Part 3) |
 | FORGET_BELOW | 0.5 | A level whose score falls below this is forgotten (Part 3) |
@@ -163,7 +165,7 @@ Photo retention and handling:
 
 - Delete a photo 30 days after it was added (PHOTO_DAYS). Never delete the photos of the most recent parking.
 - Clean up when the app opens, after the first screen is shown. Also remove files that no record uses. Nothing runs in the background.
-- Under the photo slots say: "Kept in the app for 30 days. Photos you take are also saved to your gallery."
+- At the end of the photos section say: "Kept in the app for 30 days. Photos you take are also saved to your gallery."
 - Deleting the app's copy never touches the gallery. The confirmation for removing a photo says: "Your gallery copy stays."
 - Saving to the gallery: when the user takes a photo and accepts it in the camera, save the full-quality original to the gallery at once, then make the smaller app copy. Cancelling the form later leaves the gallery photo. A photo chosen from the gallery is not saved again. Ask for save permission only at the first photo taken and only where needed. If refused or it fails, still attach the photo and show "Added here, but not saved to your gallery". In expo-media-library SDK 58, `saveToLibraryAsync` is in `expo-media-library/legacy`. Do not use `createAssetAsync` or albums.
 - Photos: resize so the longest side is at most 1600 px without enlarging, re-encode as JPEG at about 0.7, store in the app document folder under a generated name, and save only the file name in the database. Re-encoding drops metadata including GPS.
@@ -207,8 +209,8 @@ The app is a real product. Security beats convenience. No text in the app, the R
 There is no server and no login. Trust no input. Give each part the least access it needs.
 
 - A lint rule fails on `fetch`, `XMLHttpRequest` and `WebSocket` in `src`.
-- Android permissions: Part 1 allows none. The unused defaults `VIBRATE` and `WRITE_EXTERNAL_STORAGE` are removed from the manifest (NF-SEC-11). Part 2 adds camera only. The APK check is an allow list (NF-CI-06): any permission not on the named list fails, and so does a debuggable or cleartext build, a missing backup rule reference, or an exported component that is not on the named list with a reason (NF-CI-07).
-- `android.blockedPermissions` (each with the `android.permission.` prefix): RECORD_AUDIO, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_MEDIA_LOCATION, READ_EXTERNAL_STORAGE, READ_MEDIA_IMAGES, READ_MEDIA_VIDEO, READ_MEDIA_AUDIO, READ_MEDIA_VISUAL_USER_SELECTED, MANAGE_EXTERNAL_STORAGE, MANAGE_MEDIA, SYSTEM_ALERT_WINDOW.
+- Android permissions: Part 1 allows none. The unused defaults `VIBRATE` and `WRITE_EXTERNAL_STORAGE` are removed from the manifest (NF-SEC-11). Part 2 allows exactly two: `CAMERA`, and `WRITE_EXTERNAL_STORAGE` with `android:maxSdkVersion="32"`. The gallery library needs the second one to save a photo on Android 12L and older; newer versions need no storage permission. Every permission in the list below stays blocked. The APK check is an allow list (NF-CI-06): any permission not on the named list fails, and so does a debuggable or cleartext build, a missing backup rule reference, or an exported component that is not on the named list with a reason (NF-CI-07).
+- `android.blockedPermissions` (in Part 2 `WRITE_EXTERNAL_STORAGE` leaves this list and gets the 32 limit instead; each with the `android.permission.` prefix): RECORD_AUDIO, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_MEDIA_LOCATION, READ_EXTERNAL_STORAGE, READ_MEDIA_IMAGES, READ_MEDIA_VIDEO, READ_MEDIA_AUDIO, READ_MEDIA_VISUAL_USER_SELECTED, MANAGE_EXTERNAL_STORAGE, MANAGE_MEDIA, SYSTEM_ALERT_WINDOW.
 - CI inspects the built APK and fails if any blocked permission is present.
 - Gallery access has two one-way paths only: choose (the system photo picker gives only the selected photos) and save (a photo taken in the app is added to the gallery; iOS uses add-only access). The app never lists, edits, moves or deletes gallery photos.
 - One small `GalleryPort` interface has only `pickPhotos` and `savePhoto`. A lint rule allows `expo-media-library` to be imported only in that adapter, and only `saveToLibraryAsync` and the write-only permission functions. A test fails if any delete, album or edit function is used.
@@ -424,7 +426,7 @@ Two tabs, "Parking" and "Trends", plus one add/edit screen. Until Part 3 there i
 - The app ships with no buildings and no zones. There is no ready-made list.
 - There is no separate settings screen. Home and buildings are managed in this list.
 - **Date row** with previous-day and next-day buttons around the date. Next-day is disabled on today. No date picker library.
-- **Photos** (Part 2): three slots. An empty slot offers "Take photo" and "Choose photo". A filled slot can be opened full screen or removed. Choosing from the library allows several at once but never more than the free slots.
+- **Photos** (Part 2): photos sit in one row. Each photo can be opened full screen or removed. While there are fewer than 3 photos, one pair of buttons offers "Take photo" and "Choose photo". Choosing from the library allows several at once but never more than the free slots.
 - "Save" button. The validation message sits next to the field. A double tap must not save twice.
 - When editing, "Delete" with a confirmation.
 - Leaving with unsaved changes asks for confirmation.
@@ -623,11 +625,19 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | NF-CI-10 | The Maestro flow matches the screens | T-CI-012, T-CI-021 |
 | NF-CI-11 | The device check runs on pull requests | T-CI-013, T-CI-015, T-CI-019, T-CI-020, T-CI-022..024 |
 
-### 16.2 Later Parts (areas only; IDs are written at the start of each Part)
+### 16.2 Part 2 (planned scenarios and tests are in `.kiro/specs/part-2-photos/requirements.md`)
+
+| Area | IDs |
+|---|---|
+| PHOTO | F-PHOTO-01 to F-PHOTO-16 (slots, limit, camera, library, gallery save, removal, image processing, deleting and missing files, safe save, retention, clean-up, pending result, store and repository contracts, viewer and list) |
+| DB | F-DB-13 to F-DB-15 (migration 2, failed migration, photo table rules) |
+| SEC | NF-SEC-14 to NF-SEC-20 (no metadata, temporary files, permissions, write-only gallery port, media library lint rule, file names, viewer cover) |
+| DATA, ARC, CI | F-DATA-03, NF-ARC-03, NF-CI-14 |
+
+### 16.3 Later Parts (areas only; IDs are written at the start of each Part)
 
 | Part | Areas |
 |---|---|
-| 2 | PHOTO (slots, limits, capture, gallery port, retention, clean-up), DB (migration 2), SEC (image handling, temporary files, permissions) |
 | 3 | TREND (ranges, bars, buildings, usual levels, scoring), EXP (expiry and memory), CHIP (form chips), DATA (delete all with photos and scores) |
 | 4 | STORE (builds, signing, listing, policy, checks) |
 

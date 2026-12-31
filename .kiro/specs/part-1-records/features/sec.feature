@@ -88,7 +88,7 @@ Feature: Security basics
   @NF-SEC-07 @SC-SEC-07b
   Scenario: Full backup content
     When the full backup content rules are generated
-    Then they require clientSideEncryption and the device transfer includes the database
+    Then they require clientSideEncryption and the device transfer includes the database and the photos
 
   @NF-SEC-07 @SC-SEC-07c
   Scenario: No iOS file sharing

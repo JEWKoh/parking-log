@@ -8,7 +8,7 @@ Please report a vulnerability through GitHub private vulnerability reporting for
 
 ## 1. Threat model (updated each Part)
 
-**Assets:** the records of where the user parked (building, zone, level, lot number, date), and from Part 2 the photos taken for them. These are personal data. Nothing else is held: no account, payment, location or secret.
+**Assets:** the records of where the user parked (building, zone, level, lot number, date) and up to three photos per record. These are personal data. Nothing else is held: no account, payment, location or secret.
 
 **Actors and threats**
 
@@ -22,9 +22,13 @@ Please report a vulnerability through GitHub private vulnerability reporting for
 | Corrupt or hostile database content | Strict row parsers, STRICT tables, CHECK constraints, `quick_check` on open | T-DB-007, T-DB-009, T-DB-011 |
 | Deleted data stays readable in the file | `secure_delete`, checkpoint after clean-up (a busy checkpoint is retried, then reported), tests search the file and the -wal file | T-SEC-002, T-SEC-003, T-SEC-004 |
 | Personal details leak through logs or errors | No logging of fields, lint rule against console in src, plain errors | T-SEC-005, T-SEC-006, T-SEC-022 |
-| Vulnerable or hostile dependency | Exact versions, lockfile, `npm ci`, Dependabot, audit, dependency review, CodeQL, mobsfscan on the source and the generated Android project (CI workflow, not yet run) | T-SEC-020, T-SEC-021, T-CI-001, T-CI-004 |
-| Hostile or oversized picked image (Part 2) | Decode and re-encode, size limit, reject on failure | not met yet: Part 2 |
-| The phone's own backup holds an old copy | Backup is limited to the database folder; Delete all my data says the next backup replaces the copy | T-SEC-015, T-SEC-016, T-DATA-001 |
+| Vulnerable or hostile dependency | Exact versions, lockfile, `npm ci`, Dependabot, audit, dependency review, CodeQL, mobsfscan on the source and the generated Android project (CI workflow, on every pull request) | T-SEC-020, T-SEC-021, T-CI-001, T-CI-004 |
+| Hostile or oversized picked image | Decoded and re-encoded as JPEG with the longest side at most 1600 px; metadata segments (Exif with GPS, XMP) stripped again from the bytes; anything that is not a JPEG or cannot be decoded is refused with a plain message | T-SEC-028, T-SEC-029, T-SEC-032, T-SEC-033, T-PHOTO-026, T-PHOTO-027 |
+| Photo files read or changed by name from outside | Files sit in the app's document folder under generated names; every store call and every database row checks the name before use | T-SEC-030, T-SEC-031, T-DB-034 |
+| The app deletes, edits or reads the user's gallery | The gallery port has only "pick" (system picker) and "save"; a lint rule allows only `saveToLibraryAsync` and the write-only permission calls, in one adapter file; a test scans src for delete, album, edit and list functions | T-SEC-034, T-SEC-035, T-SEC-036, T-SEC-038, T-PHOTO-050, T-PHOTO-063 |
+| Temporary camera or picker files stay behind | Discarded after the app copy is made, leftovers cleared when the app opens | T-PHOTO-030, T-PHOTO-065 |
+| A photo shows in the app switcher | The full-screen viewer draws its own cover while the app is inactive | T-SEC-042 |
+| The phone's own backup holds an old copy | Android cloud backup is limited to the database folder; an iPhone backup also holds the photos; Delete all my data says the next backup replaces the copy | T-SEC-015, T-SEC-016, T-DATA-001 |
 | Debug or test builds used as a store build | Test APK is named `parking-log-test.apk` and published only as a CI artifact until Part 4 | SPEC.md section 12 |
 
 **Out of scope:** a stolen and unlocked phone, a rooted or tampered phone, and a compromised operating system.
@@ -36,7 +40,7 @@ Status words: met (with proof), not applicable (with reason), not met (with risk
 | Control | Status | Proof, reason or risk |
 |---|---|---|
 | MASVS-STORAGE-1 Secure storage of sensitive data | partly | The database sits in the app's private storage (platform default of expo-sqlite, not tested here). Tested: file sharing keys absent (T-SEC-017), only the launcher exported (T-SEC-018), iOS data protection Complete (T-SEC-019). The Android backup rules are tested (T-SEC-015, T-SEC-016) but backup copies leave the phone under Google's or Apple's rules. No separate password (see "Not added") |
-| MASVS-STORAGE-2 No leakage of sensitive data | met for Part 1; not met yet: Part 2 | Logs: T-SEC-005, T-SEC-006 (lint rule, so no console calls in src); deleted text: T-SEC-002, T-SEC-003, T-SEC-004. Photo temporary files: Part 2 |
+| MASVS-STORAGE-2 No leakage of sensitive data | met | Logs: T-SEC-005, T-SEC-006 (lint rule, so no console calls in src); deleted text: T-SEC-002, T-SEC-003, T-SEC-004, and after delete all with photos T-DATA-010. Photo temporary files: T-PHOTO-030, T-PHOTO-065. Photos carry no GPS or other metadata: T-SEC-032. Photo files are never in shared storage; a photo taken in the app is also saved to the gallery on purpose, as the form says |
 | MASVS-CRYPTO-1 Strong cryptography | not applicable | The app has no cryptography of its own; the phone encrypts storage. UUIDs come from platform crypto (D-06) |
 | MASVS-CRYPTO-2 Key management | not applicable | The app holds no keys |
 | MASVS-AUTH-1 Authentication protocols | not applicable | No account, no server |
@@ -46,19 +50,19 @@ Status words: met (with proof), not applicable (with reason), not met (with risk
 | MASVS-NETWORK-2 Identity pinning | not applicable | The app makes no network connection |
 | MASVS-PLATFORM-1 Secure IPC | met | Only the launcher is exported (T-SEC-018). Links open a tab and change nothing (T-SEC-007). Bad route values show not-found (T-SEC-008) |
 | MASVS-PLATFORM-2 Secure WebView use | not applicable | No WebView; none may be added |
-| MASVS-PLATFORM-3 Secure UI | partly | Plain errors (T-SEC-022). A neutral cover shows when the app state is inactive or background, also above open lists (T-SEC-023, T-SEC-025). On Android 13 and later the recents screenshot is switched off (T-SEC-026) and FLAG_SECURE is not used, so the user's own screenshots work. The OS decides when it takes the app-switcher snapshot, so none of this is proven on a device |
+| MASVS-PLATFORM-3 Secure UI | partly | Plain errors (T-SEC-022, T-PHOTO-085). A neutral cover shows when the app state is inactive or background, also above open lists and the photo viewer (T-SEC-023, T-SEC-025, T-SEC-042). On Android 13 and later the recents screenshot is switched off (T-SEC-026) and FLAG_SECURE is not used, so the user's own screenshots work. The OS decides when it takes the app-switcher snapshot, so none of this is proven on a device |
 | MASVS-CODE-1 Up-to-date platform version | not met yet: Part 4 | Target API and minimum versions are checked by store-check in Part 4; the SDK 58 defaults apply until then |
 | MASVS-CODE-2 Enforced updates | not applicable | No server to enforce from; updates come through the store |
-| MASVS-CODE-3 Components without known vulnerabilities | partly | Exact versions and lockfile (T-SEC-020), no analytics or crash packages (T-SEC-021), workflows pinned (T-CI-001), Dependabot configured (T-CI-004). Audit, dependency review, CodeQL and mobsfscan are in the CI workflow and have not run. No SBOM yet: Part 4 (release) |
-| MASVS-CODE-4 Validate and sanitise untrusted input | met for Part 1; not met yet: Part 2 | Names, zones, lot, level and dates are checked in the service and by database constraints (T-BLD-001, T-ZONE-001, T-PARK-010, T-DATE-003, T-DATE-004, T-DB-007, T-DB-011). SQL text: T-SEC-001. Routes: T-SEC-008. Images: Part 2 |
+| MASVS-CODE-3 Components without known vulnerabilities | partly | Exact versions and lockfile (T-SEC-020), no analytics or crash packages (T-SEC-021), workflows pinned (T-CI-001), Dependabot configured (T-CI-004). Audit, dependency review, CodeQL and mobsfscan run in the CI workflow on every pull request. No SBOM yet: Part 4 (release) |
+| MASVS-CODE-4 Validate and sanitise untrusted input | met | Names, zones, lot, level and dates are checked in the service and by database constraints (T-BLD-001, T-ZONE-001, T-PARK-010, T-DATE-003, T-DATE-004, T-DB-007, T-DB-011). SQL text: T-SEC-001. Routes: T-SEC-008. Images: T-SEC-029, T-SEC-033, T-PHOTO-026. Photo file names: T-SEC-030, T-SEC-031, T-DB-034. Photo rows: T-DB-033 |
 | MASVS-RESILIENCE-1 Platform integrity validation | not applicable | Not added on purpose (see "Not added") |
 | MASVS-RESILIENCE-2 Anti-tampering | not applicable | Not added on purpose |
 | MASVS-RESILIENCE-3 Anti-static analysis | not met | Release code is shrunk (T-SEC-019) but not obfuscated beyond that. Risk: low, the app holds no secrets and the source is public |
 | MASVS-RESILIENCE-4 Anti-dynamic analysis | not applicable | Not added on purpose; release builds are not debuggable (the config removes the debuggable flag, T-SEC-018 checks the manifest) |
-| MASVS-PRIVACY-1 Minimise data access | met | The app asks for no permission in Part 1 and the blocked list denies location, audio, broad storage, VIBRATE and WRITE_EXTERNAL_STORAGE (T-SEC-013, T-SEC-024). The APK check is an allow list (T-CI-007 to T-CI-009). Camera comes in Part 2 |
+| MASVS-PRIVACY-1 Minimise data access | met in the config; APK check not yet run | The app asks only for CAMERA and WRITE_EXTERNAL_STORAGE, the second limited to Android 12L and older (maxSdkVersion 32) to save a taken photo to the gallery; location, audio, reading storage or media, media location and VIBRATE stay blocked (T-SEC-013, T-SEC-024, T-SEC-039, T-SEC-040). The camera permission is asked only when the user presses Take photo, and the gallery save permission only when a taken photo is saved on Android 12L or older (T-PHOTO-070, T-PHOTO-074). Choosing photos uses the system picker and asks for no permission (T-PHOTO-072). iOS asks for the camera and for adding photos only, never for reading the library (T-SEC-041). The APK check is an allow list with the maxSdkVersion rule (T-CI-007 to T-CI-009, T-CI-025); it runs on GitHub on the built APK and has not run here |
 | MASVS-PRIVACY-2 Prevent identification | met | No account or identifier in the data model, no analytics or ads packages (T-SEC-021), location permissions blocked (T-SEC-013) |
 | MASVS-PRIVACY-3 Transparency about data | not met yet: Part 4 | The privacy policy page and store answers arrive in Part 4; the table below is the source |
-| MASVS-PRIVACY-4 User control over data | met | Delete all my data (T-DATA-001 to T-DATA-004), delete a record (T-PARK-005, T-PARK-006), a building (T-BLD-010 to T-BLD-012), a zone (T-ZONE-009 to T-ZONE-011) |
+| MASVS-PRIVACY-4 User control over data | met | Delete all my data (T-DATA-001 to T-DATA-004, with photo files T-DATA-010, T-DATA-011), remove a photo (T-PHOTO-087, T-PHOTO-092), delete a record (T-PARK-005, T-PARK-006), a building (T-BLD-010 to T-BLD-012), a zone (T-ZONE-009 to T-ZONE-011) |
 
 ## 3. Personal data
 
@@ -69,7 +73,7 @@ The developer receives no data. All of it stays on the phone, except the copy th
 | Building name (and Home mark) | Say where the user parked | Until the user deletes the building (only possible when no parking uses it) | Delete the building, or Delete all my data |
 | Zone name | Say where in a large building | Until the user deletes the zone | Delete the zone, or Delete all my data |
 | Level, lot number, date | Find the car again | Until the user deletes the record (60 days after the date, once expiry ships in Part 3) | Delete the record, or Delete all my data |
-| Photos (Part 2) | Remember the spot | 30 days after added, newest parking kept | Remove the photo, or Delete all my data. The gallery copy of a photo taken in the app is never touched |
+| Photos | Remember the spot | Deleted when the app opens once they are more than 30 days old (day 30 is kept). The photos of the most recent parking are kept. The record itself stays | Remove the photo, delete the record, or Delete all my data. A photo taken in the app is also saved to the gallery; the app never touches that copy. Android: photos are not in the cloud backup (only the database folder is); on Android 12 and later they move in a phone-to-phone transfer. iPhone: photos are in the phone's backup |
 | Level strength scores (Part 3) | Show the usual levels per building | Until 180 days after the last visit to that building | Delete the building, or Delete all my data |
 | Copy in the phone's own backup | Restore after a phone change | Set by Google or Apple | Replaced by the phone's next backup after Delete all my data; the user can also delete backups in the phone's settings |
 
@@ -93,5 +97,7 @@ No location, contact, identifier, usage statistics or crash data is collected.
 - NOCASE name matching treats non-ASCII capitals as different letters (D-16).
 - MainActivity uses launchMode singleTask (Expo's default), which mobsfscan reports as task hijacking (StrandHogg). The rules `android_task_hijacking1` and `android_task_hijacking2` are ignored in `.mobsf` (D-26). MainActivity now also has an empty taskAffinity (T-SEC-027), but mobsfscan still reports both rules because the source manifest has no uses-sdk, so the scanner assumes target SDK 26. The app targets a much higher SDK, where the platform fixes both issues (D-28). The ignore of `android/app/src/debug` and `debugOptimized` stays for the dev-only cleartext flag.
 - The Maestro flow in `.maestro/` passes in CI on GitHub (device check run 52939199510). A test checks its text against `src` (T-CI-012), and the device check runs on pull requests as a non-required check (T-CI-013, D-29). The emulator step runs `scripts/device-check.sh` (T-CI-022..024), which uploads the device log of the empty test emulator with the screenshots. The log holds no user data, and the app writes no logging for it (D-32).
+- Photos have not been tried on a device or emulator: the camera, the system photo picker, the gallery save with and without the permission (Android 12L and older, Android 13 and later, iOS), the pending result after Android closes the app, and the image re-encode. The adapter tests use stand-ins for the Expo packages. The Maestro flow checks only that the photo section shows.
+- The merged APK manifest with the photo packages has not been checked here. `expo prebuild` in a copy of the repository gave an app manifest with CAMERA, WRITE_EXTERNAL_STORAGE (maxSdkVersion 32) and every blocked permission, INTERNET included, marked `tools:node="remove"`, and `scripts/check-apk-permissions.mjs --release` passed on it. The library manifests declare READ_EXTERNAL_STORAGE, READ_MEDIA_VISUAL_USER_SELECTED and INTERNET (removed by those entries) and two providers, a service and two activities, all with `exported="false"`. The media library plugin also sets `requestLegacyExternalStorage`, which only affects Android 10.
 - Checks that need an emulator, Gradle or GitHub Actions run in CI and are not run in the sandbox.
 - Moderate dependency findings, when they appear, are recorded here with a reason and a review date.

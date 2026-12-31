@@ -7,9 +7,12 @@ interface ConfigContext {
 
 const PREFIX = 'android.permission.';
 
+/** The only permissions the app asks for (NF-SEC-16). WRITE_EXTERNAL_STORAGE is limited to SDK 32 by plugins/android-security. */
+const ALLOWED = ['CAMERA', 'WRITE_EXTERNAL_STORAGE'].map((name) => `${PREFIX}${name}`);
+
 /**
- * Permissions the app never asks for. Part 1 has no camera and no gallery, so it asks for
- * nothing. Nothing here may be removed without a spec change.
+ * Permissions the app never asks for. It reads nothing from the gallery, records no audio and
+ * has no location. Nothing here may be removed without a spec change.
  */
 const ALWAYS_BLOCKED = [
   'RECORD_AUDIO',
@@ -24,9 +27,8 @@ const ALWAYS_BLOCKED = [
   'MANAGE_EXTERNAL_STORAGE',
   'MANAGE_MEDIA',
   'SYSTEM_ALERT_WINDOW',
-  // Expo's template adds these two by default. Part 1 uses neither (NF-SEC-11).
+  // Expo's template adds this one by default. The app does not use it (NF-SEC-11).
   'VIBRATE',
-  'WRITE_EXTERNAL_STORAGE',
 ].map((name) => `${PREFIX}${name}`);
 
 /**
@@ -52,7 +54,7 @@ export default function makeConfig({ config }: ConfigContext): ExpoConfig {
     },
     android: {
       ...config.android,
-      permissions: [],
+      permissions: ALLOWED,
       blockedPermissions,
     },
     plugins: [

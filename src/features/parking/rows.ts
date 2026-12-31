@@ -1,7 +1,7 @@
 import { LEVEL_MAX, LOT_MAX } from '@/shared/constants';
 import { readNullableString, readPattern, readRecord, readString } from '@/shared/row';
 
-import type { Parking, ParkingListItem } from './types';
+import type { Parking, ParkingListRow } from './types';
 
 const TEXT_MAX = 100;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -21,7 +21,7 @@ export function parseParkingRow(row: unknown): Parking {
 }
 
 /** A parking row joined with the building name and the zone name. */
-export function parseListRow(row: unknown): ParkingListItem {
+export function parseListRow(row: unknown): ParkingListRow {
   const record = readRecord(row);
   return {
     ...parseParkingRow(row),

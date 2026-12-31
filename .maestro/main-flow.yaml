@@ -1,5 +1,7 @@
 # Main flow of the records feature: add a building, choose a level and a lot, save, edit, delete,
-# set Home and delete all data. Run twice by device-check.yml, once with the device in light mode
+# set Home and delete all data. It also checks that the photo section and its note show on the form.
+# The camera, the photo picker and the gallery are system screens and are not automated here: taking,
+# choosing, viewing and removing photos are covered by the screen and adapter tests only. Run twice by device-check.yml, once with the device in light mode
 # and once in dark mode (MODE is light or dark). Screenshots go to screenshots/ for the artifact.
 # Every text below must exist in src, except the id android:id/button1: tests/scripts/device-check.test.ts
 # checks it. Maestro reads a text as a case-insensitive regular expression, so "?" is written as '\?'.
@@ -47,6 +49,12 @@ name: Main flow
 - inputText: "12"
 - hideKeyboard
 - takeScreenshot: screenshots/${MODE}-3-new-parking
+
+# The photo section sits under the date: a heading and the note on how long photos are kept.
+- scrollUntilVisible:
+    element: "Kept in the app for 30 days. Photos you take are also saved to your gallery."
+- assertVisible: "Photos"
+- takeScreenshot: screenshots/${MODE}-3b-photo-slots
 
 # Save. The list shows the parking.
 - tapOn: "Save"

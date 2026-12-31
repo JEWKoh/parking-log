@@ -286,7 +286,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-SEC-013 | NF-SEC-06 | SC-SEC-06a | config | The blocked permission list is complete and prefixed |
 | T-SEC-014 | NF-SEC-06 | SC-SEC-06b | config | INTERNET is blocked for a release build and allowed for a development build |
 | T-SEC-015 | NF-SEC-07 | SC-SEC-07a | config | The data extraction rules XML includes only files/SQLite for cloud backup and requires encryption capability |
-| T-SEC-016 | NF-SEC-07 | SC-SEC-07b | config | fullBackupContent requires clientSideEncryption and device-transfer includes the database |
+| T-SEC-016 | NF-SEC-07 | SC-SEC-07b | config | fullBackupContent requires clientSideEncryption and device-transfer includes the database and the photos |
 | T-SEC-017 | NF-SEC-07 | SC-SEC-07c | config | iOS file sharing keys are absent |
 | T-SEC-018 | NF-SEC-08 | SC-SEC-08a | config | Only the launcher activity is exported and cleartext is off |
 | T-SEC-019 | NF-SEC-08 | SC-SEC-08b | config | Release shrinking is on and the iOS data protection entitlement is Complete |

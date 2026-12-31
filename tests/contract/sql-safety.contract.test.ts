@@ -1,6 +1,7 @@
 import { createSqliteBuildingRepository } from '@/features/buildings/sqlite-repository';
 import { createSqliteParkingRepository } from '@/features/parking/sqlite-repository';
 import { deleteAllData } from '@/features/parking';
+import { createFakePhotoStore } from '@/features/photos';
 import { checkpoint } from '@/shared/db';
 
 import { createNodeSqliteOpener, fileTextContains, openTestDatabases, type TestDatabases } from '../helpers/node-sqlite-db';
@@ -96,7 +97,7 @@ describe('SQL safety and deletion on SQLite', () => {
     const secrets = ['Cobalt Arcade Twelve', 'Violet Annex Four', 'Mezzanine-Q', 'YAK-LOT-5521'];
     for (const text of secrets) expect(fileTextContains(dbs.path, text)).toBe(true);
 
-    await deleteAllData(dbs.write, createNodeSqliteOpener(dbs.path));
+    await deleteAllData(dbs.write, createNodeSqliteOpener(dbs.path), createFakePhotoStore());
 
     for (const text of secrets) expect(fileTextContains(dbs.path, text)).toBe(false);
   });
