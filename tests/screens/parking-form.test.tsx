@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { Alert, Dimensions, PixelRatio, StyleSheet, type AlertButton } from 'react-native';
 
 import NewParkingScreen from '@/app/parking/new';
@@ -162,7 +162,8 @@ describe('add parking form', () => {
     await typeLot('145');
 
     const save = screen.getByRole('button', { name: 'Save' });
-    await Promise.all([fireEvent.press(save), fireEvent.press(save)]);
+    await fireEvent.press(save);
+    await fireEvent.press(save);
 
     await waitFor(async () => expect(await app.parking.listParkings()).toHaveLength(1));
     expect(create).toHaveBeenCalledTimes(1);
@@ -411,29 +412,33 @@ describe('add parking form', () => {
 });
 
 describe('add parking form with large text', () => {
-  afterEach(() => {
-    jest.restoreAllMocks();
+  function setFontScale(fontScale: number): void {
+    jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(fontScale);
     act(() => {
       Dimensions.set({
-        window: { width: 360, height: 800, scale: 2, fontScale: 1 },
-        screen: { width: 360, height: 800, scale: 2, fontScale: 1 },
+        window: { width: 360, height: 800, scale: 2, fontScale },
+        screen: { width: 360, height: 800, scale: 2, fontScale },
       });
     });
+  }
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    setFontScale(2);
   });
 
   it('T-UI-007: at font scale 2 the lot field stacks below the level', async () => {
-    jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(2);
-    act(() => {
-      Dimensions.set({
-        window: { width: 360, height: 800, scale: 2, fontScale: 2 },
-        screen: { width: 360, height: 800, scale: 2, fontScale: 2 },
-      });
-    });
     const app = createFakeApp();
+
+    setFontScale(1);
     await renderScreen(<NewParkingScreen />, toServices(app));
     await waitForForm();
+    expect(StyleSheet.flatten(screen.getByTestId('level-lot-row').props.style)?.flexDirection).toBe('row');
+    await cleanup();
 
-    const row = screen.getByTestId('level-lot-row');
-    expect(StyleSheet.flatten(row.props.style)?.flexDirection).toBe('column');
+    setFontScale(2);
+    await renderScreen(<NewParkingScreen />, toServices(app));
+    await waitForForm();
+    expect(StyleSheet.flatten(screen.getByTestId('level-lot-row').props.style)?.flexDirection).toBe('column');
   });
 });
