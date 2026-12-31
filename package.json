@@ -39,7 +39,8 @@
     "ios": "expo start --ios",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "traceability": "node scripts/check-traceability.mjs"
   },
   "overrides": {
     "react-dom": "19.3.0"
