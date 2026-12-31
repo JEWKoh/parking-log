@@ -190,6 +190,13 @@ describe('icons and screenshots (F-STORE-14)', () => {
     expect([...colours].sort()).toEqual(['#000000', '#0B1F4D', '#2563EB', '#7A7A7A', '#A9C1F5', '#BDBDBD', '#E29A0B', '#FFC233', '#FFFFFF']);
   });
 
+  it('T-STORE-045: the Play feature graphic is 1024 by 500 without alpha, on the blue of the icon', () => {
+    const { png, colorType } = decode('store/icons/play-feature-1024x500.png');
+    expect([png.width, png.height, colorType]).toEqual([1024, 500, 2]);
+    expect([...png.data.subarray(0, 3)]).toEqual([0x25, 0x63, 0xeb]);
+    expect(text('STORE-CHECKLIST.md')).toContain('store/icons/play-feature-1024x500.png');
+  });
+
   it('T-STORE-037: every screenshot is a real phone size PNG without alpha and the README lists what is missing', () => {
     const folder = join(root, 'store', 'screenshots');
     const readme = text('store/screenshots/README.md');

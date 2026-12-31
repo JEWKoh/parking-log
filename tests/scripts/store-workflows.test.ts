@@ -1,5 +1,6 @@
-import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const root = join(__dirname, '..', '..');
@@ -82,7 +83,7 @@ describe('store-check workflow (F-STORE-08)', () => {
 describe('store-release workflow (F-STORE-09)', () => {
   it('T-STORE-024: starts only by hand and every job runs in the environment store', () => {
     expect(release).not.toBe('');
-    expect(release).toMatch(/^on:\n\s+workflow_dispatch:\s*$/m);
+    expect(release).toMatch(/^on:\n {2}workflow_dispatch:\n {4}inputs:/m);
     const triggers = release.slice(release.indexOf('\non:'), release.indexOf('\npermissions:'));
     expect(triggers).not.toMatch(/\b(push|pull_request|pull_request_target|schedule|workflow_run|release):/);
     const all = jobs(release);
@@ -122,6 +123,51 @@ describe('store-release workflow (F-STORE-09)', () => {
     }
     // The only echoes of a variable are the base64 inputs piped to a decoder.
     expect(release).not.toMatch(/--ks-pass pass:|-storepass [^:\s]|-keypass [^:\s]|--key-pass pass:/);
+  });
+
+  it('T-STORE-043: a platform can be released alone and only its own secrets are needed', () => {
+    expect(release).toMatch(/platform:[\s\S]*?type: choice\s+options: \[android, ios, both\]\s+default: android/);
+    const all = jobs(release);
+    const first = steps(all['check-secrets'] ?? '')[0] ?? '';
+    const script = first.slice(first.indexOf('run: |') + 6).replace(/^ {10}/gm, '');
+    const android = Object.fromEntries(SECRETS.filter((name) => name.startsWith('ANDROID')).map((name) => [name, 'x']));
+    const apple = Object.fromEntries(SECRETS.filter((name) => name.startsWith('APPLE')).map((name) => [name, 'x']));
+    const run = (platform: string, secrets: Record<string, string>) =>
+      spawnSync('bash', ['-e', '-c', script], { env: { PATH: process.env.PATH ?? '', PLATFORM: platform, ...secrets } as unknown as NodeJS.ProcessEnv, encoding: 'utf8' });
+    expect(run('android', android).status).toBe(0);
+    expect(run('ios', apple).status).toBe(0);
+    expect(run('both', { ...android, ...apple }).status).toBe(0);
+    expect(run('both', android).stdout).toContain('Missing secret APPLE_CERTIFICATE_P12_BASE64');
+    expect(run('android', apple).stdout).toContain('Missing secret ANDROID_UPLOAD_KEYSTORE_BASE64');
+    expect(run('ios', android).status).toBe(1);
+    expect(all.android).toMatch(/^    if: inputs\.platform != 'ios'$/m);
+    expect(all.ios).toMatch(/^    if: inputs\.platform != 'android'$/m);
+    expect(all.release).toMatch(/needs\.android\.result == 'success' && needs\.ios\.result != 'failure'/);
+  });
+
+  it('T-STORE-044: the profile is set on the app target only, never on the xcodebuild command line', () => {
+    expect(jobs(release).ios).toMatch(/node scripts\/set-ios-signing\.mjs/);
+    expect(release).not.toMatch(/xcodebuild[^\n]*(PROVISIONING_PROFILE|CODE_SIGN_IDENTITY|CODE_SIGN_STYLE)/);
+
+    const config = (body: string) =>
+      `\t\tA /* Release */ = {\n\t\t\tisa = XCBuildConfiguration;\n\t\t\tbuildSettings = {\n${body}\n\t\t\t};\n\t\t\tname = Release;\n\t\t};\n`;
+    const folder = mkdtempSync(join(tmpdir(), 'signing-'));
+    try {
+      const [app, pods] = [join(folder, 'app.pbxproj'), join(folder, 'pods.pbxproj')];
+      writeFileSync(app, config('\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = "a.b";') + config('\t\t\t\tSDKROOT = iphoneos;'));
+      writeFileSync(pods, config('\t\t\t\tCODE_SIGNING_ALLOWED = YES;\n\t\t\t\tSDKROOT = iphoneos;'));
+      const script = join(root, 'scripts', 'set-ios-signing.mjs');
+      execFileSync('node', [script, app, pods], { env: { ...process.env, APPLE_TEAM_ID: 'TEAM', PROFILE_NAME: 'My "store" profile' } });
+      const [target, project] = readFileSync(app, 'utf8').split('SDKROOT');
+      expect(target).toContain('PROVISIONING_PROFILE_SPECIFIER = "My \\"store\\" profile";');
+      expect(target).toContain('DEVELOPMENT_TEAM = "TEAM";');
+      expect((readFileSync(app, 'utf8').match(/CODE_SIGN_STYLE = Manual;/g) ?? []).length).toBe(1);
+      expect(project).not.toContain('PROVISIONING_PROFILE');
+      expect(readFileSync(pods, 'utf8').match(/CODE_SIGNING_ALLOWED = \w+/g)).toEqual(['CODE_SIGNING_ALLOWED = NO']);
+      expect(spawnSync('node', [script, app, pods], { env: { PATH: process.env.PATH ?? '' } as unknown as NodeJS.ProcessEnv }).status).toBe(2);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 
   it('T-STORE-026: signs the aab, apk and ipa, uploads three artifacts, publishes the apk and an SBOM, never sends to a store', () => {
