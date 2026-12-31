@@ -16,7 +16,7 @@ import { Dimensions, PixelRatio, StyleSheet } from 'react-native';
 
 import TrendsTab from '@/app/(tabs)/trends';
 import { addDays, formatDisplayDate } from '@/shared/date';
-import { darkPalette, lightPalette } from '@/shared/theme';
+import { darkPalette, lightPalette, shape } from '@/shared/theme';
 
 import { localDate } from '../helpers/app';
 import { resetRouterMock } from '../helpers/router-mock';
@@ -234,6 +234,36 @@ describe('Trends tab', () => {
     for (const name of names) expect(name.props.numberOfLines).toBeUndefined();
     expect(screen.getAllByTestId('week-bar')).toHaveLength(4);
     expect(screen.getAllByTestId('usual-line')).toHaveLength(1);
+  });
+
+  it('T-UI-023: a bar has a flat foot and rounded top corners only', async () => {
+    await seed();
+    await show();
+
+    const fills = await screen.findAllByTestId('week-bar-fill');
+    expect(fills.length).toBeGreaterThan(0);
+    for (const fill of fills) {
+      const style = StyleSheet.flatten(fill.props.style);
+      expect(style.borderTopLeftRadius).toBe(shape.radiusSmall);
+      expect(style.borderTopRightRadius).toBe(shape.radiusSmall);
+      expect(style.borderRadius).toBeUndefined();
+      expect(style.borderBottomLeftRadius ?? 0).toBe(0);
+      expect(style.borderBottomRightRadius ?? 0).toBe(0);
+    }
+  });
+
+  it('T-UI-024: the figures, the bar counts and the building counts use tabular digits', async () => {
+    await seed();
+    await show();
+
+    const figure = await screen.findByLabelText('Total parkings: 4');
+    const counts = [
+      within(figure).getByText('4'),
+      ...screen.getAllByTestId('week-bar').map((bar) => within(bar).getByText(/^\d+$/)),
+      ...screen.getAllByTestId('top-building').map((row) => within(row).getByText(/^\d+$/)),
+    ];
+    expect(counts.length).toBeGreaterThanOrEqual(7);
+    for (const count of counts) expect(StyleSheet.flatten(count.props.style).fontVariant).toEqual(['tabular-nums']);
   });
 
   for (const [mode, palette] of [
