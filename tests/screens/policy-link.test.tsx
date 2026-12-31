@@ -48,6 +48,18 @@ describe('the policy link in the building list (F-STORE-13)', () => {
     expect(screen.getByTestId('building-list')).toBeTruthy();
   });
 
+  it('T-STORE-034: a browser that cannot open the address leaves the list open and raises no error', async () => {
+    const unhandled = jest.fn();
+    process.on('unhandledRejection', unhandled);
+    jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('no browser'));
+    const list = await openBuildingList();
+    await fireEvent.press(within(list).getByRole('link', { name: 'Privacy policy' }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    process.off('unhandledRejection', unhandled);
+    expect(unhandled).not.toHaveBeenCalled();
+    expect(screen.getByTestId('building-list')).toBeTruthy();
+  });
+
   it('T-STORE-035: the address is one https constant used nowhere else and INTERNET stays blocked', () => {
     expect(POLICY_URL).toMatch(/^https:\/\/[a-z0-9.-]+\/[a-z0-9\-/]*$/);
     const hits: string[] = [];
