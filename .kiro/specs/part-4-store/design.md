@@ -1,0 +1,65 @@
+# Part 4 design: store
+
+Contracts, limits and constants live in SPEC.md (sections 4.1, 12 and 13). This file does not redefine them. Part 4 changes configuration, scripts, workflows and documents, and adds little app code: the form back handling check, a content-width limit, one policy line and the sheet inset (F-UI-14). The test files named here are written before the code and fail until it exists.
+
+## 1. Purpose and boundaries
+
+| Area | Owns | Never does |
+|---|---|---|
+| app.json, app.config.ts | Version, version code, target SDK, orientation, iOS keys | Hold a key, a password or a secret |
+| scripts/check-store-package.mjs | Reads an `.aab` or `.apk`, applies the rules of F-STORE-06 | Sign, upload or call the network |
+| .github/workflows | `store-check` (pull requests), `store-release` (by hand), `pages` | Share a secret with another workflow |
+| store/, docs/privacy, STORE-CHECKLIST.md, docs/release-tests.md | Listing text, answers, policy page, owner steps, runbook | Make a claim the code does not support |
+| src/shared, src/screens | `MAX_CONTENT_WIDTH`, `POLICY_URL`, the content frame, the policy line | New services, new storage |
+
+## 2. Files
+
+| File | Content |
+|---|---|
+| app.json | `orientation` default, `predictiveBackGestureEnabled` true, iOS `infoPlist`, `privacyManifests` |
+| app.config.ts | `versionCode`, `buildNumber` from STORE_BUILD_NUMBER (default 1, invalid stops), `targetSdkVersion` and `compileSdkVersion` 36, `deploymentTarget` 15.1 |
+| src/shared/constants.ts | `MAX_CONTENT_WIDTH` (640), `POLICY_URL` |
+| src/shared/components/screen-container.tsx | Centres its children and limits the width to MAX_CONTENT_WIDTH |
+| src/shared/components/sheet.tsx, src/screens/photo-viewer.tsx | Bottom inset (F-UI-14) |
+| src/screens/building-sheet.tsx | The "Privacy policy" line at the end of the list |
+| scripts/check-store-package.mjs | Package check, a `--manifest` and `--files` input for tests, a command line `node scripts/check-store-package.mjs <file>...` |
+| scripts/make-icons.mjs | Also writes `store/icons/play-512.png` and `store/icons/appstore-1024.png` |
+| .github/workflows/store-check.yml, store-release.yml, pages.yml | See section 4 |
+| store/listing.md, data-safety.md, app-privacy.md, screenshots/README.md, icons/ | Listing material |
+| docs/privacy/index.html | The policy page |
+| STORE-CHECKLIST.md, docs/release-tests.md | Owner steps and the manual quality runbook |
+
+## 3. Version and target
+
+`package.json` `version` is the only version name. `app.config.ts` reads STORE_BUILD_NUMBER, accepts a whole number from 1 to 2100000000 (Play limit, D-45), and sets `android.versionCode` to it and `ios.buildNumber` to its text. CI sets it from `github.run_number`. A local build without it gets 1. `expo-build-properties` gets `targetSdkVersion` and `compileSdkVersion` 36 next to the shrink flags.
+
+## 4. Workflows
+
+| Workflow | Trigger | Jobs | Secrets |
+|---|---|---|---|
+| store-check | pull_request | `android` (prebuild, `bundleRelease`, `assembleRelease` with the public debug key, package check), `ios` (macOS, Xcode version gate, simulator build, unsigned archive) | none |
+| store-release | workflow_dispatch, environment `store` | `check-secrets`, `android`, `ios`, `release` | the eight names in STORE-CHECKLIST.md |
+| pages | push to main on `docs/privacy`, workflow_dispatch | `deploy` | none (GitHub Pages permissions only) |
+
+Every `uses:` is a full SHA. Signing values reach Gradle through environment variables of the step that needs them. The keystore is written from a secret into `$RUNNER_TEMP`, and an `if: always()` step deletes it. A secret is never echoed and never put in a command line.
+
+## 5. Package check
+
+Input: files. For an `.apk` or `.aab` the script lists the zip entries, reads the manifest with the `aapt2` that the runner has (or a small decoder for the test samples, see section 6), and reads each `.so`: the zip entry data offset must be a multiple of 16384 for a stored library, and each ELF `PT_LOAD` `p_align` must be at least 16384. Output: one line per failure, `file: rule`, and exit code 1. The constants are at the top of the file and named in the test.
+
+## 6. Test files
+
+| File | Tests |
+|---|---|
+| tests/config/app-config.test.ts, tests/config/store-config.test.ts | T-STORE-004, 006, 009 to 012, 018 to 020, 040 |
+| tests/screens/back-handling.test.tsx | T-STORE-001 to 003 |
+| tests/screens/large-screens.test.tsx | T-STORE-005, 007, 008 |
+| tests/screens/policy-link.test.tsx | T-STORE-034, 035 |
+| tests/screens/sheet-inset.test.tsx | T-UI-029 to T-UI-031 |
+| tests/scripts/store-package.test.ts | T-STORE-013 to 017 |
+| tests/scripts/store-workflows.test.ts | T-STORE-021 to 027, 041, 042 |
+| tests/scripts/store-listing.test.ts | T-STORE-028 to 033, 036 to 039 |
+
+## 7. Not run in the sandbox
+
+Gradle, Xcode, an emulator, a signed build and the store consoles. The workflows are checked by structure tests and by parsing, and run on GitHub only after the owner sets the secrets and the environment. The result of each check is written in PROGRESS.md and `docs/release-tests.md` as "run" or "not run".

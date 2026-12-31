@@ -77,3 +77,21 @@ Feature: Screens
     Given no parking is saved
     When the home screen opens
     Then the sentence is centred in the space above the "Add parking" button
+
+  @F-UI-14 @SC-UI-14a
+  Scenario: A sheet ends above the bottom inset
+    Given the bottom safe-area inset is 48
+    When a sheet opens
+    Then the bottom padding of its scrolling content is the normal padding plus 48
+
+  @F-UI-14 @SC-UI-14b
+  Scenario: The photo viewer stays inside the insets
+    Given the safe-area insets are 48 on every side
+    When the photo viewer opens
+    Then its header and its picture are padded by those insets, the bottom one included
+
+  @F-UI-14 @SC-UI-14c
+  Scenario: No inset known
+    Given there is no safe-area provider or the inset is 0
+    When a sheet opens
+    Then the bottom padding is the normal padding

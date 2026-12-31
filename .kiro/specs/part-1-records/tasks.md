@@ -227,3 +227,14 @@ Depends on: Batch 1.15
 | K-1.16.1 | docs | F-ZONE-04 R3 with scenario, design row, UIUX section 5 and SPEC | F-ZONE-04 | - |
 | K-1.16.2 | test | Failing test: the dialog, Cancel and Delete; T-ZONE-011 confirms the dialog first | F-ZONE-04 | T-ZONE-019, T-ZONE-011 |
 | K-1.16.3 | fix | Zone sheet uses `confirmAction` like the building sheet; the loading rows of the building sheet are one accessible element | F-ZONE-04, F-BLD-06 | T-ZONE-019, T-BLD-017 |
+
+## Batch 1.17: Sheets keep clear of the bottom inset (recorded in Part 4, batch 4.1)      Services touched: shared components, screens, tests
+
+Covers: F-UI-14
+Depends on: Batch 1.16
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-4.1.1 | docs | F-UI-14 with scenarios, design rows, UIUX section 4 and SPEC (one docs commit with the Part 4 documents) | F-UI-14 | - |
+| K-4.1.2 | test | Failing tests: Sheet and photo viewer padding with an inset of 48, and no inset | F-UI-14 | T-UI-029, T-UI-030, T-UI-031 |
+| K-4.1.3 | fix | Sheet adds the bottom inset to the content padding; the photo viewer pads by the insets | F-UI-14 | T-UI-029, T-UI-030, T-UI-031 |

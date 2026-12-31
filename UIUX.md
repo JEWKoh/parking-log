@@ -94,6 +94,7 @@ Minimum text size is 13. Field labels are always visible above the field; a plac
 - Every button, row and icon button is at least 48 by 48 dp. A smaller icon uses `hitSlop` to reach 48.
 - Content respects safe areas on all sides. The form scrolls, and the focused field and the Save button stay reachable with the keyboard open.
 - Primary actions ("Add parking", "Save") sit in the lower third of the screen, within thumb reach, above the safe-area inset.
+- Edge to edge (Android 15 and later draws behind the system bars). The scrolling content of every sheet gets the bottom inset added to its bottom padding, so the last row clears the navigation bar or gesture bar (F-UI-14). The photo viewer pads its header and picture by all four insets. Both read the insets from the safe-area provider of the root layout and use the plain padding when there is none.
 
 ## 5. Components and states
 
