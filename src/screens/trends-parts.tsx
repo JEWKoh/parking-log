@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, View } from 'react-native';
+import { useRef } from 'react';
+import { Pressable, ScrollView, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 
 import { describeLevel } from '@/features/parking';
 import type { BuildingCard, BuildingCount, Trend, UsualLevel, WeekBar } from '@/features/trends';
@@ -83,19 +84,34 @@ export function Figures({ total, buildingCount }: { total: number; buildingCount
   );
 }
 
-/** One column per 7-day block, plain views. It scrolls sideways when large text does not fit. */
+/** Up to this many bars the date fits on one line under its bar. */
+const ONE_LINE_BARS = 4;
+
+/**
+ * One column per 7-day block, plain views. All bars fit the screen. Only large text makes it scroll
+ * sideways, and then it opens at the newest week.
+ */
 export function WeekChart({ weeks }: { weeks: readonly WeekBar[] }) {
   const palette = usePalette();
+  const { fontScale } = useWindowDimensions();
+  const scroller = useRef<ScrollViewInstance>(null);
+  const narrow = weeks.length > ONE_LINE_BARS;
   const largest = Math.max(1, ...weeks.map((week) => week.count));
   return (
-    <ScrollView horizontal testID="week-chart" contentContainerStyle={{ flexGrow: 1, gap: space.s2 }}>
+    <ScrollView
+      ref={scroller}
+      horizontal
+      testID="week-chart"
+      onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: false })}
+      contentContainerStyle={{ flexGrow: 1, gap: narrow ? space.s1 : space.s2 }}
+    >
       {weeks.map((week) => (
         <View
           key={week.start}
           testID="week-bar"
           accessible
           accessibilityLabel={`Week from ${formatDisplayDate(week.start)}, ${parkings(week.count)}`}
-          style={{ flex: 1, minWidth: shape.minTouch, alignItems: 'center', justifyContent: 'flex-end', gap: space.s1 }}
+          style={{ flex: 1, minWidth: narrow ? shape.barNarrowWidth * fontScale : shape.minTouch, alignItems: 'center', justifyContent: 'flex-end', gap: space.s1 }}
         >
           <AppText variant="label" tabular>
             {String(week.count)}
@@ -107,12 +123,14 @@ export function WeekChart({ weeks }: { weeks: readonly WeekBar[] }) {
               height: Math.max(shape.barMinHeight, (week.count / largest) * shape.barMaxHeight),
               borderTopLeftRadius: shape.radiusSmall,
               borderTopRightRadius: shape.radiusSmall,
-              backgroundColor: palette.accent,
+              backgroundColor: week.count === 0 ? palette.divider : palette.accent,
             }}
           />
-          <AppText variant="caption" tone="textMuted">
-            {formatShortDate(week.start)}
-          </AppText>
+          {(narrow ? formatShortDate(week.start).split(' ') : [formatShortDate(week.start)]).map((part) => (
+            <AppText key={part} variant="caption" tone="textMuted">
+              {part}
+            </AppText>
+          ))}
         </View>
       ))}
     </ScrollView>
@@ -200,20 +218,22 @@ function UsualLine({ line }: { line: UsualLevel }) {
       testID="usual-line"
       accessible
       accessibilityLabel={`${text}, strength ${line.dots} of ${MAX_SCORE}${trend}`}
-      style={{ minHeight: shape.minTouch, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s3 }}
+      style={{ minHeight: shape.minTouch, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', gap: space.s3 }}
     >
       <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 120 }}>
         <AppText>{text}</AppText>
       </View>
       <Dots count={line.dots} />
-      {line.trend === null ? null : (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s1 }}>
-          <ChevronIcon direction={TREND_ARROW[line.trend]} tone="textMuted" />
-          <AppText variant="label" tone="textMuted">
-            {TREND_WORD[line.trend]}
-          </AppText>
-        </View>
-      )}
+      <View style={{ minWidth: shape.trendWidth, flexDirection: 'row', alignItems: 'center', gap: space.s1 }}>
+        {line.trend === null ? null : (
+          <>
+            <ChevronIcon direction={TREND_ARROW[line.trend]} tone="textMuted" />
+            <AppText variant="label" tone="textMuted">
+              {TREND_WORD[line.trend]}
+            </AppText>
+          </>
+        )}
+      </View>
     </View>
   );
 }

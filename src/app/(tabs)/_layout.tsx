@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 
-import { usePalette } from '@/shared/theme';
+import { type, usePalette } from '@/shared/theme';
 
 /** Two tabs, Parking and Trends, each with a header of its own name. */
 export default function TabsLayout() {
@@ -13,7 +13,11 @@ export default function TabsLayout() {
         tabBarActiveTintColor: palette.accent,
         tabBarInactiveTintColor: palette.textMuted,
         tabBarStyle: { backgroundColor: palette.surface, borderTopColor: palette.divider },
+        // Words only: no empty icon space, and the label at the size of every other label.
         tabBarIcon: () => null,
+        tabBarIconStyle: { display: 'none' },
+        tabBarLabelPosition: 'beside-icon',
+        tabBarLabelStyle: { ...type.label, marginStart: 0 },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Parking', headerShown: true }} />
