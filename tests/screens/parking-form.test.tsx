@@ -453,6 +453,44 @@ describe("add parking form", () => {
     ]);
   });
 
+  it("T-BLD-017: while loading the building sheet shows placeholders, not the empty text or Set home", async () => {
+    jest
+      .spyOn(app.buildings, "listBuildings")
+      .mockReturnValue(new Promise(() => undefined));
+    await renderForm();
+    const list = await openBuildingList();
+
+    expect(within(list).getByLabelText("Loading")).toBeTruthy();
+    expect(
+      within(list).queryByText("Type a name to add your first building."),
+    ).toBeNull();
+    expect(within(list).queryByLabelText("Set home")).toBeNull();
+  });
+
+  it("T-BLD-018: a failed read shows a plain message and Try again reads the list again", async () => {
+    await seedBuildings();
+    const read = jest
+      .spyOn(app.buildings, "listBuildings")
+      .mockRejectedValueOnce(new Error("disk I/O error at /data/db"));
+    await renderForm();
+    const list = await openBuildingList();
+
+    expect(
+      await within(list).findByText("Could not load your buildings."),
+    ).toBeTruthy();
+    expect(within(list).queryByText(/disk|error at/i)).toBeNull();
+    expect(
+      within(list).queryByText("Type a name to add your first building."),
+    ).toBeNull();
+
+    await fireEvent.press(
+      within(list).getByRole("button", { name: "Try again" }),
+    );
+    expect(await within(list).findByText("Mall One")).toBeTruthy();
+    expect(within(list).queryByText("Could not load your buildings.")).toBeNull();
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
   it("T-HOME-005: the Home row shows at the top with a home icon", async () => {
     const { mall } = await seedBuildings();
     await app.buildings.setHome(mall.id);
