@@ -64,7 +64,9 @@ export function RangeSwitch({ ranges, days, onChange }: { ranges: readonly numbe
 function Figure({ label, value }: { label: string; value: number }) {
   return (
     <View accessible accessibilityLabel={`${label}: ${value}`} style={{ flexGrow: 1, flexBasis: 140, gap: space.s1 }}>
-      <AppText variant="title">{String(value)}</AppText>
+      <AppText variant="title" tabular>
+        {String(value)}
+      </AppText>
       <AppText variant="caption" tone="textMuted">
         {label}
       </AppText>
@@ -95,13 +97,16 @@ export function WeekChart({ weeks }: { weeks: readonly WeekBar[] }) {
           accessibilityLabel={`Week from ${formatDisplayDate(week.start)}, ${parkings(week.count)}`}
           style={{ flex: 1, minWidth: shape.minTouch, alignItems: 'center', justifyContent: 'flex-end', gap: space.s1 }}
         >
-          <AppText variant="label">{String(week.count)}</AppText>
+          <AppText variant="label" tabular>
+            {String(week.count)}
+          </AppText>
           <View
             testID="week-bar-fill"
             style={{
               width: '70%',
               height: Math.max(shape.barMinHeight, (week.count / largest) * shape.barMaxHeight),
-              borderRadius: shape.radiusSmall,
+              borderTopLeftRadius: shape.radiusSmall,
+              borderTopRightRadius: shape.radiusSmall,
               backgroundColor: palette.accent,
             }}
           />
@@ -135,7 +140,9 @@ export function TopBuildings({ rows }: { rows: readonly BuildingCount[] }) {
             <View style={{ flex: 1 }}>
               <AppText>{row.name}</AppText>
             </View>
-            <AppText variant="label">{String(row.count)}</AppText>
+            <AppText variant="label" tabular>
+              {String(row.count)}
+            </AppText>
           </View>
           <View style={{ height: shape.meterHeight, borderRadius: shape.meterHeight, backgroundColor: palette.divider }}>
             <View
