@@ -12,8 +12,18 @@ import { readFileSync } from 'node:fs';
 
 const PREFIX = 'android.permission.';
 
-/** Part 1 asks for no permission. Part 2 adds CAMERA here, with its reason. */
-const ALLOWED_PERMISSIONS = [];
+/**
+ * The permissions of the app, each with its reason. "maxSdk" means the entry must carry exactly
+ * that android:maxSdkVersion, so the permission does not exist on newer Android versions.
+ */
+const ALLOWED_PERMISSIONS = [
+  { name: 'CAMERA', reason: 'Take a photo of the parking spot. The camera opens only when the user presses "Take photo".' },
+  {
+    name: 'WRITE_EXTERNAL_STORAGE',
+    maxSdk: '32',
+    reason: 'Android 12L and older need it to save a taken photo to the gallery. Android 13 and later do not.',
+  },
+];
 
 /**
  * Components that may be exported. A name starting with "." (or the package name) is relative
@@ -50,13 +60,18 @@ function attribute(tag, name) {
 const packageName = attribute(/<manifest\b[^>]*>/.exec(xml)?.[0] ?? '', 'package');
 
 // 1. Permissions.
-const allowedPermissions = new Set(ALLOWED_PERMISSIONS.map((name) => `${PREFIX}${name}`));
+const allowedPermissions = new Set(ALLOWED_PERMISSIONS.map(({ name }) => `${PREFIX}${name}`));
+const requiredMaxSdk = new Map(ALLOWED_PERMISSIONS.filter(({ maxSdk }) => maxSdk).map(({ name, maxSdk }) => [`${PREFIX}${name}`, maxSdk]));
 if (packageName) allowedPermissions.add(`${packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`);
 if (!release) allowedPermissions.add(`${PREFIX}INTERNET`);
 for (const [tag] of xml.matchAll(/<uses-permission(?:-sdk-23)?\b[^>]*>/g)) {
   const name = attribute(tag, 'android:name');
   if (!name || attribute(tag, 'tools:node') === 'remove') continue;
-  if (!allowedPermissions.has(name)) problems.push(`permission not on the allow list: ${name}`);
+  if (!allowedPermissions.has(name)) {
+    problems.push(`permission not on the allow list: ${name}`);
+  } else if (requiredMaxSdk.has(name) && attribute(tag, 'android:maxSdkVersion') !== requiredMaxSdk.get(name)) {
+    problems.push(`permission ${name} must have android:maxSdkVersion="${requiredMaxSdk.get(name)}"`);
+  }
 }
 
 // 2. Application flags.
