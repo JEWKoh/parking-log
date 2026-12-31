@@ -71,3 +71,20 @@ Depends on: Batch 3.4
 | K-3.5.2 | docs | SECURITY.md, README, PROGRESS.md | - | - |
 | K-3.5.3 | fix | Interface pass with the skills animate-expo and break-ui | NF-UI-11 | T-UI-020..022 |
 | K-3.5.4 | docs | Review pass (review.md), mutation checks and fixes | - | - |
+
+## Batch 3.6: Design check and document corrections      Services touched: docs
+
+Covers: none (no behaviour)
+Depends on: Batch 3.5
+Status: the documents below are done. Task IDs for code fixes from the design check are added to this batch when they are made.
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-3.6.1 | docs | SPEC.md: Hallmark as skill E in 8.2, the CodeQL one-commit rule in the CI rules | - | - |
+| K-3.6.2 | docs | Part 1: NF-SEC-07 R1 names the device transfer, batch 1.14 for PR #9 and PR #10 | - | - |
+| K-3.6.3 | docs | Part 2: camera mark and picker photos in design.md and photo.feature, the word place instead of slot | - | - |
+| K-3.6.4 | docs | Part 2: batches 2.6, 2.7 and 2.8 | - | - |
+| K-3.6.5 | docs | docs/app-icon.md and D-31 list only what applies | - | - |
+| K-3.6.6 | docs | UIUX.md section 1 says what was used from the Hallmark checklist | - | - |
+| K-3.6.7 | docs | D-44 Hallmark is a read-only checklist | - | - |
+| K-3.6.8 | docs | Final read of Parts 1 to 3 against SPEC.md, code and tests | - | - |

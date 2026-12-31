@@ -141,7 +141,7 @@ The photos sit in one row under the lot number and date on the add and edit scre
 | Loading thumbnail | Plain surface of the same size, no motion | none |
 | Camera permission refused | Under the buttons: "Camera access is off. You can still choose a photo from your library." The "Choose photo" button keeps working | Message has the alert role |
 | Photo cannot be used (E_IMAGE) | "That photo could not be used. Please choose another." under the buttons, nothing is attached | Alert role |
-| Fourth photo (E_PHOTO_LIMIT) | "A parking can hold up to 3 photos." When choosing several, only the free slots are filled and this message tells the rest was left out | Alert role |
+| Fourth photo (E_PHOTO_LIMIT) | "A parking can hold up to 3 photos." When choosing several, only the free places are filled and this message tells the rest was left out | Alert role |
 | Gallery save refused or failed | The photo is attached and the message "Added here, but not saved to your gallery" shows once under the buttons | Status role, polite |
 | Saving | Save is disabled with "Saving"; photo buttons are disabled while photos are processed | Disabled state announced |
 | Note | One caption at the end of the section: "Kept in the app for 30 days. Photos you take are also saved to your gallery." | Plain text, textMuted |

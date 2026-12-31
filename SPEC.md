@@ -641,7 +641,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 
 | Area | IDs |
 |---|---|
-| PHOTO | F-PHOTO-01 to F-PHOTO-16 (slots, limit, camera, library, gallery save, removal, image processing, deleting and missing files, safe save, retention, clean-up, pending result, store and repository contracts, viewer and list) |
+| PHOTO | F-PHOTO-01 to F-PHOTO-16 (photos on the form, limit, camera, library, gallery save, removal, image processing, deleting and missing files, safe save, retention, clean-up, pending result, store and repository contracts, viewer and list) |
 | DB | F-DB-13 to F-DB-15 (migration 2, failed migration, photo table rules) |
 | SEC | NF-SEC-14 to NF-SEC-20 (no metadata, temporary files, permissions, write-only gallery port, media library lint rule, file names, viewer cover) |
 | DATA, ARC, CI | F-DATA-03, NF-ARC-03, NF-CI-14 |
