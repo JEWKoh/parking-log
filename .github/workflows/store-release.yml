@@ -5,6 +5,12 @@ name: Store release
 # to a GitHub Release. It never sends anything to a store: the owner uploads the files.
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        description: What to build. Only the secrets of that platform are needed.
+        type: choice
+        options: [android, ios, both]
+        default: android
 
 permissions:
   contents: read
@@ -32,8 +38,16 @@ jobs:
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PLATFORM: ${{ inputs.platform }}
         run: |
-          for name in ANDROID_UPLOAD_KEYSTORE_BASE64 ANDROID_UPLOAD_KEYSTORE_PASSWORD ANDROID_UPLOAD_KEY_ALIAS ANDROID_UPLOAD_KEY_PASSWORD APPLE_CERTIFICATE_P12_BASE64 APPLE_CERTIFICATE_PASSWORD APPLE_PROVISIONING_PROFILE_BASE64 APPLE_TEAM_ID; do
+          ANDROID="ANDROID_UPLOAD_KEYSTORE_BASE64 ANDROID_UPLOAD_KEYSTORE_PASSWORD ANDROID_UPLOAD_KEY_ALIAS ANDROID_UPLOAD_KEY_PASSWORD"
+          IOS="APPLE_CERTIFICATE_P12_BASE64 APPLE_CERTIFICATE_PASSWORD APPLE_PROVISIONING_PROFILE_BASE64 APPLE_TEAM_ID"
+          case "$PLATFORM" in
+            android) NAMES="$ANDROID" ;;
+            ios) NAMES="$IOS" ;;
+            *) NAMES="$ANDROID $IOS" ;;
+          esac
+          for name in $NAMES; do
             if [ -z "${!name:-}" ]; then
               echo "::error::Missing secret $name"
               exit 1
@@ -43,6 +57,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Stop when the release of this version exists
+        if: inputs.platform != 'ios'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -55,6 +70,7 @@ jobs:
 
   android:
     needs: check-secrets
+    if: inputs.platform != 'ios'
     environment: store
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -129,6 +145,7 @@ jobs:
 
   ios:
     needs: check-secrets
+    if: inputs.platform != 'android'
     environment: store
     runs-on: macos-26
     timeout-minutes: 90
@@ -184,7 +201,8 @@ jobs:
           cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
           WORKSPACE="$(find ios -maxdepth 1 -name '*.xcworkspace' | head -n 1)"
           SCHEME="$(basename "$WORKSPACE" .xcworkspace)"
-          xcodebuild archive -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/parking-log.xcarchive" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$APPLE_TEAM_ID" PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" CODE_SIGN_IDENTITY="Apple Distribution" OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN"
+          PROFILE_NAME="$PROFILE_NAME" node scripts/set-ios-signing.mjs "${WORKSPACE%.xcworkspace}.xcodeproj/project.pbxproj" ios/Pods/Pods.xcodeproj/project.pbxproj
+          xcodebuild archive -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/parking-log.xcarchive" OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN"
           EXPORT_OPTIONS="$RUNNER_TEMP/export-options.plist"
           rm -f "$EXPORT_OPTIONS"
           /usr/libexec/PlistBuddy -c 'Add :method string app-store-connect' -c 'Add :signingStyle string manual' -c 'Add :signingCertificate string Apple Distribution' -c "Add :teamID string $APPLE_TEAM_ID" -c 'Add :provisioningProfiles dict' -c "Add :provisioningProfiles:$BUNDLE_ID string $PROFILE_NAME" "$EXPORT_OPTIONS"
@@ -205,6 +223,8 @@ jobs:
 
   release:
     needs: [android, ios]
+    # The apk is what gets released. An iOS build that was not asked for is skipped, a failed one stops the release.
+    if: ${{ !cancelled() && needs.android.result == 'success' && needs.ios.result != 'failure' }}
     environment: store
     runs-on: ubuntu-latest
     timeout-minutes: 15
