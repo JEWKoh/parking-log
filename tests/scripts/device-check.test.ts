@@ -189,6 +189,10 @@ describe('Maestro flow', () => {
       for (const target of targetsOf(step)) {
         const text = literalOf(target.value);
         const known = typedBefore.has(text.toLowerCase());
+        // android:id/button1 is the confirm button of an Android dialog. It comes from the platform,
+        // not from src, so it is the only id that is allowed without being in src.
+        const platformId = target.kind === 'id' && text === 'android:id/button1';
+        if (platformId) continue;
         if (target.kind === 'id' ? !source.exact.has(text.toLowerCase()) : !known && !inSource(text, source)) {
           missing.push(`${step.command} ${target.kind} "${text}"`);
         }
@@ -250,6 +254,26 @@ describe('Maestro flow', () => {
     expect(tapThree).toBeGreaterThan(chooseLevel);
     const between = flow.steps.slice(chooseLevel + 1, tapThree);
     expect(between.some((step) => step.command === 'scrollUntilVisible' && typeof step.value === 'object' && step.value['element'] === '3')).toBe(true);
+    // The row is centered, so it is not under the sheet's edge when it is tapped.
+    const scroll = between.find((step) => step.command === 'scrollUntilVisible');
+    expect(scroll?.value).toEqual({ element: '3', centerElement: 'true' });
+    expect(flow.steps[tapThree - 1]).toBe(scroll);
+    // The first row of the sheet is asserted, and it comes before the scroll.
+    const openAir = visibleIndex('Open air');
+    expect(openAir).toBeGreaterThan(chooseLevel);
+    expect(openAir).toBeLessThan(flow.steps.indexOf(scroll!));
+    expect(visibleIndex('Basement')).toBe(-1);
+
+    // The delete dialog is confirmed by the id of its button. The form behind it also has a
+    // "Delete" button, so a tap on the text would be ambiguous.
+    const dialog = visibleIndex('Delete this parking?');
+    const confirm = flow.steps[dialog + 1];
+    expect(confirm).toEqual({ command: 'tapOn', value: { id: 'android:id/button1' } });
+    const deleteTaps = flow.steps.filter((step) => step.command === 'tapOn' && step.value === 'Delete');
+    expect(deleteTaps).toHaveLength(1);
+    expect(flow.steps.indexOf(deleteTaps[0]!)).toBeLessThan(dialog);
+    const platformIds = flow.steps.flatMap(targetsOf).filter((t) => t.kind === 'id' && !source.exact.has(t.value.toLowerCase()));
+    expect(platformIds).toEqual([{ kind: 'id', value: 'android:id/button1' }]);
     expect(between.some((step) => step.command === 'assertVisible' && step.value === 'Levels')).toBe(false);
 
     // Screenshots carry the mode, so the light and dark runs keep separate files.
@@ -339,6 +363,16 @@ describe('device-check workflow', () => {
     expect(step).not.toMatch(/\bV="\$\(/);
     expect(step).not.toMatch(/older than|did not take effect|still \$/);
     expect(step).not.toMatch(/\[ "[^\]]*" (?:!=|-lt|-ge|-gt|-le) [^\]]*\]/);
+  });
+
+  it('T-CI-019: the emulator uses the pixel_6 profile, Maestro analytics are off for the job, and there is no retry', () => {
+    const emulator = workflow.slice(workflow.indexOf('reactivecircus/android-emulator-runner'));
+    expect(emulator).toMatch(/with:\n(?:\s+[\w-]+: [^\n]*\n)*?\s+profile: pixel_6\n/);
+    const job = workflow.slice(workflow.indexOf('\n  device-check:'));
+    const header = job.slice(0, job.indexOf('    steps:'));
+    expect(header).toMatch(/\n    env:\n(?:\s+\w+: [^\n]*\n)*?\s+MAESTRO_CLI_NO_ANALYTICS: "1"\n/);
+    expect(workflow).not.toContain('continue-on-error');
+    expect(workflow).not.toMatch(/nick-fields\/retry|wretry|retry-action|max_attempts/i);
   });
 
   it('T-CI-018: the device check stays optional, has no continue-on-error and keeps its screenshots', () => {
