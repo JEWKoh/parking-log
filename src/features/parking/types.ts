@@ -1,4 +1,5 @@
 import type { BuildingReader } from '@/features/buildings';
+import type { PhotoChanges, PhotoRepository, PhotoRowInput, PhotoStore, RowChanges } from '@/features/photos';
 import type { Clock, IdGenerator } from '@/shared/types';
 
 export interface Parking {
@@ -20,10 +21,17 @@ export interface ParkingInput {
   parkedOn: string;
 }
 
-/** A parking joined with the current building and zone names. */
-export interface ParkingListItem extends Parking {
+/** A parking joined with the current building and zone names, as the repository returns it. */
+export interface ParkingListRow extends Parking {
   buildingName: string;
   zoneName: string | null;
+}
+
+/** A list row with its photo summary. */
+export interface ParkingListItem extends ParkingListRow {
+  photoCount: number;
+  /** File name of the first photo, or null when the parking has none. */
+  firstPhoto: string | null;
 }
 
 export interface ParkingMonthGroup {
@@ -44,12 +52,14 @@ export interface LevelOption {
 
 /** Throws AppError: E_NOT_FOUND, or any AppError when the database refuses the row. */
 export interface ParkingRepository {
-  insert(parking: Parking): Promise<void>;
-  update(parking: Parking): Promise<void>;
+  /** Writes the parking and its photo rows in one transaction. */
+  insert(parking: Parking, photos?: readonly PhotoRowInput[]): Promise<void>;
+  /** Writes the parking and its photo changes in one transaction. Positions stay 1, 2, 3. */
+  update(parking: Parking, changes?: RowChanges): Promise<void>;
   get(id: string): Promise<Parking | null>;
   delete(id: string): Promise<void>;
   /** Parked date newest first, then created time newest first. */
-  list(): Promise<ParkingListItem[]>;
+  list(): Promise<ParkingListRow[]>;
   /** Distinct levels used at the building, most recent first. */
   recentLevels(buildingId: string, limit: number): Promise<string[]>;
 }
@@ -57,8 +67,9 @@ export interface ParkingRepository {
 export interface ParkingService {
   /** Today's local date from the injected clock. */
   defaultDate(): string;
-  createParking(input: ParkingInput): Promise<Parking>;
-  updateParking(id: string, input: ParkingInput): Promise<Parking>;
+  /** Throws E_PHOTO_LIMIT when the photo changes leave more than 3 photos. */
+  createParking(input: ParkingInput, photos?: PhotoChanges): Promise<Parking>;
+  updateParking(id: string, input: ParkingInput, photos?: PhotoChanges): Promise<Parking>;
   deleteParking(id: string): Promise<void>;
   getParking(id: string): Promise<Parking | null>;
   listParkings(): Promise<ParkingMonthGroup[]>;
@@ -68,6 +79,8 @@ export interface ParkingService {
 export interface ParkingServiceDeps {
   repository: ParkingRepository;
   buildings: BuildingReader;
+  photos: PhotoRepository;
+  photoStore: PhotoStore;
   clock: Clock;
   newId: IdGenerator;
 }
