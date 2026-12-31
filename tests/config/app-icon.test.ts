@@ -16,6 +16,8 @@ const FILES = [
 ];
 const SIZE = 1024;
 const SAFE_RADIUS = 313;
+/** The adaptive layers are drawn at 0.66 of the full size. */
+const SAFE_SCALE = 0.66;
 
 type Image = { width: number; height: number; data: Buffer };
 
@@ -37,11 +39,11 @@ function each(image: Image, visit: (x: number, y: number, r: number, g: number, 
   }
 }
 
-/** Where a point of the drawing lands in the image: the script turns the art by 8 degrees. */
-function placed(x: number, y: number): [number, number] {
+/** Where a point of the drawing lands in the image: the script scales the art and turns it by 8 degrees. */
+function placed(x: number, y: number, scale: number): [number, number] {
   const angle = (-8 * Math.PI) / 180;
-  const dx = x - 516;
-  const dy = y - 540;
+  const dx = (x - 516) * scale;
+  const dy = (y - 540) * scale;
   return [512 + dx * Math.cos(angle) - dy * Math.sin(angle), 512 + dx * Math.sin(angle) + dy * Math.cos(angle)];
 }
 
@@ -95,9 +97,9 @@ describe('app icon', () => {
     expect(colours.size).toBe(1);
 
     // The car body is a hole in the pack. Pack pixels next to the car stay solid.
-    const [carX, carY] = placed(512, 690);
+    const [carX, carY] = placed(512, 690, SAFE_SCALE);
     expect(pixel(mono, carX, carY)[3]).toBeLessThanOrEqual(8);
-    const [packX, packY] = placed(260, 570);
+    const [packX, packY] = placed(260, 570, SAFE_SCALE);
     expect(pixel(mono, packX, packY)[3]).toBe(255);
   });
 
