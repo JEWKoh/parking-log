@@ -311,6 +311,15 @@ Tests: T-DATE-006, T-DATE-007, T-DATE-008
 Scenarios: SC-DATA-01a, SC-DATA-01b, SC-DATA-01c, SC-DATA-01d, SC-DATA-01e, SC-DATA-01f
 Tests: T-DATA-001, T-DATA-002, T-DATA-003, T-DATA-004, T-DATA-005, T-DATA-006
 
+### F-DATA-02: Delete all my data removes the damaged copy   (Part 1)
+
+- R1. WHEN the user confirms "Delete all my data" THE system SHALL also remove the damaged-database copy (parking-log-damaged-copy.db) and its -wal and -shm files, each only if it exists.
+- R2. IF a copy file cannot be removed THEN THE system SHALL report that the data was deleted but the copy was not removed, instead of reporting success.
+- R3. IF no copy exists THEN THE system SHALL report success.
+
+Scenarios: SC-DATA-02a, SC-DATA-02b, SC-DATA-02c
+Tests: T-DATA-007, T-DATA-008, T-DATA-009
+
 
 ## Database
 
@@ -382,6 +391,32 @@ Tests: T-DB-011
 
 Scenarios: SC-DB-09a, SC-DB-09b
 Tests: T-DB-014, T-DB-015
+
+### F-DB-10: An existing damaged copy is kept   (Part 1)
+
+- R1. WHEN a database is found damaged and a damaged copy already exists THE system SHALL NOT overwrite or remove that copy and SHALL still report E_DB_DAMAGED.
+
+Scenarios: SC-DB-10a
+Tests: T-DB-016
+
+### F-DB-11: Start again after a damaged database   (Part 1)
+
+- R1. WHEN the open fails with E_DB_DAMAGED THE screen SHALL offer "Start again" and SHALL NOT offer "Try again".
+- R2. WHEN the user taps "Start again" THE system SHALL ask for confirmation, saying plainly that the saved parkings on this phone will be removed and cannot be recovered.
+- R3. IF the user cancels THEN THE system SHALL change nothing.
+- R4. WHEN the user confirms THE system SHALL remove the damaged database and the damaged copy, create a new empty database and open the app.
+- R5. IF a file cannot be removed THEN THE system SHALL say so plainly and offer "Try again".
+
+Scenarios: SC-DB-11a, SC-DB-11b, SC-DB-11c, SC-DB-11d
+Tests: T-DB-017, T-DB-018, T-DB-019, T-DB-020
+
+### F-DB-12: Try again after any other open failure   (Part 1)
+
+- R1. WHEN the open fails for any reason other than E_DB_DAMAGED THE screen SHALL offer "Try again" and SHALL NOT offer "Start again".
+- R2. WHEN the user taps "Try again" THE system SHALL open the database again and SHALL NOT delete or change any file.
+
+Scenarios: SC-DB-12a, SC-DB-12b, SC-DB-12c
+Tests: T-DB-021, T-DB-022, T-DB-023
 
 
 ## Security

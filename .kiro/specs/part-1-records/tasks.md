@@ -84,3 +84,14 @@ Depends on: Batch 1.5
 | K-1.6.4 | fix | Block VIBRATE and WRITE_EXTERNAL_STORAGE | NF-SEC-11 | T-SEC-024 |
 | K-1.6.5 | fix | APK check as an allow list with flag and exported component checks | NF-CI-06, NF-CI-07 | T-CI-007..009 |
 | K-1.6.6 | ci | Build job keeps the Gradle exit code and log; mobsfscan scans the generated project | NF-CI-08, NF-CI-09 | T-CI-010, T-CI-011 |
+
+## Batch 1.7: Review fixes, damaged database      Services touched: docs, tests, shared/db, parking, app root
+
+Covers: F-DATA-02, F-DB-10 to F-DB-12
+Depends on: Batch 1.6
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.7.1 | docs | Requirements, scenarios, design tables, SPEC.md, UIUX.md section 5.1, README and SECURITY.md (the damaged-copy gap is removed) | F-DATA-02, F-DB-10..12 | - |
+| K-1.7.2 | test | Failing tests: delete all removes the copy, an existing copy is kept, Start again, Try again deletes nothing | F-DATA-02, F-DB-10..12 | T-DATA-007..009, T-DB-016..023 |
+| K-1.7.3 | fix | Opener file removal, keep an existing copy, startAgain, open-failed screen, delete all removes the copy | F-DATA-02, F-DB-10..12 | T-DATA-007..009, T-DB-016..023 |

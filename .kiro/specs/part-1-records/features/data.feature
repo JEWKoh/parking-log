@@ -36,3 +36,21 @@ Feature: Delete all my data
     Given a read is open for a short time
     When the user confirms "Delete all my data"
     Then the checkpoint is tried again and the deletion succeeds
+
+  @F-DATA-02 @SC-DATA-02a
+  Scenario: The damaged copy is removed
+    Given a damaged copy with its -wal and -shm files
+    When the user confirms "Delete all my data"
+    Then the copy and both files are removed
+
+  @F-DATA-02 @SC-DATA-02b
+  Scenario: The damaged copy cannot be removed
+    Given a damaged copy that cannot be removed
+    When the user confirms "Delete all my data"
+    Then the result says the data was deleted but the copy was not removed
+
+  @F-DATA-02 @SC-DATA-02c
+  Scenario: No damaged copy exists
+    Given no damaged copy
+    When the user confirms "Delete all my data"
+    Then the deletion succeeds

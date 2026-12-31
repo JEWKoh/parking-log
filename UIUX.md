@@ -105,6 +105,19 @@ Every component has the states below. Tests use hard data (an 80-character name,
 | Dialogs | n/a | n/a | n/a | Title, one sentence, two buttons of 48 dp, destructive button uses error colour | Text scrolls |
 
 - Photos and trends states are added in Parts 2 and 3.
+
+### 5.1 Screen that shows when the database does not open
+
+It replaces the app until the database opens. One heading with the alert role, one button of 48 dp, no other control. It is a full screen, not a dialog.
+
+| Case | Heading | Button | Dialog after the button |
+|---|---|---|---|
+| The file is damaged (E_DB_DAMAGED) | "The saved data looks damaged. A copy was kept. Nothing was deleted." or, when no copy could be made, "The saved data looks damaged. No copy could be made. Nothing was deleted." | "Start again" (danger style) | Title "Start again?", text "The saved parkings on this phone will be removed and cannot be recovered.", buttons "Cancel" and "Remove and start again" (destructive) |
+| Any other failure | "Something went wrong. Nothing was changed." | "Try again" | none, it opens the database again and deletes nothing |
+| A file could not be removed during Start again | The plain message of the failure | "Try again" | none |
+
+- "Start again" is never shown for a failure that is not damage.
+- While the open runs the button is disabled.
 - Focus: a 2 dp accent ring on every focusable control (keyboard and switch access).
 - Pressed state: surface darkens (light) or lightens (dark) by one step; no scale tricks.
 - Disabled controls keep their label and are announced as disabled.

@@ -235,7 +235,7 @@ The reference is the OWASP MASVS 2.1 checklist. SECURITY.md has one line per con
 - Check every row and input against a strict type before use. Rules live in both the service and the database constraints.
 - Every change of more than one row is one transaction.
 - Migrations run in a transaction. A failed migration leaves the old data working.
-- Run `PRAGMA quick_check` when opening. If the file is damaged, say so plainly and keep a copy. Never delete silently.
+- Run `PRAGMA quick_check` when opening. If the file is damaged, say so plainly and keep a copy. A copy that already exists is never replaced. Never delete silently: the damaged-database screen offers "Start again" only after a confirmation that says the saved parkings on this phone will be removed and cannot be recovered. Any other open failure offers "Try again", which opens the database again and deletes nothing. "Delete all my data" also removes the damaged copy and its -wal and -shm files.
 - Database and photos live only in the app's private storage. No content provider, no file sharing, no database file in logs or error messages.
 
 **App**
@@ -566,6 +566,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-DATE-03 | Date window of 60 days | T-DATE-004, T-DATE-005 |
 | F-DATE-04 | Day buttons | T-DATE-006, T-DATE-007, T-DATE-008 |
 | F-DATA-01 | Delete all my data | T-DATA-001, T-DATA-002, T-DATA-003, T-DATA-004, T-DATA-005, T-DATA-006 |
+| F-DATA-02 | Delete all my data removes the damaged copy | T-DATA-007, T-DATA-008, T-DATA-009 |
 | F-DB-01 | Migration 1 on a new database | T-DB-001, T-DB-002 |
 | F-DB-02 | Failed migration keeps old data | T-DB-003 |
 | F-DB-03 | Connection settings | T-DB-004, T-DB-005 |
@@ -575,6 +576,9 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-DB-07 | Multi-row changes are transactions | T-DB-010 |
 | F-DB-08 | Rows are checked before use | T-DB-011 |
 | F-DB-09 | A failed open closes what it opened | T-DB-014, T-DB-015 |
+| F-DB-10 | An existing damaged copy is kept | T-DB-016 |
+| F-DB-11 | Start again after a damaged database | T-DB-017, T-DB-018, T-DB-019, T-DB-020 |
+| F-DB-12 | Try again after any other open failure | T-DB-021, T-DB-022, T-DB-023 |
 | NF-SEC-01 | Text is data, not SQL | T-SEC-001 |
 | NF-SEC-02 | Deleted text is gone from the files | T-SEC-002, T-SEC-003, T-SEC-004 |
 | NF-SEC-03 | Logs hold no parking details | T-SEC-005, T-SEC-006 |

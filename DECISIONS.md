@@ -133,3 +133,8 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Decided: the CI mobsfscan job runs `expo prebuild` and scans `src plugins android` with `.mobsf`. The file ignores `android/app/src/debug` and `android/app/src/debugOptimized`, and the rules `android_task_hijacking1` and `android_task_hijacking2`.
 - Options: scan only the source (the old job, which never saw the manifest); scan the generated project with no ignores (the job fails on Expo template defaults); scan with a named ignore list; change MainActivity to singleInstance.
 - Why: the debug variants hold the cleartext flag Metro needs and are not in the release APK, which `scripts/check-apk-permissions.mjs` checks. The task hijacking rules fire on `launchMode singleTask`, which the Expo template uses so a link opens the running app; singleInstance would break that. The risk stays listed in SECURITY.md section 5 (security kept, one rule family accepted with a reason).
+
+### D-27: The damaged database and its copy are removed with deleteDatabaseAsync
+- Decided: `removeDatabase` and `removeDamagedCopy` on the database opener call `deleteDatabaseAsync` from expo-sqlite. It removes the file and its -journal, -wal and -shm files. A "not found" error counts as already removed. Whether a copy already exists is checked by opening it and reading its schema: an unreadable or non-empty file counts as existing.
+- Options: expo-file-system (new dependency); deleteDatabaseAsync; do nothing and keep the gap.
+- Why: no new package (FRAMEWORK 3.8) and the same call covers all three files. The native code ignores a failure to remove -wal or -shm, so that part is best effort and not checked on a device (smaller change, security).

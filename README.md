@@ -96,7 +96,7 @@ SPEC.md UIUX.md DECISIONS.md SECURITY.md   design documents
 - Records are not deleted automatically yet.
 - Names are matched ignoring case for the letters A to Z only, so "É" and "é" count as different names.
 - The phone's own backup may hold an older copy of your records. "Delete all my data" does not reach it, and the phone's next backup replaces it.
-- If the saved data is damaged, the app says so and keeps a copy of the file. The copy is made on a best-effort basis.
+- If the saved data is damaged, the app says so and keeps a copy of the file. The copy is made on a best-effort basis and an existing copy is never replaced. "Start again" removes the damaged file and the copy after a confirmation. "Delete all my data" also removes the copy.
 
 ## Licence
 

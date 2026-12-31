@@ -91,7 +91,6 @@ No location, contact, identifier, usage statistics or crash data is collected.
 
 - The neutral cover for the app switcher is best effort (T-SEC-023).
 - NOCASE name matching treats non-ASCII capitals as different letters (D-16).
-- The copy of a damaged database file (best effort, see README) stays in app storage and "Delete all my data" does not remove it. Risk: low, it is in private storage and appears only after damage.
 - MainActivity uses launchMode singleTask (Expo's default), which mobsfscan reports as task hijacking (StrandHogg). The rules `android_task_hijacking1` and `android_task_hijacking2` are ignored in `.mobsf` (D-26). Risk: low, another app could place a screen over this app's task, and the app holds no account or secret. Setting an empty taskAffinity is a possible later fix.
 - The Maestro flow in `.maestro/` has not been run on an emulator.
 - Checks that need an emulator, Gradle or GitHub Actions run in CI and are not run in the sandbox.

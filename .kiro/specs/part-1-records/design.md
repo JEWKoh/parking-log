@@ -22,7 +22,7 @@ Names are the plan; the code may refine them without changing the behaviour in r
 |---|---|---|---|
 | buildings | `createBuildingService`, `useBuildings`, `useBuildingActions`, `Building`, `Zone`, `BuildingRepository` | screens, parking | F-BLD-01 to 05, F-ZONE-01 to 04, F-HOME-01 to 03 |
 | parking | `createParkingService`, `useParkings`, `useParkingForm`, `buildLevelOptions`, `Parking`, `ParkingRepository`, `deleteAllData` | screens | F-PARK-01 to 10, F-LEVEL-01 to 05, F-DATE-01 to 04, F-ZONE-05, F-DATA-01 |
-| shared/db | `openDatabases`, `Database`, `runMigrations` | repositories, app root | F-DB-01 to 08 |
+| shared/db | `openDatabases`, `startAgain`, `Database`, `runMigrations` | repositories, app root | F-DB-01 to 12 |
 
 ## 3. Errors (only codes Part 1 can emit)
 
@@ -43,7 +43,7 @@ Names are the plan; the code may refine them without changing the behaviour in r
 
 ## 5. Data
 
-Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLite. No other file in Part 1. A damaged file is copied beside the original, never removed. Recovery on restart: the migration runner reads user_version and runs only pending migrations, each in one transaction.
+Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLite. No other file in Part 1. A damaged file is copied beside the original (parking-log-damaged-copy.db), and an existing copy is never replaced. The original is removed only by "Start again" after a confirmation, together with the copy; "Delete all my data" removes the copy and its -wal and -shm files. Files are removed through the `DatabaseOpener` (`removeDatabase`, `removeDamagedCopy`), which uses `deleteDatabaseAsync` of expo-sqlite (it also removes -journal, -wal and -shm). Recovery on restart: the migration runner reads user_version and runs only pending migrations, each in one transaction.
 
 ## 6. F table
 
@@ -84,6 +84,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | F-DATE-03 | Date window of 60 days | features/date.feature | 1 |
 | F-DATE-04 | Day buttons | features/date.feature | 1 |
 | F-DATA-01 | Delete all my data | features/data.feature | 1 |
+| F-DATA-02 | Delete all my data removes the damaged copy | features/data.feature | 1 |
 | F-DB-01 | Migration 1 on a new database | features/db.feature | 1 |
 | F-DB-02 | Failed migration keeps old data | features/db.feature | 1 |
 | F-DB-03 | Connection settings | features/db.feature | 1 |
@@ -93,6 +94,9 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | F-DB-07 | Multi-row changes are transactions | features/db.feature | 1 |
 | F-DB-08 | Rows are checked before use | features/db.feature | 1 |
 | F-DB-09 | A failed open closes what it opened | features/db.feature | 1 |
+| F-DB-10 | An existing damaged copy is kept | features/db.feature | 1 |
+| F-DB-11 | Start again after a damaged database | features/db.feature | 1 |
+| F-DB-12 | Try again after any other open failure | features/db.feature | 1 |
 | NF-SEC-01 | Text is data, not SQL | features/sec.feature | 1 |
 | NF-SEC-02 | Deleted text is gone from the files | features/sec.feature | 1 |
 | NF-SEC-03 | Logs hold no parking details | features/sec.feature | 1 |
@@ -212,6 +216,9 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-DATA-004 | F-DATA-01 | SC-DATA-01d | component | The button sits at the bottom of the building list |
 | T-DATA-005 | F-DATA-01 | SC-DATA-01e | service | A checkpoint that stays busy is reported, not treated as success |
 | T-DATA-006 | F-DATA-01 | SC-DATA-01f | service | A busy checkpoint is tried again and succeeds when the reader is done |
+| T-DATA-007 | F-DATA-02 | SC-DATA-02a | service | Delete all removes the damaged copy and its -wal and -shm files |
+| T-DATA-008 | F-DATA-02 | SC-DATA-02b | service | A copy that cannot be removed is reported, not treated as success |
+| T-DATA-009 | F-DATA-02 | SC-DATA-02c | service | With no copy, or only some of its files, delete all succeeds |
 | T-DB-001 | F-DB-01 | SC-DB-01a | contract | A new database gets the three tables, two indexes and user_version 1 |
 | T-DB-002 | F-DB-01 | SC-DB-01b | contract | Opening again runs nothing and keeps the data |
 | T-DB-003 | F-DB-02 | SC-DB-02a | contract | A failing migration step leaves the old tables, rows and user_version intact |
@@ -227,6 +234,14 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-DB-013 | F-DB-06 | SC-DB-06c | contract | When the copy fails the message does not say a copy was kept |
 | T-DB-014 | F-DB-09 | SC-DB-09a | contract | A failing read open closes the write connection |
 | T-DB-015 | F-DB-09 | SC-DB-09b | contract | Failing write settings close the write connection |
+| T-DB-016 | F-DB-10 | SC-DB-10a | contract | An existing damaged copy is not replaced on a later launch |
+| T-DB-017 | F-DB-11 | SC-DB-11c | contract | Start again removes the damaged file and copy and a new empty database opens |
+| T-DB-018 | F-DB-11 | SC-DB-11d | contract | When the damaged file cannot be removed Start again reports it and keeps the copy |
+| T-DB-019 | F-DB-11 | SC-DB-11a | component | The damaged-database screen shows Start again and no Try again |
+| T-DB-020 | F-DB-11 | SC-DB-11b | component | Start again asks first with the plain warning, and cancelling changes nothing |
+| T-DB-021 | F-DB-12 | SC-DB-12a | component | Any other open failure shows Try again and no Start again |
+| T-DB-022 | F-DB-12 | SC-DB-12b | component | Try again opens the database again and the app opens |
+| T-DB-023 | F-DB-12 | SC-DB-12c | contract | Opening again after a non-damage failure removes and changes no file |
 | T-SEC-001 | NF-SEC-01 | SC-SEC-01a | contract | The lot number "'; DROP TABLE parking; --" is stored and read back as plain text |
 | T-SEC-002 | NF-SEC-02 | SC-SEC-02a | contract | After deleting a parking its text is not found in the file or -wal |
 | T-SEC-003 | NF-SEC-02 | SC-SEC-02b | contract | After deleting a building and its zones their text is not found |

@@ -84,3 +84,50 @@ Feature: Local database
   Scenario: The write settings fail
     When the write connection is open and its settings fail
     Then the write connection is closed
+
+  @F-DB-10 @SC-DB-10a
+  Scenario: An existing damaged copy is not replaced
+    Given a damaged copy from an earlier launch and a damaged database
+    When the app opens it
+    Then E_DB_DAMAGED is reported and the earlier copy is not changed
+
+  @F-DB-11 @SC-DB-11a
+  Scenario: Start again is offered for a damaged database
+    Given the open failed with E_DB_DAMAGED
+    Then the screen shows "Start again" and no "Try again"
+
+  @F-DB-11 @SC-DB-11b
+  Scenario: Start again asks first
+    Given the damaged-database screen
+    When the user taps "Start again" and cancels
+    Then nothing is removed
+    And the confirmation says the saved parkings on this phone will be removed and cannot be recovered
+
+  @F-DB-11 @SC-DB-11c
+  Scenario: Start again after confirmation
+    Given a damaged database and a damaged copy
+    When the user taps "Start again" and confirms
+    Then both are removed, a new empty database is created and the app opens
+
+  @F-DB-11 @SC-DB-11d
+  Scenario: Start again cannot remove a file
+    Given a damaged database that cannot be removed
+    When the user taps "Start again" and confirms
+    Then a plain message is shown with "Try again" and the damaged copy is kept
+
+  @F-DB-12 @SC-DB-12a
+  Scenario: Try again is offered for any other open failure
+    Given the open failed for a reason other than damage
+    Then the screen shows "Try again" and no "Start again"
+
+  @F-DB-12 @SC-DB-12b
+  Scenario: Try again opens the database again
+    Given the open failed for a reason other than damage
+    When the user taps "Try again" and the open now works
+    Then the app opens
+
+  @F-DB-12 @SC-DB-12c
+  Scenario: Try again deletes nothing
+    Given the open failed for a reason other than damage and a database and copy exist
+    When the user taps "Try again" and the open fails again
+    Then no file is removed or changed
