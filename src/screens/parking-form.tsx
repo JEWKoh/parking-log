@@ -21,12 +21,14 @@ import { FieldTrigger } from '@/shared/components/field-trigger';
 import { ScreenContainer } from '@/shared/components/screen-container';
 import { FieldError, TextField } from '@/shared/components/text-field';
 import { usePhotoDraft } from '@/features/photos';
+import { useChips, type LevelChip } from '@/features/trends';
 import { AppError, messageForError } from '@/shared/errors';
 import { useServices } from '@/shared/services';
 import { STACK_FONT_SCALE, STACK_WIDTH, space, usePalette } from '@/shared/theme';
 
 import { BuildingSheet } from './building-sheet';
 import { DateRow } from './date-row';
+import { LevelChips } from './level-chips';
 import { LevelSheet } from './level-sheet';
 import { ZoneSheet } from './zone-sheet';
 import { LevelSuffixChoice } from './level-suffix-choice';
@@ -79,6 +81,7 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
     date: parking?.parkedOn ?? today,
   }));
   const [values, setValues] = useState<FormValues>(initial);
+  const chips = useChips(values.buildingId);
   const draft = usePhotoDraft(services.photos, parking?.id ?? null);
   const [viewing, setViewing] = useState<{ uri: string; position: number; total: number } | null>(null);
   const [building, setBuilding] = useState<Building | null>(initialBuilding);
@@ -172,6 +175,11 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
     patch({ zoneId: zone.id }, ['zone']);
     setOpen('none');
     void reloadBuilding(values.buildingId);
+  }
+
+  /** A chip sets zone and level through the same state as the dropdowns. The lot is never touched. */
+  function applyChip(chip: LevelChip) {
+    patch({ zoneId: chip.zoneId, level: parseLevelValue(chip.level) }, ['zone', 'level']);
   }
 
   function selectLevel(option: LevelOption) {
@@ -311,6 +319,8 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
             />
           </View>
         ) : null}
+
+        <LevelChips chips={chips} onUse={applyChip} />
 
         <View
           testID="level-lot-row"
