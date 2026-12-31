@@ -164,3 +164,6 @@ Depends on: Batch 1.12
 | K-1.13.4 | feat | New generator script, six images, app.json, docs/app-icon.md and README | F-ICON-01 | T-ICON-001..005 |
 | K-1.13.5 | ci | Device check updates the Android command-line tools before the emulator step | NF-CI-13 | T-CI-017..018 |
 | K-1.13.6 | docs | review.md and PROGRESS.md | - | - |
+| K-1.13.7 | test | Monochrome and splash paths in T-ICON-005, README wording, failing-step check in T-CI-017 | F-ICON-01, NF-CI-13 | T-ICON-005, T-CI-017 |
+| K-1.13.8 | ci | The tools update step fails when sdkmanager is older than 19.0 | NF-CI-13 | T-CI-017 |
+| K-1.13.9 | docs | README wording, D-31, review fixes | - | - |
