@@ -318,7 +318,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-CI-001 | NF-CI-01 | SC-CI-01a | script | Each workflow file has read-only permissions and no unpinned third-party action |
 | T-CI-002 | NF-CI-02 | SC-CI-02a | script | The script passes on this repository and fails on a sample with a missing test |
 | T-CI-003 | NF-CI-03 | SC-CI-03a | script | The script fails on a sample manifest with a blocked permission and passes on a clean one |
-| T-CI-004 | NF-CI-04 | SC-CI-04a | script | dependabot.yml lists the npm and github-actions ecosystems |
+| T-CI-004 | NF-CI-04 | SC-CI-04a | script | dependabot.yml covers npm and github-actions in one group each, leaves Expo-managed versions alone, and every codeql-action step uses the same commit |
 | T-CI-005 | NF-CI-05 | SC-CI-05a | script | Every locked package named by Expo's bundledNativeModules.json, at any depth, is inside Expo's range, and the three native packages are direct exact dependencies |
 | T-CI-006 | NF-CI-05 | SC-CI-05b | script | The range check accepts exact, tilde and caret matches and rejects versions outside them |
 | T-CI-007 | NF-CI-06 | SC-CI-06a | script | The APK check fails on a permission off the allow list, ignores tools:node="remove" entries and accepts the package's own dynamic receiver permission |
