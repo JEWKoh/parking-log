@@ -9,5 +9,7 @@ Last verified: lint, typecheck, npm test (228 tests, 21 suites), traceability (9
 - Part 4 Store: not started.
 - Part 5 Backup: on request only, nothing built.
 
+Device check run 52934755346: a Pixel Launcher ANR dialog covered the app in the light run. The emulator script now waits for boot and hides system error dialogs (K-1.13.23..26). Not yet confirmed in CI.
+
 Blockers: none.
 Not run in the sandbox: emulator, Gradle, Docker, GitHub Actions (the device check has run on GitHub, the emulator starts, but the Maestro flow has not been seen to pass to the end; a script test checks the flow text against src). The app has not been run on a device or an emulator.
