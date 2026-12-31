@@ -139,22 +139,27 @@ export function withStatementLog(db: Database): { db: Database; statements: stri
   return { db: logged, statements };
 }
 
-/** Rejects every run or execBatch call after the allowed number. For rollback tests. */
-export function failingAfter(db: Database, allowedCalls: number): Database {
-  let calls = 0;
-  const guard = (): boolean => {
-    calls += 1;
-    return calls > allowedCalls;
+/**
+ * Lets the first allowed statements through and rejects every later one, whether it arrives
+ * through run or inside an execBatch script. For rollback tests.
+ */
+export function failingAfter(db: Database, allowedStatements: number): Database {
+  let statements = 0;
+  const refuse = (): boolean => {
+    statements += 1;
+    return statements > allowedStatements;
   };
   return {
     ...db,
     run(sql, params) {
-      if (guard()) return Promise.reject(new Error('injected failure'));
+      if (refuse()) return Promise.reject(new Error('injected failure'));
       return db.run(sql, params);
     },
-    execBatch(sql) {
-      if (guard()) return Promise.reject(new Error('injected failure'));
-      return db.execBatch(sql);
+    async execBatch(sql) {
+      for (const statement of sql.split(';').filter((part) => part.trim() !== '')) {
+        if (refuse()) throw new Error('injected failure');
+        await db.execBatch(statement);
+      }
     },
     transaction: (work) => db.transaction(work),
   };
