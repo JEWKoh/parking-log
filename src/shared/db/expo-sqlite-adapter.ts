@@ -54,11 +54,40 @@ function wrap(native: SQLite.SQLiteDatabase): Database {
   };
 }
 
+/** deleteDatabaseAsync also removes -journal, -wal and -shm. A file that is already gone is fine. */
+async function removeIfPresent(name: string): Promise<void> {
+  try {
+    await SQLite.deleteDatabaseAsync(name);
+  } catch (error) {
+    if (!/not found/i.test(error instanceof Error ? error.message : '')) throw error;
+  }
+}
+
 export function createExpoSqliteOpener(): DatabaseOpener {
   return {
     async open(_role: ConnectionRole) {
       const native = await SQLite.openDatabaseAsync(DATABASE_NAME, { useNewConnection: true });
       return wrap(native);
+    },
+    async damagedCopyExists() {
+      // Opening a missing file creates an empty one, which has no schema. A file that cannot be
+      // read counts as existing, so it is never replaced.
+      let copy: SQLite.SQLiteDatabase | null = null;
+      try {
+        copy = await SQLite.openDatabaseAsync(DAMAGED_COPY_NAME, { useNewConnection: true });
+        const row = await copy.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM sqlite_master');
+        return Number(row?.n) > 0;
+      } catch {
+        return true;
+      } finally {
+        await copy?.closeAsync().catch(() => undefined);
+      }
+    },
+    removeDatabase() {
+      return removeIfPresent(DATABASE_NAME);
+    },
+    removeDamagedCopy() {
+      return removeIfPresent(DAMAGED_COPY_NAME);
     },
     async keepCopyOfDamagedFile() {
       // A page-by-page copy beside the original. The original is not changed or removed.

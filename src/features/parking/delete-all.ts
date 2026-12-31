@@ -1,24 +1,34 @@
 import { checkpoint } from '@/shared/db';
-import { AppError } from '@/shared/errors';
-import type { Database } from '@/shared/db/types';
+import { AppError, COPY_NOT_REMOVED_MESSAGE } from '@/shared/errors';
+import type { Database, DatabaseOpener } from '@/shared/db/types';
 
 /**
  * Removes every parking, zone and building in one transaction, then truncates the WAL file.
  * With secure_delete on, the freed content is overwritten, so no readable text stays behind.
- * Throws when the checkpoint stays busy, because the old log frames may still hold text.
+ * Then removes the damaged-database copy and its -wal and -shm files, if they exist.
+ * Throws when the checkpoint stays busy (old log frames may still hold text) or when a copy file
+ * cannot be removed, so success is never reported while readable data is left.
  */
-export async function deleteAllData(write: Database): Promise<void> {
+export async function deleteAllData(
+  write: Database,
+  files: Pick<DatabaseOpener, 'removeDamagedCopy'>,
+): Promise<void> {
   await write.transaction(async () => {
     await write.run('DELETE FROM parking');
     await write.run('DELETE FROM building_zone');
     await write.run('DELETE FROM building');
   });
+  let message: string | null = null;
   try {
     await checkpoint(write);
   } catch {
     // The rows are gone, but older text may still sit in the log file. Do not report success.
-    throw new AppError('E_VALIDATION', {
-      message: 'Your data was deleted, but the clean-up is not finished. Close the app and try again.',
-    });
+    message = 'Your data was deleted, but the clean-up is not finished. Close the app and try again.';
   }
+  try {
+    await files.removeDamagedCopy();
+  } catch {
+    message ??= COPY_NOT_REMOVED_MESSAGE;
+  }
+  if (message !== null) throw new AppError('E_VALIDATION', { message });
 }

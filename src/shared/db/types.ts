@@ -24,6 +24,12 @@ export interface DatabaseOpener {
   open(role: ConnectionRole): Promise<Database>;
   /** Keeps a copy of a damaged database file beside the original. Never removes the original. Resolves true when the copy exists. */
   keepCopyOfDamagedFile(): Promise<boolean>;
+  /** True when a damaged copy from an earlier launch exists. Such a copy is never replaced. */
+  damagedCopyExists(): Promise<boolean>;
+  /** Removes the database file and its -wal and -shm files. Only "Start again" calls this. Rejects when a file cannot be removed. */
+  removeDatabase(): Promise<void>;
+  /** Removes the damaged copy and its -wal and -shm files, each only if it exists. Rejects when a file cannot be removed. */
+  removeDamagedCopy(): Promise<void>;
 }
 
 export interface Databases {

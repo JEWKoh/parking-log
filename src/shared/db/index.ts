@@ -1,4 +1,4 @@
-import { AppError, DAMAGED_NO_COPY_MESSAGE } from '@/shared/errors';
+import { AppError, DAMAGED_NO_COPY_MESSAGE, START_AGAIN_FAILED_MESSAGE } from '@/shared/errors';
 
 import { isCorruption } from './errors';
 import { runMigrations } from './migrations';
@@ -26,6 +26,11 @@ export async function checkpoint(db: Database): Promise<void> {
   throw new Error('wal_checkpoint stayed busy');
 }
 
+async function keepCopy(opener: DatabaseOpener): Promise<boolean> {
+  if (await opener.damagedCopyExists().catch(() => false)) return true;
+  return opener.keepCopyOfDamagedFile().catch(() => false);
+}
+
 async function openChecked(opener: DatabaseOpener): Promise<Database> {
   const write = await opener.open('write');
   let ok = false;
@@ -43,8 +48,23 @@ async function openChecked(opener: DatabaseOpener): Promise<Database> {
 
   // Only a failed check means damage. Keep a copy first. The original is never changed or removed.
   await write.close().catch(() => undefined);
-  const copied = await opener.keepCopyOfDamagedFile().catch(() => false);
+  // An earlier copy is kept as it is, so a later launch never overwrites it.
+  const copied = await keepCopy(opener);
   throw copied ? new AppError('E_DB_DAMAGED') : new AppError('E_DB_DAMAGED', { message: DAMAGED_NO_COPY_MESSAGE });
+}
+
+/**
+ * "Start again" after a damaged database: removes the database file and then the damaged copy.
+ * The next openDatabases call creates a new empty database. Only the damaged-database screen
+ * calls this, after the user confirmed. Throws a plain error when a file cannot be removed.
+ */
+export async function startAgain(opener: DatabaseOpener): Promise<void> {
+  try {
+    await opener.removeDatabase();
+    await opener.removeDamagedCopy();
+  } catch {
+    throw new AppError('E_VALIDATION', { message: START_AGAIN_FAILED_MESSAGE });
+  }
 }
 
 /** Opens the write and read connections, sets PRAGMAs, runs quick_check and migrations. */

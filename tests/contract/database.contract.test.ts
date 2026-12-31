@@ -416,22 +416,28 @@ describe('opening failures', () => {
       const copyFiles = writeCopyFiles(inner);
       const before = readFileSync(temp.path);
 
-      let failures = 1;
+      // First attempt: the open is refused. Second: quick_check fails for a reason that is not damage.
+      let attempts = 0;
       const removals = { database: jest.fn(), copy: jest.fn() };
       const opener: DatabaseOpener = {
         ...inner,
-        open(role) {
-          if (failures > 0) {
-            failures -= 1;
-            return Promise.reject(new Error('disk full'));
-          }
-          return inner.open(role);
+        async open(role) {
+          attempts += 1;
+          if (attempts === 1) throw new Error('disk full');
+          const db = await inner.open(role);
+          if (attempts > 2) return db;
+          return {
+            ...db,
+            getAll: (sql, params) =>
+              sql.includes('quick_check') ? Promise.reject(new Error('disk I/O error')) : db.getAll(sql, params),
+          };
         },
         removeDatabase: () => (removals.database(), inner.removeDatabase()),
         removeDamagedCopy: () => (removals.copy(), inner.removeDamagedCopy()),
       };
 
       await expect(openDatabases(opener)).rejects.toThrow('disk full');
+      await expect(openDatabases(opener)).rejects.toThrow('disk I/O error');
       expect(readFileSync(temp.path).equals(before)).toBe(true);
       const again = await openDatabases(opener);
       try {

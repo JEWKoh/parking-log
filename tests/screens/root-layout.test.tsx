@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert, type AlertButton } from 'react-native';
 
 import RootLayout from '@/app/_layout';
@@ -57,11 +57,11 @@ describe('opening the database at launch', () => {
     expect(message).toMatch(/saved parkings on this phone will be removed/i);
     expect(message).toMatch(/cannot be recovered/i);
 
-    await buttons.find((b) => b.style === 'cancel')?.onPress?.();
+    await act(async () => buttons.find((b) => b.style === 'cancel')?.onPress?.());
     expect(startAgainMock).not.toHaveBeenCalled();
     expect(screen.getByText(DAMAGED_TEXT)).toBeTruthy();
 
-    await buttons.find((b) => b.style === 'destructive')?.onPress?.();
+    await act(async () => buttons.find((b) => b.style === 'destructive')?.onPress?.());
     await waitFor(() => expect(screen.queryByText(DAMAGED_TEXT)).toBeNull());
     expect(startAgainMock).toHaveBeenCalledTimes(1);
   });
@@ -73,7 +73,7 @@ describe('opening the database at launch', () => {
     );
     await render(<RootLayout />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Start again' }));
-    await lastAlert(alertSpy).buttons.find((b) => b.style === 'destructive')?.onPress?.();
+    await act(async () => lastAlert(alertSpy).buttons.find((b) => b.style === 'destructive')?.onPress?.());
 
     expect(await screen.findByText(/could not be removed/i)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();

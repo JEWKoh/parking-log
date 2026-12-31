@@ -3,7 +3,7 @@ import { createSqliteParkingRepository } from '@/features/parking/sqlite-reposit
 import { deleteAllData } from '@/features/parking';
 import { checkpoint } from '@/shared/db';
 
-import { fileTextContains, openTestDatabases, type TestDatabases } from '../helpers/node-sqlite-db';
+import { createNodeSqliteOpener, fileTextContains, openTestDatabases, type TestDatabases } from '../helpers/node-sqlite-db';
 
 const NOW = '2026-06-01T09:00:00.000Z';
 const INJECTION = "'; DROP TABLE parking; --";
@@ -96,7 +96,7 @@ describe('SQL safety and deletion on SQLite', () => {
     const secrets = ['Cobalt Arcade Twelve', 'Violet Annex Four', 'Mezzanine-Q', 'YAK-LOT-5521'];
     for (const text of secrets) expect(fileTextContains(dbs.path, text)).toBe(true);
 
-    await deleteAllData(dbs.write);
+    await deleteAllData(dbs.write, createNodeSqliteOpener(dbs.path));
 
     for (const text of secrets) expect(fileTextContains(dbs.path, text)).toBe(false);
   });

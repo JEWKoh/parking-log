@@ -17,6 +17,13 @@ const MESSAGES: Record<ErrorCode, string> = {
 export const DAMAGED_NO_COPY_MESSAGE =
   'The saved data looks damaged. No copy could be made. Nothing was deleted.';
 
+/** Shown when "Start again" could not remove the damaged files. */
+export const START_AGAIN_FAILED_MESSAGE = 'The damaged data could not be removed. Try again.';
+
+/** Shown when "Delete all my data" could not remove the damaged copy. */
+export const COPY_NOT_REMOVED_MESSAGE =
+  'Your data was deleted, but the copy of the damaged data was not removed. Close the app and try again.';
+
 const UNKNOWN_MESSAGE = 'Something went wrong. Nothing was changed.';
 
 /** An expected failure. The message is plain text and safe to show to the user. */
