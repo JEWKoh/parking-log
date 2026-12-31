@@ -263,7 +263,7 @@ describe('add parking form', () => {
     await pressButton('Save');
 
     await waitFor(async () => expect(await app.parking.listParkings()).toHaveLength(1));
-    expect((await app.parking.listParkings())[0]?.items[0]?.level).toBe('Mezzanine');
+    expect((await app.parking.listParkings())[0]?.items[0]?.level).toBe('MEZZANINE');
   });
 
   it('T-ZONE-016: the Zone dropdown and its "Add zone" row show only when the building has zones', async () => {
