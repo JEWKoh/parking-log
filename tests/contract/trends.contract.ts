@@ -195,12 +195,27 @@ export function runTrendsContract(factory: TrendsHarnessFactory): void {
       expect((await h.reader.listMemory()).map((m) => m.level).sort()).toEqual(['A1', 'C1', 'P', 'Q']);
 
       const removed = await h.expiry.forgetMemoryBefore(addDays(TODAY, -180));
-      // b-1 (last visit day 181) and b-3 (last visit day 181) go. b-2 stays whole: its newest visit is day 180.
-      expect(removed).toBe(2);
+      // Only b-1 goes (last visit day 181). b-2 stays whole: its newest visit is day 180. b-3 stays: it was
+      // visited 2 days ago, and that record still exists.
+      expect(removed).toBe(1);
       expect((await h.reader.listMemory()).map((m) => [m.buildingId, m.level]).sort()).toEqual([
         ['b-2', 'P'],
         ['b-2', 'Q'],
+        ['b-3', 'C1'],
       ]);
+    });
+
+    it('T-EXP-020: a saved record counts as a visit, so its building keeps an older memory', async () => {
+      await h.buildings.insertBuilding({ id: 'b-3', name: 'Airport', createdAt: CREATED });
+      await park(h, { id: 'p-1', parkedOn: addDays(TODAY, -300), level: 'A1', buildingId: 'b-1' });
+      await park(h, { id: 'p-2', parkedOn: addDays(TODAY, -2), level: 'A2', buildingId: 'b-1' });
+      await park(h, { id: 'p-3', parkedOn: addDays(TODAY, -300), level: 'C1', buildingId: 'b-3' });
+      await h.expiry.expire(CUTOFF, apply);
+
+      expect(await h.expiry.forgetMemoryBefore(addDays(TODAY, -2))).toBe(1);
+      expect((await h.reader.listMemory()).map((m) => [m.buildingId, m.level])).toEqual([['b-1', 'A1']]);
+      expect(await h.expiry.forgetMemoryBefore(addDays(TODAY, -1))).toBe(1);
+      expect(await h.reader.listMemory()).toEqual([]);
     });
 
     it('T-EXP-014: an expired record takes its photo rows with it and its file names come back', async () => {

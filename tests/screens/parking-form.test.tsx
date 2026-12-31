@@ -399,6 +399,8 @@ describe("add parking form", () => {
     await pressButton(/^Zone/);
 
     await pressButton("Delete Green Zone");
+    expect(alertSpy).toHaveBeenCalledTimes(1);
+    await act(async () => lastAlertButtons(alertSpy)[1]!.onPress?.());
 
     expect(
       await screen.findByText(
@@ -406,6 +408,30 @@ describe("add parking form", () => {
       ),
     ).toBeTruthy();
     expect((await app.buildings.getBuilding(mall.id))?.zones).toHaveLength(1);
+  });
+
+  it("T-ZONE-019: deleting a zone asks first, and only Delete removes it", async () => {
+    const { mall } = await seedBuildings();
+    await renderForm();
+    await chooseBuilding("Mall One");
+    await pressButton(/^Zone/);
+    await pressButton("Delete Green Zone");
+
+    const [title, message] = alertSpy.mock.calls[0] as [string, string];
+    expect(title).toBe("Delete Green Zone?");
+    expect(message).toBe("This cannot be undone.");
+    const buttons = lastAlertButtons(alertSpy);
+    expect(buttons.map((b) => b.text)).toEqual(["Cancel", "Delete"]);
+    expect(buttons[1]!.style).toBe("destructive");
+    const before = (await app.buildings.getBuilding(mall.id))!.zones.length;
+
+    await act(async () => buttons[0]!.onPress?.());
+    expect((await app.buildings.getBuilding(mall.id))!.zones).toHaveLength(before);
+
+    await act(async () => buttons[1]!.onPress?.());
+    await waitFor(async () =>
+      expect((await app.buildings.getBuilding(mall.id))!.zones.map((z) => z.name)).not.toContain("Green Zone"),
+    );
   });
 
   it("T-BLD-012: the refused building delete shows a plain explanation", async () => {

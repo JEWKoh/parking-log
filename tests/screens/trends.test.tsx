@@ -236,6 +236,43 @@ describe('Trends tab', () => {
     expect(screen.getAllByTestId('usual-line')).toHaveLength(1);
   });
 
+  it('T-UI-025: 8 bars fit a 320 dp screen, with the day and the month under each other', async () => {
+    await setWindow(320, 1);
+    await seed();
+    await show();
+    await fireEvent.press(await screen.findByRole('radio', { name: '8 weeks' }));
+    await waitFor(() => expect(screen.getAllByTestId('week-bar')).toHaveLength(8));
+
+    const bars = screen.getAllByTestId('week-bar');
+    const widths = bars.map((bar) => Number(StyleSheet.flatten(bar.props.style).minWidth));
+    const { gap } = StyleSheet.flatten(screen.getByTestId('week-chart').props.contentContainerStyle);
+    // The chart has 16 dp of padding on both sides.
+    expect(widths.reduce((sum, width) => sum + width, 0) + gap * 7).toBeLessThanOrEqual(320 - 32);
+    expect(within(bars.at(-1)!).getByText('9')).toBeTruthy();
+    expect(within(bars.at(-1)!).getByText('Jun')).toBeTruthy();
+  });
+
+  it('T-UI-026: when large text makes the chart wider than the screen it opens at the newest week', async () => {
+    const scrollToEnd = jest
+      .spyOn(ReactNative.ScrollView.prototype as { scrollToEnd(options?: object): void }, 'scrollToEnd')
+      .mockImplementation(() => undefined);
+    await setWindow(320, 2);
+    await seed();
+    await show();
+    const chart = await screen.findByTestId('week-chart');
+    await act(async () => chart.props.onContentSizeChange?.(600, 160));
+    expect(scrollToEnd).toHaveBeenCalledWith({ animated: false });
+  });
+
+  it('T-UI-028: the bar of a week with no parking is muted and the others use the accent colour', async () => {
+    await seed();
+    await show();
+    const colours = (await screen.findAllByTestId('week-bar-fill')).map(
+      (fill) => StyleSheet.flatten(fill.props.style).backgroundColor,
+    );
+    expect(colours).toEqual([lightPalette.divider, lightPalette.accent, lightPalette.accent, lightPalette.accent]);
+  });
+
   it('T-UI-023: a bar has a flat foot and rounded top corners only', async () => {
     await seed();
     await show();

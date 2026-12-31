@@ -6,7 +6,7 @@ import * as ReactNative from 'react-native';
 
 import TabsLayout from '@/app/(tabs)/_layout';
 
-import { darkPalette, lightPalette } from '@/shared/theme';
+import { darkPalette, lightPalette, type } from '@/shared/theme';
 
 import { resetRouterMock, tabScreens, tabsScreenOptions } from '../helpers/router-mock';
 
@@ -31,6 +31,16 @@ describe('tab layout', () => {
 
     const routeFiles = readdirSync(join(__dirname, '../../src/app'), { recursive: true }).map(String);
     expect(routeFiles.filter((file) => /trends/i.test(file))).toEqual([join('(tabs)', 'trends.tsx')]);
+  });
+
+  it('T-UI-027: the tab names use the label size and no empty icon space is kept', async () => {
+    await render(<TabsLayout />);
+
+    expect(tabsScreenOptions.current).toMatchObject({
+      tabBarIconStyle: { display: 'none' },
+      tabBarLabelPosition: 'beside-icon',
+      tabBarLabelStyle: type.label,
+    });
   });
 
   it('T-UI-010: the home screen declares a header titled "Parking"', async () => {
