@@ -1,0 +1,161 @@
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+
+import { openDatabases } from '@/shared/db';
+import type {
+  ConnectionRole,
+  Database,
+  DatabaseOpener,
+  Databases,
+  SqlParams,
+  SqlRow,
+  SqlValue,
+} from '@/shared/db/types';
+
+function toParams(params: SqlParams | undefined): SqlValue[] {
+  return params ? [...params] : [];
+}
+
+function toRow(row: Record<string, unknown>): SqlRow {
+  return { ...row } as SqlRow;
+}
+
+/**
+ * The app's small Database interface on node:sqlite.
+ * Foreign keys are left off here on purpose: the app must turn them on itself.
+ */
+export function createNodeSqliteDatabase(path: string): Database {
+  const db = new DatabaseSync(path, { enableForeignKeyConstraints: false });
+  return {
+    run(sql, params) {
+      const result = db.prepare(sql).run(...toParams(params));
+      return Promise.resolve({ changes: Number(result.changes) });
+    },
+    getAll(sql, params) {
+      return Promise.resolve(db.prepare(sql).all(...toParams(params)).map(toRow));
+    },
+    getFirst(sql, params) {
+      const row = db.prepare(sql).get(...toParams(params));
+      return Promise.resolve(row ? toRow(row) : null);
+    },
+    execBatch(sql) {
+      db.exec(sql);
+      return Promise.resolve();
+    },
+    async transaction(work) {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const result = await work();
+        db.exec('COMMIT');
+        return result;
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
+    close() {
+      if (db.isOpen) db.close();
+      return Promise.resolve();
+    },
+  };
+}
+
+export interface NodeSqliteOpener extends DatabaseOpener {
+  readonly path: string;
+  readonly copyPath: string;
+  copies: number;
+}
+
+export function createNodeSqliteOpener(path: string): NodeSqliteOpener {
+  const opener: NodeSqliteOpener = {
+    path,
+    copyPath: `${path}.damaged-copy`,
+    copies: 0,
+    open(_role: ConnectionRole) {
+      return Promise.resolve(createNodeSqliteDatabase(path));
+    },
+    keepCopyOfDamagedFile() {
+      copyFileSync(path, opener.copyPath);
+      opener.copies += 1;
+      return Promise.resolve();
+    },
+  };
+  return opener;
+}
+
+export interface TestDatabases extends Databases {
+  readonly dir: string;
+  readonly path: string;
+  /** Closes both connections and removes the temporary folder. */
+  cleanup(): Promise<void>;
+}
+
+/** Opens one write and one query_only connection through the app's own openDatabases. */
+export async function openTestDatabases(): Promise<TestDatabases> {
+  const dir = mkdtempSync(join(tmpdir(), 'parking-log-test-'));
+  const path = join(dir, 'parking-log.db');
+  const databases = await openDatabases(createNodeSqliteOpener(path));
+  return {
+    ...databases,
+    dir,
+    path,
+    async cleanup() {
+      await databases.close();
+      rmSync(dir, { recursive: true, force: true });
+    },
+  };
+}
+
+export function makeTempDatabasePath(): { dir: string; path: string; remove(): void } {
+  const dir = mkdtempSync(join(tmpdir(), 'parking-log-test-'));
+  return {
+    dir,
+    path: join(dir, 'parking-log.db'),
+    remove: () => rmSync(dir, { recursive: true, force: true }),
+  };
+}
+
+/** True when the text is found in the database file or its -wal file. */
+export function fileTextContains(databasePath: string, text: string): boolean {
+  const needle = Buffer.from(text, 'utf8');
+  return [databasePath, `${databasePath}-wal`].some(
+    (file) => existsSync(file) && readFileSync(file).includes(needle),
+  );
+}
+
+/** Counts every statement sent to a database. Used to prove that nothing ran. */
+export function withStatementLog(db: Database): { db: Database; statements: string[] } {
+  const statements: string[] = [];
+  const logged: Database = {
+    run: (sql, params) => (statements.push(sql), db.run(sql, params)),
+    getAll: (sql, params) => (statements.push(sql), db.getAll(sql, params)),
+    getFirst: (sql, params) => (statements.push(sql), db.getFirst(sql, params)),
+    execBatch: (sql) => (statements.push(sql), db.execBatch(sql)),
+    transaction: (work) => db.transaction(work),
+    close: () => db.close(),
+  };
+  return { db: logged, statements };
+}
+
+/** Rejects every run or execBatch call after the allowed number. For rollback tests. */
+export function failingAfter(db: Database, allowedCalls: number): Database {
+  let calls = 0;
+  const guard = (): boolean => {
+    calls += 1;
+    return calls > allowedCalls;
+  };
+  return {
+    ...db,
+    run(sql, params) {
+      if (guard()) return Promise.reject(new Error('injected failure'));
+      return db.run(sql, params);
+    },
+    execBatch(sql) {
+      if (guard()) return Promise.reject(new Error('injected failure'));
+      return db.execBatch(sql);
+    },
+    transaction: (work) => db.transaction(work),
+  };
+}

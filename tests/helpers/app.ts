@@ -1,0 +1,107 @@
+import { createBuildingService } from '@/features/buildings';
+import { createFakeBuildingRepository } from '@/features/buildings/fake-repository';
+import { createSqliteBuildingRepository } from '@/features/buildings/sqlite-repository';
+import type { BuildingRepository, BuildingService } from '@/features/buildings/types';
+import { createParkingService } from '@/features/parking';
+import { createFakeParkingRepository } from '@/features/parking/fake-repository';
+import { createSqliteParkingRepository } from '@/features/parking/sqlite-repository';
+import type { ParkingRepository, ParkingService } from '@/features/parking/types';
+import type { Databases } from '@/shared/db/types';
+import { createFakeData } from '@/shared/fake-data';
+import type { AppServices } from '@/shared/services';
+import type { Clock, IdGenerator } from '@/shared/types';
+
+export interface MutableClock extends Clock {
+  set(date: Date): void;
+  advanceMinutes(minutes: number): void;
+}
+
+/** Local time, so the tests do not depend on the machine's time zone. */
+export function localDate(year: number, month: number, day: number, hour = 12, minute = 0): Date {
+  return new Date(year, month - 1, day, hour, minute, 0, 0);
+}
+
+export function createClock(start: Date = localDate(2026, 6, 15)): MutableClock {
+  let current = start;
+  return {
+    now: () => new Date(current.getTime()),
+    set(date) {
+      current = date;
+    },
+    advanceMinutes(minutes) {
+      current = new Date(current.getTime() + minutes * 60_000);
+    },
+  };
+}
+
+export function sequentialIds(prefix = 'id'): IdGenerator {
+  let n = 0;
+  return () => {
+    n += 1;
+    return `${prefix}-${n}`;
+  };
+}
+
+export interface TestApp {
+  clock: MutableClock;
+  buildingRepository: BuildingRepository;
+  parkingRepository: ParkingRepository;
+  buildings: BuildingService;
+  parking: ParkingService;
+}
+
+export interface TestAppOptions {
+  now?: Date;
+}
+
+/** Real services on the in-memory fakes, with an injected clock and id generator. */
+export function createFakeApp(options: TestAppOptions = {}): TestApp {
+  const data = createFakeData();
+  return wire(
+    createFakeBuildingRepository(data),
+    createFakeParkingRepository(data),
+    options,
+  );
+}
+
+/** Real services on the SQLite repositories (node:sqlite). */
+export function createSqliteApp(
+  databases: Pick<Databases, 'write' | 'read'>,
+  options: TestAppOptions = {},
+): TestApp {
+  return wire(
+    createSqliteBuildingRepository(databases),
+    createSqliteParkingRepository(databases),
+    options,
+  );
+}
+
+function wire(
+  buildingRepository: BuildingRepository,
+  parkingRepository: ParkingRepository,
+  options: TestAppOptions,
+): TestApp {
+  const clock = createClock(options.now);
+  const newId = sequentialIds();
+  return {
+    clock,
+    buildingRepository,
+    parkingRepository,
+    buildings: createBuildingService({ repository: buildingRepository, clock, newId }),
+    parking: createParkingService({
+      repository: parkingRepository,
+      buildings: buildingRepository,
+      clock,
+      newId,
+    }),
+  };
+}
+
+export function toServices(app: TestApp, deleteAllData: () => Promise<void> = () => Promise.resolve()): AppServices {
+  return {
+    buildings: app.buildings,
+    parking: app.parking,
+    clock: app.clock,
+    deleteAllData,
+  };
+}
