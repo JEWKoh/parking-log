@@ -55,7 +55,7 @@ Status words: met (with proof), not applicable (with reason), not met (with risk
 | MASVS-RESILIENCE-2 Anti-tampering | not applicable | Not added on purpose |
 | MASVS-RESILIENCE-3 Anti-static analysis | not met | Release code is shrunk (T-SEC-019) but not obfuscated beyond that. Risk: low, the app holds no secrets and the source is public |
 | MASVS-RESILIENCE-4 Anti-dynamic analysis | not applicable | Not added on purpose; release builds are not debuggable (the config removes the debuggable flag, T-SEC-018 checks the manifest) |
-| MASVS-PRIVACY-1 Minimise data access | met | The app asks for no permission in Part 1 and the blocked list denies location, audio and broad storage (T-SEC-013). Camera comes in Part 2 |
+| MASVS-PRIVACY-1 Minimise data access | met | The app asks for no permission in Part 1 and the blocked list denies location, audio, broad storage, VIBRATE and WRITE_EXTERNAL_STORAGE (T-SEC-013, T-SEC-024). The APK check is an allow list (T-CI-007 to T-CI-009). Camera comes in Part 2 |
 | MASVS-PRIVACY-2 Prevent identification | met | No account or identifier in the data model, no analytics or ads packages (T-SEC-021), location permissions blocked (T-SEC-013) |
 | MASVS-PRIVACY-3 Transparency about data | not met yet: Part 4 | The privacy policy page and store answers arrive in Part 4; the table below is the source |
 | MASVS-PRIVACY-4 User control over data | met | Delete all my data (T-DATA-001 to T-DATA-004), delete a record (T-PARK-005, T-PARK-006), a building (T-BLD-010 to T-BLD-012), a zone (T-ZONE-009 to T-ZONE-011) |
