@@ -317,8 +317,12 @@ describe('device-check workflow', () => {
     expect(step).toContain('GITHUB_PATH');
     // These are string checks. The real check that the tools update works is the device check run in CI.
     // The step must fail, not pass silently, when the update did not take effect (K-1.13.5).
-    expect(step).toMatch(/sort -V/);
-    expect(step).toMatch(/\|\| \{[^}]*exit 1/);
+    // The new "latest" is the Android CLI and reports a version such as 1.1.x, not 19.0. So the
+    // step compares the version before and after the update, and it must differ.
+    expect(step).not.toMatch(/sort -V/);
+    expect(step).toMatch(/BEFORE="\$\(/);
+    expect(step).toMatch(/AFTER="\$\(/);
+    expect(step).toMatch(/\[ "\$AFTER" != "\$BEFORE" \] \|\| \{[^}]*exit 1/);
   });
 
   it('T-CI-018: the device check stays optional, has no continue-on-error and keeps its screenshots', () => {
