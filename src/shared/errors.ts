@@ -26,18 +26,30 @@ export const COPY_NOT_REMOVED_MESSAGE =
 
 const UNKNOWN_MESSAGE = 'Something went wrong. Nothing was changed.';
 
+/** One invalid field and its plain message. */
+export interface FieldProblem {
+  field: string;
+  message: string;
+}
+
 /** An expected failure. The message is plain text and safe to show to the user. */
 export class AppError extends Error {
   readonly code: ErrorCode;
   /** building, zone, level, lot, date or name. Null when no field applies. */
   readonly field: string | null;
+  /** Every problem found, first problem first, when a save has more than one. Empty otherwise. */
+  readonly problems: readonly FieldProblem[];
 
-  constructor(code: ErrorCode, options: { field?: string; message?: string } = {}) {
+  constructor(
+    code: ErrorCode,
+    options: { field?: string; message?: string; problems?: readonly FieldProblem[] } = {},
+  ) {
     super(options.message ?? MESSAGES[code]);
     Object.setPrototypeOf(this, new.target.prototype);
     this.name = 'AppError';
     this.code = code;
     this.field = options.field ?? null;
+    this.problems = options.problems ?? [];
   }
 }
 

@@ -1,6 +1,6 @@
 import { RECENT_LEVELS } from '@/shared/constants';
 import { toLocalDate } from '@/shared/date';
-import { AppError } from '@/shared/errors';
+import { AppError, type FieldProblem } from '@/shared/errors';
 
 import { buildLevelOptions, validateDate, validateLevel, validateLot } from './rules';
 import type {
@@ -19,31 +19,54 @@ export function createParkingService({
 }: ParkingServiceDeps): ParkingService {
   const today = () => toLocalDate(clock.now());
 
-  /** Checks every rule and returns the values to store. Throws AppError. */
+  /**
+   * Checks every rule and returns the values to store. Throws AppError. Every problem is
+   * collected, in check order, so the form can show them all at once.
+   */
   async function validate(input: ParkingInput, storedDate: string | null) {
-    if (input.buildingId === null) {
-      throw new AppError('E_VALIDATION', { field: 'building', message: 'Choose a building' });
-    }
-    // Shape and length of every field first (SPEC.md 4.2), then the lookups and the zone rules.
-    const level = validateLevel(input.level);
-    const lotNumber = validateLot(input.lotNumber);
-    const building = await buildings.getBuilding(input.buildingId);
-    if (!building) throw new AppError('E_NOT_FOUND', { field: 'building' });
-
-    if (building.zones.length > 0) {
-      if (input.zoneId === null || !building.zones.some((zone) => zone.id === input.zoneId)) {
-        throw new AppError('E_VALIDATION', { field: 'zone', message: 'Choose a zone' });
+    const problems: FieldProblem[] = [];
+    function check<T>(run: () => T): T | null {
+      try {
+        return run();
+      } catch (error) {
+        if (error instanceof AppError && error.field !== null) {
+          problems.push({ field: error.field, message: error.message });
+          return null;
+        }
+        throw error;
       }
-    } else if (input.zoneId !== null) {
-      throw new AppError('E_VALIDATION', { field: 'zone', message: 'Choose a zone' });
     }
+    function refuse(): never {
+      const first = problems[0]!;
+      throw new AppError('E_VALIDATION', { field: first.field, message: first.message, problems });
+    }
+
+    if (input.buildingId === null) problems.push({ field: 'building', message: 'Choose a building' });
+    // Shape and length of every field first (SPEC.md 4.2), then the lookups and the zone rules.
+    const level = check(() => validateLevel(input.level));
+    const lotNumber = check(() => validateLot(input.lotNumber));
+    const building = input.buildingId === null ? null : await buildings.getBuilding(input.buildingId);
+    if (input.buildingId !== null && !building) {
+      if (problems.length > 0) refuse();
+      throw new AppError('E_NOT_FOUND', { field: 'building' });
+    }
+
+    if (building) {
+      const zoneMissing =
+        building.zones.length > 0
+          ? input.zoneId === null || !building.zones.some((zone) => zone.id === input.zoneId)
+          : input.zoneId !== null;
+      if (zoneMissing) problems.push({ field: 'zone', message: 'Choose a zone' });
+    }
+    const parkedOn = check(() => validateDate(input.parkedOn, today(), storedDate));
+    if (problems.length > 0) refuse();
 
     return {
-      buildingId: building.id,
+      buildingId: building!.id,
       zoneId: input.zoneId,
-      level,
-      lotNumber,
-      parkedOn: validateDate(input.parkedOn, today(), storedDate),
+      level: level!,
+      lotNumber: lotNumber!,
+      parkedOn: parkedOn!,
     };
   }
 

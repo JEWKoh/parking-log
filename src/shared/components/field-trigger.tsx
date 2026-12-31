@@ -13,11 +13,13 @@ interface FieldTriggerProps {
   placeholder: string;
   onPress: () => void;
   error?: string | null;
+  /** True when the screen announces the message itself. */
+  silentError?: boolean;
   testID?: string;
 }
 
 /** The closed state of a dropdown. Its spoken label is "Label" or "Label, value". */
-export function FieldTrigger({ label, value, placeholder, onPress, error, testID }: FieldTriggerProps) {
+export function FieldTrigger({ label, value, placeholder, onPress, error, silentError, testID }: FieldTriggerProps) {
   const palette = usePalette();
   return (
     <View style={{ gap: space.s1, flexShrink: 1 }}>
@@ -50,7 +52,7 @@ export function FieldTrigger({ label, value, placeholder, onPress, error, testID
         </View>
         <ChevronIcon direction="down" />
       </Pressable>
-      <FieldError message={error} />
+      <FieldError message={error} silent={silentError} />
     </View>
   );
 }

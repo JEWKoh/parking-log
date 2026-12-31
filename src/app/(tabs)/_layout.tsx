@@ -8,14 +8,13 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerShown: false,
         tabBarActiveTintColor: palette.accent,
         tabBarInactiveTintColor: palette.textMuted,
         tabBarStyle: { backgroundColor: palette.surface, borderTopColor: palette.divider },
         tabBarIcon: () => null,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Parking' }} />
+      <Tabs.Screen name="index" options={{ title: 'Parking', headerShown: true }} />
     </Tabs>
   );
 }

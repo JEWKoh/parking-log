@@ -12,10 +12,12 @@ interface DateRowProps {
   today: string;
   onChange: (date: string) => void;
   error?: string | null;
+  /** True when the screen announces the message itself. */
+  silentError?: boolean;
 }
 
 /** The date with previous-day and next-day buttons. Next is disabled on today. */
-export function DateRow({ date, today, onChange, error }: DateRowProps) {
+export function DateRow({ date, today, onChange, error, silentError }: DateRowProps) {
   return (
     <View style={{ gap: space.s1 }}>
       <AppText variant="label" tone="textMuted">
@@ -39,7 +41,7 @@ export function DateRow({ date, today, onChange, error }: DateRowProps) {
           onPress={() => onChange(addDays(date, 1))}
         />
       </View>
-      <FieldError message={error} />
+      <FieldError message={error} silent={silentError} />
     </View>
   );
 }

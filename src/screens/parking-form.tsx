@@ -1,6 +1,6 @@
 import { usePreventRemove, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import type { Building, Zone } from '@/features/buildings';
 import {
@@ -51,6 +51,14 @@ interface ParkingFormProps {
 
 function isFieldName(field: string | null): field is FieldName {
   return field === 'building' || field === 'zone' || field === 'level' || field === 'lot' || field === 'date';
+}
+
+const FIELD_ORDER: readonly FieldName[] = ['building', 'zone', 'level', 'lot', 'date'];
+
+/** The problems of an error that belong to a field on this form. */
+function fieldProblems(error: AppError): { field: FieldName; message: string }[] {
+  const all = error.problems.length > 0 ? error.problems : [{ field: error.field ?? '', message: error.message }];
+  return all.flatMap((problem) => (isFieldName(problem.field) ? [{ field: problem.field, message: problem.message }] : []));
 }
 
 export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
@@ -186,8 +194,14 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
       else await services.parking.createParking(input);
       setLeaving('back');
     } catch (error) {
-      if (error instanceof AppError && isFieldName(error.field)) {
-        setErrors({ [error.field]: error.message });
+      const problems = error instanceof AppError ? fieldProblems(error) : [];
+      if (problems.length > 0) {
+        const next: FieldErrors = {};
+        for (const problem of problems) next[problem.field] = problem.message;
+        setErrors(next);
+        // Several messages are shown at once, but only the first one in screen order is announced.
+        const first = FIELD_ORDER.find((field) => next[field] !== undefined);
+        if (first) AccessibilityInfo.announceForAccessibility(next[first] ?? '');
       } else {
         setFormError(messageForError(error));
       }
@@ -263,6 +277,7 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
           value={building?.name ?? null}
           placeholder="Choose building"
           error={errors.building}
+          silentError
           onPress={() => setOpen('building')}
         />
 
@@ -272,6 +287,7 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
             value={zone?.name ?? null}
             placeholder="Choose zone"
             error={errors.zone}
+            silentError
             onPress={() => {
               setAddFirstZone(false);
               setOpen('zone');
@@ -305,6 +321,7 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
               value={levelLabel}
               placeholder="Choose level"
               error={errors.level}
+              silentError
               onPress={() => setOpen('level')}
             />
             {suffixLevel ? (
@@ -320,6 +337,7 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
               label="Lot number"
               value={values.lot}
               error={errors.lot}
+              silentError
               onChangeText={(lot) => patch({ lot }, ['lot'])}
             />
           </View>
@@ -337,6 +355,7 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
           date={values.date}
           today={today}
           error={errors.date}
+          silentError
           onChange={(date) => patch({ date }, ['date'])}
         />
 

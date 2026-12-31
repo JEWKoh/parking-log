@@ -2,7 +2,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, SectionList, View } from 'react-native';
 
-import { formatLevel, type ParkingListItem, type ParkingMonthGroup } from '@/features/parking';
+import { describeLevel, type ParkingListItem, type ParkingMonthGroup } from '@/features/parking';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { EmptyState } from '@/shared/components/empty-state';
@@ -17,7 +17,7 @@ type State =
   | { status: 'ready'; groups: ParkingMonthGroup[] };
 
 function detailLine(item: ParkingListItem): string {
-  const parts = [item.zoneName, formatLevel(item.level), `Lot ${item.lotNumber}`];
+  const parts = [item.zoneName, describeLevel(item.level), `Lot ${item.lotNumber}`];
   return parts.filter((part): part is string => part !== null).join(', ');
 }
 
@@ -39,7 +39,7 @@ export function ParkingListScreen() {
   const empty = state.status === 'ready' && state.groups.length === 0;
 
   return (
-    <ScreenContainer edges={['top', 'left', 'right']}>
+    <ScreenContainer edges={['left', 'right']}>
       <View style={{ flex: 1 }}>
         {state.status === 'loading' ? <Skeleton /> : null}
         {state.status === 'error' ? (

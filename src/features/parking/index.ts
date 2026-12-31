@@ -3,6 +3,7 @@ export { createParkingService } from './service';
 export {
   allowsSuffix,
   buildLevelOptions,
+  describeLevel,
   formatLevel,
   levelValueOf,
   parseLevelValue,

@@ -9,11 +9,13 @@ interface TextFieldProps
   /** Always visible above the field. Also the spoken label. */
   label: string;
   error?: string | null;
+  /** True when the screen announces the message itself, so the field stays quiet. */
+  silentError?: boolean;
   testID?: string;
 }
 
 /** A text field with a visible label and its error message beside it. */
-export function TextField({ label, error, testID, ...input }: TextFieldProps) {
+export function TextField({ label, error, silentError, testID, ...input }: TextFieldProps) {
   const palette = usePalette();
   return (
     <View testID={testID} style={{ gap: space.s1, flexShrink: 1 }}>
@@ -36,19 +38,19 @@ export function TextField({ label, error, testID, ...input }: TextFieldProps) {
           fontSize: 16,
         }}
       />
-      <FieldError message={error} />
+      <FieldError message={error} silent={silentError} />
     </View>
   );
 }
 
 /** A message with a warning icon, announced as an alert. State is never shown by colour alone. */
-export function FieldError({ message }: { message?: string | null }) {
+export function FieldError({ message, silent = false }: { message?: string | null; silent?: boolean }) {
   if (!message) return null;
   return (
     <View
       accessible
       accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
+      accessibilityLiveRegion={silent ? 'none' : 'polite'}
       style={{ flexDirection: 'row', alignItems: 'center', gap: space.s2 }}
     >
       <WarningIcon />

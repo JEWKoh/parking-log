@@ -15,7 +15,7 @@ const CHOICES: readonly { value: Suffix; label: string }[] = [
 export function LevelSuffixChoice({ value, onChange }: { value: Suffix; onChange: (value: Suffix) => void }) {
   const palette = usePalette();
   return (
-    <View testID="level-suffix" accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: space.s2, flexWrap: 'wrap' }}>
+    <View testID="level-suffix" accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: space.s2 }}>
       {CHOICES.map((choice) => {
         const checked = choice.value === value;
         return (
@@ -26,9 +26,11 @@ export function LevelSuffixChoice({ value, onChange }: { value: Suffix; onChange
             accessibilityState={{ checked }}
             onPress={() => onChange(choice.value)}
             style={{
+              flexGrow: 1,
+              flexShrink: 1,
               minHeight: shape.minTouch,
               minWidth: shape.minTouch,
-              paddingHorizontal: space.s3,
+              paddingHorizontal: space.s2,
               alignItems: 'center',
               justifyContent: 'center',
               borderRadius: shape.radiusSmall,

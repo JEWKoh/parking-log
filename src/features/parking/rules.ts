@@ -38,8 +38,13 @@ function invalid(field: string, message: string): AppError {
   return new AppError('E_VALIDATION', { field, message });
 }
 
+/** Capitals, with every run of white space reduced to one space, so "3a" and "3A" are one level. */
+export function normaliseLevel(text: string): string {
+  return text.trim().replace(/\s+/g, ' ').toUpperCase();
+}
+
 export function validateLevel(text: string): string {
-  const level = text.trim();
+  const level = normaliseLevel(text);
   if (level === '') throw invalid('level', 'Choose a level');
   if (level.length > LEVEL_MAX) throw invalid('level', `Use ${LEVEL_MAX} characters or fewer`);
   return level;
@@ -64,6 +69,13 @@ export function validateDate(date: string, today: string, storedDate: string | n
     throw invalid('date', `Choose a date within the last ${RECORD_DAYS} days`);
   }
   return date;
+}
+
+const NUMBERED_LEVEL = /^([1-9]|1\d|2[01])[AB]?$/;
+
+/** How a list row writes a level: "Level 3A" for levels 1 to 21, otherwise as formatLevel. */
+export function describeLevel(level: string): string {
+  return NUMBERED_LEVEL.test(level) ? `Level ${level}` : formatLevel(level);
 }
 
 export type LevelChoice =
