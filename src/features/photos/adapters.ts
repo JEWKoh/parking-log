@@ -114,6 +114,7 @@ export function createCameraPort(mark: CameraMark = createCameraMark()): CameraP
         const results = Array.isArray(pending) ? pending : pending ? [pending] : [];
         return results.flatMap((result) => ('assets' in result ? urisOf(result) : [])).map((image) => ({ ...image, taken }));
       } catch {
+        mark.clear();
         return [];
       }
     },
