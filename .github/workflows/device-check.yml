@@ -78,6 +78,31 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Update the Android command-line tools
+        run: |
+          # The runner's sdkmanager is too old for Google's package list and installs the
+          # emulator only partly. "latest" installs the packages. Version 19.0 is on the PATH
+          # after it, for avdmanager, which newer versions no longer include.
+          T="$ANDROID_HOME/cmdline-tools"
+          install() {
+            for i in 1 2 3; do
+              yes | "$T/latest/bin/sdkmanager" --install "$1" > /dev/null && return 0
+              echo "Retrying $1 ($i)"
+              sleep 10
+            done
+            return 1
+          }
+          install "cmdline-tools;19.0"
+          install "cmdline-tools;latest"
+          NEW="$(ls -d "$T"/latest-* 2>/dev/null | sort | tail -1)"
+          if [ -n "$NEW" ]; then
+            sudo rm -rf "$T/latest"
+            sudo mv "$NEW" "$T/latest"
+          fi
+          test -x "$T/19.0/bin/avdmanager"
+          echo "$T/19.0/bin" >> "$GITHUB_PATH"
+          "$T/latest/bin/sdkmanager" --version
+          df -h /
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
