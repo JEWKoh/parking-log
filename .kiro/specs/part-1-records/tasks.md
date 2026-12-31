@@ -1,0 +1,72 @@
+# Part 1 tasks: records
+
+Order inside each batch: feature file, failing tests (type `test`), code (`feat` or `fix`), then `refactor`. A commit reads `<type>(<scope>): <summary> [K-x.y.z]`. A test commit and the code it drives never share a commit. One PR for the whole Part, branch `part-1-records`. A task lists the tests it makes pass (feat) or writes (test); a feat task may need tests of a lower level to be green first.
+
+## Batch 1.1: Project set-up      Services touched: none (tooling)
+
+Covers: none (no behaviour)
+Depends on: none
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.1.1 | chore | Add FRAMEWORK.md unchanged | - | - |
+| K-1.1.2 | chore | Extend .gitignore | - | - |
+| K-1.1.3 | chore | Add pinned agent skills with licences | - | - |
+| K-1.1.4 | chore | Scaffold Expo SDK 58 shell with expo-sqlite, Jest, ESLint | - | - |
+
+## Batch 1.2: Spec documents and failing tests      Services touched: docs, tests
+
+Covers: all Part 1 requirements (documents and tests only)
+Depends on: Batch 1.1
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.2.1 | docs | UIUX.md from the design-system search | - | - |
+| K-1.2.2 | docs | SPEC.md master spec | - | - |
+| K-1.2.3 | docs | DECISIONS.md and PROGRESS.md | - | - |
+| K-1.2.4 | docs | SECURITY.md | - | - |
+| K-1.2.5 | docs | Steering pointer, requirements.md, design.md, tasks.md | all | all |
+| K-1.2.6 | test | Gherkin feature files, one per area (features/*.feature) | F-BLD-01..05, F-ZONE-01..06, F-HOME-01..03, F-LEVEL-01..05, F-PARK-01..09, F-DATE-01..04, F-DATA-01, F-DB-01..08, NF-SEC-01..10, F-UI-01..02, NF-UI-03..06, NF-ARC-01..02, NF-CI-01..04 | T-BLD-001..016, T-ZONE-001..018, T-HOME-001..007, T-LEVEL-001..009, T-PARK-001..020, T-DATE-001..008, T-DATA-001..004, T-DB-001..011, T-SEC-001..023, T-UI-001..007, T-ARC-001..004, T-CI-001..004 |
+| K-1.2.7 | test | Contract suites on node:sqlite and the fake; SQL safety | F-BLD-01..02, F-ZONE-02, F-ZONE-05, F-HOME-01, F-PARK-01, F-PARK-04..05, F-DB-01..07, NF-SEC-01..02, NF-ARC-02 | T-BLD-004, T-BLD-007, T-ZONE-006, T-ZONE-015, T-HOME-002..003, T-PARK-002, T-PARK-009, T-PARK-012, T-DB-001..010, T-SEC-001..004, T-ARC-003..004 |
+| K-1.2.8 | test | Service and unit tests | F-BLD-01..05, F-ZONE-01..05, F-HOME-01..02, F-LEVEL-01..05, F-PARK-01..05, F-PARK-07, F-DATE-01..04, F-DATA-01, F-DB-08 | T-BLD-001..003, T-BLD-005..006, T-BLD-008..011, T-BLD-013..015, T-ZONE-001..005, T-ZONE-007..010, T-ZONE-012..014, T-HOME-001, T-HOME-004, T-LEVEL-001..002, T-LEVEL-004..005, T-LEVEL-007, T-LEVEL-009, T-PARK-001, T-PARK-003..005, T-PARK-007..008, T-PARK-010..011, T-PARK-015, T-DATE-001..005, T-DATE-008, T-DATA-001..002, T-DB-011 |
+| K-1.2.9 | test | Screen and hook tests | F-BLD-04..05, F-ZONE-04, F-ZONE-06, F-HOME-03, F-LEVEL-01, F-LEVEL-03..04, F-PARK-03, F-PARK-06..09, F-DATE-04, F-DATA-01, NF-SEC-03..04, NF-SEC-10, F-UI-01..02, NF-UI-03, NF-UI-05..06 | T-BLD-012, T-BLD-016, T-ZONE-011, T-ZONE-016..018, T-HOME-005..007, T-LEVEL-003, T-LEVEL-006, T-LEVEL-008, T-PARK-006, T-PARK-013..014, T-PARK-016..020, T-DATE-006..007, T-DATA-003..004, T-SEC-005, T-SEC-007..008, T-SEC-022..023, T-UI-001..004, T-UI-006..007 |
+| K-1.2.10 | test | Lint rule, config and script tests | NF-SEC-03, NF-SEC-05..09, NF-UI-04, NF-ARC-01, NF-CI-01..04 | T-SEC-006, T-SEC-009..021, T-UI-005, T-ARC-001..002, T-CI-001..004 |
+
+## Batch 1.3: Storage, rules and configuration      Services touched: shared, buildings, parking, config
+
+Covers: every non-screen requirement
+Depends on: Batch 1.2
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.3.1 | feat | shared/db: interface, expo-sqlite adapter, two connections, PRAGMAs, quick_check, migration 1, row parsers | F-DB-01..08, NF-ARC-02 | T-DB-001..011, T-ARC-003..004 |
+| K-1.3.2 | feat | buildings: rules, repository, fake, service | F-BLD-01..05, F-ZONE-01..05, F-HOME-01..02 | T-BLD-001..011, T-BLD-013..015, T-ZONE-001..010, T-ZONE-012..015, T-HOME-001..004 |
+| K-1.3.3 | feat | parking: rules, level options, repository, fake, service, delete all | F-LEVEL-01..05, F-PARK-01..05, F-PARK-07, F-DATE-01..04, F-DATA-01, NF-SEC-01..02 | T-LEVEL-001..002, T-LEVEL-004..005, T-LEVEL-007, T-LEVEL-009, T-PARK-001..005, T-PARK-007..012, T-PARK-015, T-DATE-001..005, T-DATE-008, T-DATA-001..002, T-SEC-001..004 |
+| K-1.3.4 | feat | Config plugin: permissions, backup rules, manifest hardening, iOS settings | NF-SEC-06..08 | T-SEC-013..019 |
+| K-1.3.5 | feat | ESLint rules and repository check scripts | NF-SEC-03, NF-SEC-05, NF-SEC-09, NF-UI-04, NF-ARC-01, NF-CI-01..04 | T-SEC-006, T-SEC-009..012, T-SEC-020..021, T-UI-005, T-ARC-001..002, T-CI-001..004 |
+
+## Batch 1.4: Screens      Services touched: app, shared
+
+Covers: every screen requirement
+Depends on: Batch 1.3
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.4.1 | feat | Theme from UIUX.md and common components | F-UI-01..02, NF-UI-03, NF-UI-05..06 | T-UI-001..004, T-UI-006..007 |
+| K-1.4.2 | feat | Parking list, empty state, single Parking tab | F-PARK-07, F-UI-01, NF-UI-05 | T-PARK-015..017, T-UI-001, T-UI-006 |
+| K-1.4.3 | feat | Add and edit form: level, lot, date, save, delete, unsaved changes | F-LEVEL-01, F-LEVEL-03..04, F-PARK-03, F-PARK-06..09, F-DATE-04, F-UI-01..02, NF-UI-03, NF-UI-05..06 | T-LEVEL-003, T-LEVEL-006, T-LEVEL-008, T-PARK-006, T-PARK-013..014, T-PARK-016..020, T-DATE-006..007, T-UI-001..004, T-UI-006..007 |
+| K-1.4.4 | feat | Building and zone sheets, Home row | F-BLD-04..05, F-ZONE-04, F-ZONE-06, F-HOME-03 | T-BLD-012, T-BLD-016, T-ZONE-011, T-ZONE-016..018, T-HOME-005..007 |
+| K-1.4.5 | feat | Delete all my data, link and route checks, plain errors, neutral cover | F-DATA-01, NF-SEC-03..04, NF-SEC-10 | T-DATA-003..004, T-SEC-005, T-SEC-007..008, T-SEC-022..023 |
+
+## Batch 1.5: CI and wrap-up      Services touched: CI, docs
+
+Covers: NF-CI-01 to 04
+Depends on: Batch 1.4
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.5.1 | ci | ci.yml: check, test, build, audit, secret-scan, traceability, mobsfscan, CodeQL, dependency review | NF-CI-01..03 | T-CI-001..003 |
+| K-1.5.2 | ci | device-check.yml and Maestro flow (not required) | - | - |
+| K-1.5.3 | ci | Dependabot config | NF-CI-04 | T-CI-004 |
+| K-1.5.4 | docs | README.md, PROGRESS.md, DECISIONS.md, SECURITY.md final lines | - | - |
+| K-1.5.5 | docs | Review pass and review.md | - | - |
