@@ -409,7 +409,7 @@ plugins/                  Expo config plugin for backup rules and manifest edits
 
 ## 10. Screens (P4)
 
-Two tabs, "Parking" and "Trends", plus one add/edit screen. The Trends tab arrives in Part 3.
+Two tabs, "Parking" and "Trends", plus one add/edit screen. The Trends tab was added in Part 3.
 
 ### 10.1 Parking (home)
 
