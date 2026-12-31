@@ -83,6 +83,7 @@ export function createFakeBuildingRepository(data: FakeData): BuildingRepository
       }
       data.buildings = data.buildings.filter((building) => building.id !== id);
       data.zones = data.zones.filter((zone) => zone.buildingId !== id);
+      data.memory = data.memory.filter((row) => row.buildingId !== id);
     },
 
     async setHome(id) {
@@ -123,6 +124,7 @@ export function createFakeBuildingRepository(data: FakeData): BuildingRepository
         throw new AppError('E_IN_USE');
       }
       data.zones = data.zones.filter((zone) => zone.id !== id);
+      data.memory = data.memory.filter((row) => row.zoneId !== id);
     },
   };
 }

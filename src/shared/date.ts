@@ -56,6 +56,12 @@ export function formatDisplayDate(date: string): string {
   return `${WEEKDAYS[weekday]} ${day} ${MONTHS[month - 1]} ${year}`;
 }
 
+/** For example "18 May", the short date under a bar of the Trends chart. */
+export function formatShortDate(date: string): string {
+  const { month, day } = parts(date);
+  return `${day} ${MONTHS[month - 1]}`;
+}
+
 /** For example "June 2026" for the month heading of the list. */
 export function formatMonthHeading(month: string): string {
   const [year, number] = month.split('-');

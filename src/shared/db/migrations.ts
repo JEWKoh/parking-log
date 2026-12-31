@@ -47,9 +47,24 @@ CREATE TABLE parking_photo (
 CREATE INDEX parking_photo_added_idx ON parking_photo (added_on);
 `;
 
+/** Migration 3 is SPEC.md section 5.3 (Part 3). */
+const MIGRATION_3 = `
+CREATE TABLE building_memory (
+  id          TEXT PRIMARY KEY NOT NULL,
+  building_id TEXT NOT NULL REFERENCES building(id) ON DELETE CASCADE,
+  zone_id     TEXT,
+  level       TEXT NOT NULL CHECK (length(level) BETWEEN 1 AND 20),
+  score       REAL NOT NULL CHECK (score >= 0.5 AND score <= 5),
+  last_on     TEXT NOT NULL CHECK (last_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  FOREIGN KEY (building_id, zone_id) REFERENCES building_zone (building_id, id) ON DELETE CASCADE
+) STRICT;
+CREATE UNIQUE INDEX building_memory_level_idx ON building_memory (building_id, ifnull(zone_id, ''), level);
+`;
+
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, sql: MIGRATION_1 },
   { version: 2, sql: MIGRATION_2 },
+  { version: 3, sql: MIGRATION_3 },
 ];
 
 const MIGRATION_FAILED = 'The saved data could not be updated. Nothing was changed.';

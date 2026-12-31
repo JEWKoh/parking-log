@@ -10,3 +10,15 @@ export const MAX_PHOTOS = 3;
 export const PHOTO_DAYS = 30;
 export const PHOTO_MAX_SIDE = 1600;
 export const PHOTO_QUALITY = 0.7;
+/** Memory score of a level: each visit multiplies every score at the building by DECAY, then adds 1 to the level used. */
+export const DECAY = 0.8;
+export const FORGET_BELOW = 0.5;
+export const MAX_SCORE = 5;
+export const TOP_LEVELS = 3;
+export const TOP_BUILDINGS = 5;
+/** The ranges of the Trends tab in days including today. One list: a new range is a new entry. */
+export const RANGE_DAYS: readonly number[] = [28, 56];
+/** A level's trend compares this many days with the same number before them. */
+export const TREND_DAYS = 28;
+/** Stored memory of a building is deleted when its last visit is older than this. */
+export const MEMORY_DAYS = 180;

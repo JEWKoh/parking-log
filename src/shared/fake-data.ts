@@ -29,14 +29,24 @@ export interface PhotoRecord {
   addedOn: string;
 }
 
+export interface MemoryRecord {
+  id: string;
+  buildingId: string;
+  zoneId: string | null;
+  level: string;
+  score: number;
+  lastOn: string;
+}
+
 /** One in-memory store shared by the fake building and parking repositories. */
 export interface FakeData {
   buildings: BuildingRecord[];
   zones: ZoneRecord[];
   parkings: ParkingRecord[];
   photos: PhotoRecord[];
+  memory: MemoryRecord[];
 }
 
 export function createFakeData(): FakeData {
-  return { buildings: [], zones: [], parkings: [], photos: [] };
+  return { buildings: [], zones: [], parkings: [], photos: [], memory: [] };
 }
