@@ -84,3 +84,49 @@ export interface ParkingServiceDeps {
   clock: Clock;
   newId: IdGenerator;
 }
+
+/** A record that expires, as the scoring function sees it. */
+export interface ExpiredVisit {
+  zoneId: string | null;
+  level: string;
+  parkedOn: string;
+}
+
+/** One stored memory score of a building. */
+export interface ScoreRow {
+  zoneId: string | null;
+  level: string;
+  score: number;
+  lastOn: string;
+}
+
+/** The scoring function. It arrives as a parameter, so the parking module does not import trends. */
+export type ApplyVisit = (scores: readonly ScoreRow[], visit: ExpiredVisit) => ScoreRow[];
+
+export interface ExpiredRecords {
+  count: number;
+  /** Photo file names of the removed records, in record order, then position order. */
+  fileNames: string[];
+}
+
+export interface ExpiryRepository {
+  /**
+   * One transaction. A record expires when parked_on < cutoff, except the most recent parking.
+   * Oldest first: the building's memory is read, `apply` runs, the memory is replaced and the record
+   * deleted (its photo rows go with it). Any throw rolls everything back.
+   */
+  expire(cutoff: string, apply: ApplyVisit): Promise<ExpiredRecords>;
+  /** Deletes all memory rows of every building whose newest last_on is before cutoff. Returns the rows deleted. */
+  forgetMemoryBefore(cutoff: string): Promise<number>;
+}
+
+export interface ExpiryService {
+  cleanUp(): Promise<{ expired: number; forgotten: number }>;
+}
+
+export interface ExpiryDependencies {
+  repository: ExpiryRepository;
+  photoStore: Pick<PhotoStore, 'remove'>;
+  clock: Clock;
+  apply: ApplyVisit;
+}
