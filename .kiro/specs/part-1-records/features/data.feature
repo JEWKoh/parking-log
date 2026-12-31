@@ -1,0 +1,26 @@
+Feature: Delete all my data
+  The person can erase everything the app holds.
+
+  @F-DATA-01 @SC-DATA-01a
+  Scenario: Delete everything
+    Given buildings, zones, parkings and a Home mark are saved
+    When the user confirms "Delete all my data"
+    Then no row remains in any table
+
+  @F-DATA-01 @SC-DATA-01b
+  Scenario: A failure keeps the data
+    Given buildings, zones and parkings are saved
+    When the deletion fails half way
+    Then everything is rolled back and all rows are still there
+
+  @F-DATA-01 @SC-DATA-01c
+  Scenario: The confirmation mentions the phone's backup
+    When the user presses "Delete all my data"
+    Then the confirmation says an older copy in the phone's backup is replaced by the next backup
+    When the user cancels
+    Then nothing is deleted
+
+  @F-DATA-01 @SC-DATA-01d
+  Scenario: Placement
+    When the building list is open
+    Then "Delete all my data" is the last item
