@@ -7,3 +7,11 @@ export { createFakePhotoStore } from './fake-photo-store';
 export { createSqlitePhotoRepository } from './sqlite-repository';
 export { createFakePhotoRepository } from './fake-repository';
 export { createPhotoService } from './service';
+export {
+  createCameraPort,
+  createExpoFileOps,
+  createGalleryPort,
+  createImageProcessor,
+  createTempFiles,
+  photoDirectory,
+} from './adapters';
