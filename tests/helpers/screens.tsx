@@ -48,7 +48,8 @@ export async function chooseZone(name: string): Promise<void> {
 export async function chooseLevel(label: string): Promise<void> {
   await pressButton(/^Level/);
   const list = await screen.findByTestId('level-list');
-  await fireEvent.press(within(list).getAllByText(label)[0]!);
+  // Option rows only: the group headings "Open air" and "Other" use the same words.
+  await fireEvent.press(within(list).getAllByLabelText(label)[0]!);
   await waitFor(() => expect(screen.queryByTestId('level-list')).toBeNull());
 }
 
