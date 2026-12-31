@@ -2,7 +2,7 @@ import { TextInput, View, type TextInputProps } from 'react-native';
 
 import { AppText } from '@/shared/components/app-text';
 import { WarningIcon } from '@/shared/components/icons';
-import { shape, space, usePalette } from '@/shared/theme';
+import { shape, space, type, usePalette } from '@/shared/theme';
 
 interface TextFieldProps
   extends Pick<TextInputProps, 'value' | 'onChangeText' | 'placeholder' | 'autoFocus' | 'returnKeyType' | 'onSubmitEditing' | 'autoCapitalize'> {
@@ -35,7 +35,7 @@ export function TextField({ label, error, silentError, testID, ...input }: TextF
           borderColor: error ? palette.error : palette.controlBorder,
           backgroundColor: palette.surface,
           color: palette.text,
-          fontSize: 16,
+          fontSize: type.body.fontSize,
         }}
       />
       <FieldError message={error} silent={silentError} />
