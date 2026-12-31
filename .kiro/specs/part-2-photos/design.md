@@ -35,7 +35,7 @@ Nothing outside `adapters.ts` imports Expo. The new packages are `expo-image-pic
 ## 3. Ports
 
 ```ts
-interface PickedImage { uri: string }                       // a temporary file of the camera or the picker
+interface PickedImage { uri: string; taken?: boolean }       // a temporary file of the camera or the picker; taken false marks a recovered picker photo
 interface GalleryPort {                                     // exactly two functions (NF-SEC-17)
   pickPhotos(limit: number): Promise<PickedImage[]>;        // system photo picker, selectionLimit = limit, [] when cancelled
   savePhoto(uri: string): Promise<boolean>;                 // saveToLibraryAsync only; false when refused or failed, never throws
@@ -43,7 +43,12 @@ interface GalleryPort {                                     // exactly two funct
 type CameraResult = { status: 'taken'; image: PickedImage } | { status: 'cancelled' } | { status: 'denied' };
 interface CameraPort {
   takePhoto(): Promise<CameraResult>;                       // asks camera permission, opens the camera only after a grant
-  recoverPending(): Promise<PickedImage[]>;                 // ImagePicker.getPendingResultAsync, photos only
+  recoverPending(): Promise<PickedImage[]>;                 // ImagePicker.getPendingResultAsync, photos only; taken is false when the camera-open mark was not set
+}
+interface CameraMark {                                      // an empty cache file named camera-open, there only while the camera is open (F-PHOTO-13 R4)
+  set(): void;                                              // before the camera opens
+  clear(): void;                                            // when the camera closes, and whenever a held-back result was read, also when reading throws
+  isSet(): boolean;                                         // false for a held-back result of the picker
 }
 interface ImageProcessor { process(uri: string): Promise<Uint8Array> }  // decode, resize longest side <= 1600 (never enlarge), JPEG 0.7; rejects when it cannot decode
 interface TempFiles { discard(uri: string): Promise<void>; clearLeftovers(): Promise<void> }
@@ -67,9 +72,9 @@ A name that is not `isPhotoFileName` (generated id plus `.jpg`, at most 64 chara
 
 | Function | Behaviour |
 |---|---|
-| `takePhoto(freeSlots)` | E_PHOTO_LIMIT when no slot is free (camera not opened). Camera denied: `cameraDenied`. Taken: `gallery.savePhoto(uri)` first (once), then `processor.process(uri)`, `stripMetadata`, `temp.discard(uri)` |
-| `choosePhotos(freeSlots)` | E_PHOTO_LIMIT when no slot is free. `gallery.pickPhotos(freeSlots)`; extra photos beyond the free slots are dropped and counted in `leftOut`; each is processed; not saved to the gallery |
-| `recoverPending(freeSlots)` | `camera.recoverPending()`; each photo is handled like a taken photo (saved to the gallery once) |
+| `takePhoto(freeSlots)` | E_PHOTO_LIMIT when no place is free (camera not opened). Camera denied: `cameraDenied`. Taken: `gallery.savePhoto(uri)` first (once), then `processor.process(uri)`, `stripMetadata`, `temp.discard(uri)` |
+| `choosePhotos(freeSlots)` | E_PHOTO_LIMIT when no place is free. `gallery.pickPhotos(freeSlots)`; extra photos beyond the free places are dropped and counted in `leftOut`; each is processed; not saved to the gallery |
+| `recoverPending(freeSlots)` | `camera.recoverPending()`; a photo with the camera-open mark is handled like a taken photo (saved to the gallery once); a picker photo is attached and not saved (F-PHOTO-13 R4) |
 | `photosOf(parkingId)`, `isAvailable(fileName)`, `uriOf(fileName)` | Rows in position order; file present; display address |
 | `cleanUp()` | See section 6. Returns `{ expired, orphans }` |
 | `removeAllFiles()` | `store.removeAll()` for delete all my data |
@@ -104,7 +109,7 @@ No timer, no background task. A restored database with no photo files lists its 
 | Code | When | Safe message |
 |---|---|---|
 | E_IMAGE | A picked or taken image cannot be decoded, or the result is not a JPEG | "That photo could not be used. Please choose another." |
-| E_PHOTO_LIMIT | More than 3 photos, or a photo is added with no free slot | "A parking can hold up to 3 photos." |
+| E_PHOTO_LIMIT | More than 3 photos, or a photo is added with no free place | "A parking can hold up to 3 photos." |
 
 ## 8. Trust boundaries
 
@@ -119,7 +124,7 @@ Migration 2 in SPEC.md section 5.2. Files owned: photo files in the app document
 
 ## 10. Screens
 
-UIUX.md section 5.2 holds the states and texts. The test contract is written at the top of `tests/screens/photos.test.tsx`: one button "Take photo" and one "Choose photo" (no slot buttons), "Open photo n of m", "Remove photo n", viewer component `PhotoViewer({ uri, position, total, onClose })` in `src/screens/photo-viewer.tsx` with testID `photo-viewer` and text "Photo n of m" and a "Close" button, cover testID `viewer-privacy-cover`, list thumbnail testID `row-thumbnail` and count label "n photos". The form keeps photo changes in a draft (`usePhotoDraft`) and sends them with Save; removing a saved photo takes effect on Save. When the form opens, `recoverPending` runs once.
+UIUX.md section 5.2 holds the states and texts. The test contract is written at the top of `tests/screens/photos.test.tsx`: one button "Take photo" and one "Choose photo" (no buttons per photo place), "Open photo n of m", "Remove photo n", viewer component `PhotoViewer({ uri, position, total, onClose })` in `src/screens/photo-viewer.tsx` with testID `photo-viewer` and text "Photo n of m" and a "Close" button, cover testID `viewer-privacy-cover`, list thumbnail testID `row-thumbnail` and count label "n photos". The form keeps photo changes in a draft (`usePhotoDraft`) and sends them with Save; removing a saved photo takes effect on Save. When the form opens, `recoverPending` runs once.
 
 ## 11. Configuration
 

@@ -24,15 +24,15 @@ Feature: Photos
     Then MAX_PHOTOS is 3, PHOTO_DAYS 30, PHOTO_MAX_SIDE 1600 and PHOTO_QUALITY 0.7
 
   @F-PHOTO-02 @SC-PHOTO-02b
-  Scenario: No free slot opens nothing
-    Given no slot is free
+  Scenario: No free place opens nothing
+    Given no place is free
     When the user takes or chooses a photo
     Then the answer is E_PHOTO_LIMIT
     And neither the camera nor the library is opened
 
   @F-PHOTO-02 @SC-PHOTO-02c
-  Scenario: Choosing several fills only the free slots
-    Given two slots are free
+  Scenario: Choosing several fills only the free places
+    Given two places are free
     When the user chooses three photos
     Then two are attached and one is reported as left out
 
@@ -50,10 +50,10 @@ Feature: Photos
     Then the parking holds three photos
 
   @F-PHOTO-02 @SC-PHOTO-02f
-  Scenario: The screen never fills more than the free slots
-    Given the library returns more photos than there are free slots
+  Scenario: The screen never fills more than the free places
+    Given the library returns more photos than there are free places
     When the user chooses photos
-    Then only the free slots are filled
+    Then only the free places are filled
     And no Take or Choose button is left when three photos are attached
 
   @F-PHOTO-02 @SC-PHOTO-02g
@@ -95,7 +95,7 @@ Feature: Photos
 
   @F-PHOTO-04 @SC-PHOTO-04b
   Scenario: The picker limit and no permission
-    When the gallery adapter picks photos with 2 free slots
+    When the gallery adapter picks photos with 2 free places
     Then the system picker is opened with a selection limit of 2
     And no permission is requested
 
@@ -158,7 +158,7 @@ Feature: Photos
     Given a photo is attached
     When the user presses Remove
     Then a confirmation titled "Remove this photo?" says "Your gallery copy stays."
-    And Cancel keeps the photo and Remove empties the slot
+    And Cancel keeps the photo and Remove takes the photo away
     And the gallery was not called
 
   @F-PHOTO-08 @SC-PHOTO-08a
@@ -183,7 +183,7 @@ Feature: Photos
   Scenario: The message on the screen
     Given the image cannot be decoded
     When the user takes a photo
-    Then the plain message shows and no slot is filled
+    Then the plain message shows and no photo is added
     And no path is shown
 
   @F-PHOTO-09 @SC-PHOTO-09a
@@ -215,10 +215,10 @@ Feature: Photos
     And clean-up and delete work
 
   @F-PHOTO-09 @SC-PHOTO-09f
-  Scenario: The slot of a missing file
+  Scenario: The photo of a missing file
     Given a saved photo whose file is gone
     When the edit screen opens
-    Then the slot shows "Photo not available" and a Remove button
+    Then the photo shows "Photo not available" and a Remove button
     And no error is shown
 
   @F-PHOTO-09 @SC-PHOTO-09g
@@ -323,23 +323,28 @@ Feature: Photos
     And the expired photo is gone
 
   @F-PHOTO-13 @SC-PHOTO-13a
-  Scenario: The service recovers a pending photo
+  Scenario: The service recovers a pending camera photo or picker photo
     Given Android kept a camera result
     When pending results are recovered
     Then the photo is attached, saved to the gallery once and its temporary file deleted
     And a second recovery returns nothing
+    Given Android kept a result that came from the photo picker
+    When pending results are recovered
+    Then the photo is attached, the gallery is not called and its temporary file is deleted
 
   @F-PHOTO-13 @SC-PHOTO-13b
   Scenario: The adapter reads the pending result
     Given pending results with a photo, a cancel and an error
     When they are recovered
     Then only the photos are returned
+    And the camera-open mark, an empty file named camera-open in the cache folder that exists only while the camera is open, is cleared, also when reading fails
+    And a held-back result found without the mark is returned as not taken
 
   @F-PHOTO-13 @SC-PHOTO-13c
   Scenario: The form attaches it on open
     Given Android kept a camera result
     When the new parking form opens
-    Then the photo is in slot 1
+    Then the form shows the photo as photo 1
 
   @F-PHOTO-14 @SC-PHOTO-14a
   Scenario: Write, list, read, remove
