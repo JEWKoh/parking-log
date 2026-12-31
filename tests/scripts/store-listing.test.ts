@@ -138,7 +138,9 @@ describe('the privacy policy page (F-STORE-12)', () => {
     expect(workflow).not.toBe('');
     expect(workflow).toMatch(/^on:\n\s+push:\n\s+branches: \[main\]\n\s+paths:\n\s+- docs\/privacy\/\*\*\n\s+workflow_dispatch:/m);
     expect(workflow).toMatch(/^permissions:\n\s+contents: read\n\s+pages: write\n\s+id-token: write\s*\n/m);
-    expect(workflow).toContain('path: docs/privacy');
+    // The page is served at <site>/privacy/ (POLICY_URL), so it is copied into a folder of that name.
+    expect(workflow).toContain('cp -r docs/privacy _site/privacy');
+    expect(workflow).toContain('path: _site');
     expect(workflow).toMatch(/environment:\n\s+name: github-pages/);
     expect(workflow).not.toMatch(/secrets\./);
     const uses = [...workflow.matchAll(/^\s*-?\s*uses:\s*(\S+)/gm)].map((m) => m[1]!);
