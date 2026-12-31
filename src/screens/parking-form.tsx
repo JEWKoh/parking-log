@@ -31,6 +31,7 @@ import { LevelSheet } from './level-sheet';
 import { ZoneSheet } from './zone-sheet';
 import { LevelSuffixChoice } from './level-suffix-choice';
 import { PhotoSection } from './photo-section';
+import { PhotoViewer } from './photo-viewer';
 
 type FieldName = 'building' | 'zone' | 'level' | 'lot' | 'date';
 type FieldErrors = Partial<Record<FieldName, string>>;
@@ -79,6 +80,7 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
   }));
   const [values, setValues] = useState<FormValues>(initial);
   const draft = usePhotoDraft(services.photos, parking?.id ?? null);
+  const [viewing, setViewing] = useState<{ uri: string; position: number; total: number } | null>(null);
   const [building, setBuilding] = useState<Building | null>(initialBuilding);
   const [fetchedOptions, setFetchedOptions] = useState<{ buildingId: string; options: LevelOption[] } | null>(null);
   const [open, setOpen] = useState<Open>('none');
@@ -362,7 +364,13 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
           onChange={(date) => patch({ date }, ['date'])}
         />
 
-        <PhotoSection draft={draft} disabled={saving} onOpen={() => undefined} />
+        <PhotoSection
+          draft={draft}
+          disabled={saving}
+          onOpen={(item, position, total) => {
+            if (item.uri !== null) setViewing({ uri: item.uri, position, total });
+          }}
+        />
 
         <FieldError message={formError} />
       </ScrollView>
@@ -406,6 +414,14 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
           onSelect={selectZone}
           onClose={() => setOpen('none')}
           onChanged={() => void reloadBuilding(values.buildingId)}
+        />
+      ) : null}
+      {viewing ? (
+        <PhotoViewer
+          uri={viewing.uri}
+          position={viewing.position}
+          total={viewing.total}
+          onClose={() => setViewing(null)}
         />
       ) : null}
       {open === 'level' ? (

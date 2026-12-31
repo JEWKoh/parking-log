@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, SectionList, View } from 'react-native';
+import { Image, Pressable, SectionList, View } from 'react-native';
 
 import { describeLevel, type ParkingListItem, type ParkingMonthGroup } from '@/features/parking';
 import { AppText } from '@/shared/components/app-text';
@@ -14,7 +14,7 @@ import { shape, space, usePalette } from '@/shared/theme';
 type State =
   | { status: 'loading' }
   | { status: 'error' }
-  | { status: 'ready'; groups: ParkingMonthGroup[] };
+  | { status: 'ready'; groups: ParkingMonthGroup[]; thumbnails: ReadonlyMap<string, string> };
 
 function detailLine(item: ParkingListItem): string {
   const parts = [item.zoneName, describeLevel(item.level), `Lot ${item.lotNumber}`];
@@ -22,7 +22,7 @@ function detailLine(item: ParkingListItem): string {
 }
 
 export function ParkingListScreen() {
-  const { parking } = useServices();
+  const { parking, photos } = useServices();
   const router = useRouter();
   const palette = usePalette();
   const [state, setState] = useState<State>({ status: 'loading' });
@@ -30,9 +30,18 @@ export function ParkingListScreen() {
   const load = useCallback(() => {
     parking
       .listParkings()
-      .then((groups) => setState({ status: 'ready', groups }))
+      .then(async (groups) => {
+        // A first photo whose file is gone (a restored database) shows no thumbnail and no error.
+        const thumbnails = new Map<string, string>();
+        for (const item of groups.flatMap((group) => group.items)) {
+          if (item.firstPhoto !== null && (await photos.isAvailable(item.firstPhoto))) {
+            thumbnails.set(item.id, photos.uriOf(item.firstPhoto));
+          }
+        }
+        setState({ status: 'ready', groups, thumbnails });
+      })
       .catch(() => setState({ status: 'error' }));
-  }, [parking]);
+  }, [parking, photos]);
 
   useFocusEffect(load);
 
@@ -67,7 +76,9 @@ export function ParkingListScreen() {
                 </AppText>
               </View>
             )}
-            renderItem={({ item }) => (
+            renderItem={({ item }) => {
+              const thumbnail = state.thumbnails.get(item.id);
+              return (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`${item.buildingName}, ${detailLine(item)}, ${formatDisplayDate(item.parkedOn)}`}
@@ -76,21 +87,27 @@ export function ParkingListScreen() {
                   minHeight: shape.minTouch,
                   minWidth: shape.minTouch,
                   paddingVertical: space.s3,
-                  gap: space.s1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: space.s3,
                   opacity: pressed ? 0.8 : 1,
                   borderBottomWidth: shape.borderWidth,
                   borderBottomColor: palette.divider,
                 })}
               >
-                <AppText variant="heading" numberOfLines={2}>
-                  {item.buildingName}
-                </AppText>
-                <AppText>{detailLine(item)}</AppText>
-                <AppText variant="caption" tone="textMuted">
-                  {formatDisplayDate(item.parkedOn)}
-                </AppText>
+                <View style={{ flex: 1, gap: space.s1 }}>
+                  <AppText variant="heading" numberOfLines={2}>
+                    {item.buildingName}
+                  </AppText>
+                  <AppText>{detailLine(item)}</AppText>
+                  <AppText variant="caption" tone="textMuted">
+                    {formatDisplayDate(item.parkedOn)}
+                  </AppText>
+                </View>
+                {thumbnail ? <RowThumbnail uri={thumbnail} count={item.photoCount} /> : null}
               </Pressable>
-            )}
+              );
+            }}
           />
         ) : null}
       </View>
@@ -98,6 +115,43 @@ export function ParkingListScreen() {
         <Button variant="primary" label="Add parking" onPress={() => router.push('/parking/new')} />
       </View>
     </ScreenContainer>
+  );
+}
+
+/** The first photo of a row, with the number of photos on it when there is more than one. */
+function RowThumbnail({ uri, count }: { uri: string; count: number }) {
+  const palette = usePalette();
+  return (
+    <View
+      testID="row-thumbnail"
+      style={{
+        width: shape.thumbnail,
+        height: shape.thumbnail,
+        borderRadius: shape.radiusSmall,
+        overflow: 'hidden',
+        backgroundColor: palette.divider,
+      }}
+    >
+      <Image source={{ uri }} accessibilityIgnoresInvertColors resizeMode="cover" style={{ width: '100%', height: '100%' }} />
+      {count > 1 ? (
+        <View
+          accessible
+          accessibilityLabel={`${count} photos`}
+          style={{
+            position: 'absolute',
+            right: space.s1,
+            bottom: space.s1,
+            minWidth: space.s5,
+            paddingHorizontal: space.s1,
+            borderRadius: shape.radiusSmall,
+            alignItems: 'center',
+            backgroundColor: palette.surface,
+          }}
+        >
+          <AppText variant="caption">{String(count)}</AppText>
+        </View>
+      ) : null}
+    </View>
   );
 }
 
