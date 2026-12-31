@@ -3,6 +3,7 @@
 # and once in dark mode (MODE is light or dark). Screenshots go to screenshots/ for the artifact.
 # Every text below must exist in src, except the id android:id/button1: tests/scripts/device-check.test.ts
 # checks it. Maestro reads a text as a case-insensitive regular expression, so "?" is written as '\?'.
+# scripts/device-check.sh runs it. The first step after the launch waits up to 90 s for the empty list.
 # This flow has run in CI on GitHub: the emulator starts and the flow got through its first part.
 # The last result is in .kiro/specs/part-1-records/review.md. The flow is not known to pass.
 # The flow name is plain text: Maestro 2.14 does not substitute MODE in it. MODE is used in the
@@ -13,6 +14,10 @@ name: Main flow
 # Clean start: an empty list.
 - launchApp:
     clearState: true
+# A first start on a slow, loaded emulator can take a while (run 52934755346). Wait up to 90 s.
+- extendedWaitUntil:
+    visible: "No parking saved yet."
+    timeout: 90000
 - assertVisible: "Parking"
 - assertVisible: "No parking saved yet."
 - takeScreenshot: screenshots/${MODE}-1-empty

@@ -110,33 +110,16 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
-          profile: pixel_6
+          profile: Nexus 4
           arch: x86_64
           target: google_apis
           cores: 4
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          # The action runs each line of the script as its own shell command, so loops stay on one line.
-          # Run 52934755346 failed because a "Pixel Launcher isn't responding" dialog covered the app on
-          # a freshly booted, loaded emulator. First wait until the system is settled. Then hide system
-          # "isn't responding" dialogs (hide_error_dialogs). This does not hide app crashes: a crashed
-          # app still fails the flow, because its assertions fail. The flow is not changed.
-          script: |
-            adb wait-for-device
-            until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; do sleep 2; done
-            until adb shell cmd package list packages > /dev/null 2>&1; do sleep 2; done
-            sleep 20
-            adb shell settings put global hide_error_dialogs 1
-            adb shell input keyevent 82
-            adb shell input keyevent KEYCODE_HOME
-            sleep 5
-            adb install parking-log-test.apk
-            mkdir -p screenshots
-            adb shell cmd uimode night no
-            maestro test --format junit --output screenshots/light-report.xml --test-output-dir screenshots/light -e MODE=light .maestro/main-flow.yaml
-            adb shell cmd uimode night yes
-            maestro test --format junit --output screenshots/dark-report.xml --test-output-dir screenshots/dark -e MODE=dark .maestro/main-flow.yaml
+          # The action waits for the boot to finish, then runs the script. The script installs the APK,
+          # runs the flow in light and dark mode and saves the device log next to the screenshots.
+          script: bash scripts/device-check.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
