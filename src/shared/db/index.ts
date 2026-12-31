@@ -56,14 +56,22 @@ async function openChecked(opener: DatabaseOpener): Promise<Database> {
 /**
  * "Start again" after a damaged database: removes the database file and then the damaged copy.
  * The next openDatabases call creates a new empty database. Only the damaged-database screen
- * calls this, after the user confirmed. Throws a plain error when a file cannot be removed.
+ * calls this, after the user confirmed. Throws E_VALIDATION when the database file cannot be removed and E_DB_DAMAGED when only the copy cannot.
  */
 export async function startAgain(opener: DatabaseOpener): Promise<void> {
   try {
     await opener.removeDatabase();
+  } catch {
+    // The damaged file is still there, so "Try again" opens it, finds the damage again and offers Start again.
+    throw new AppError('E_VALIDATION', { message: START_AGAIN_FAILED_MESSAGE });
+  }
+  try {
     await opener.removeDamagedCopy();
   } catch {
-    throw new AppError('E_VALIDATION', { message: START_AGAIN_FAILED_MESSAGE });
+    // The database file is gone but the copy is not. A plain failure would offer "Try again", which opens a
+    // new empty database and leaves the copy on disk with no message. E_DB_DAMAGED keeps "Start again" on screen,
+    // and removing again is safe.
+    throw new AppError('E_DB_DAMAGED', { message: START_AGAIN_FAILED_MESSAGE });
   }
 }
 

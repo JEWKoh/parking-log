@@ -54,13 +54,25 @@ function wrap(native: SQLite.SQLiteDatabase): Database {
   };
 }
 
-/** deleteDatabaseAsync also removes -journal, -wal and -shm. A file that is already gone is fine. */
+function isNotFound(error: unknown): boolean {
+  return /not found/i.test(error instanceof Error ? error.message : '');
+}
+
+/**
+ * deleteDatabaseAsync removes the file and its -journal, -wal and -shm files, but it throws "not found"
+ * before touching the sidecars when the main file is missing. In that case an empty main file is created
+ * by opening it and the delete is run again, so left-over sidecars go too. Any other error is thrown.
+ */
 async function removeIfPresent(name: string): Promise<void> {
   try {
     await SQLite.deleteDatabaseAsync(name);
+    return;
   } catch (error) {
-    if (!/not found/i.test(error instanceof Error ? error.message : '')) throw error;
+    if (!isNotFound(error)) throw error;
   }
+  const empty = await SQLite.openDatabaseAsync(name, { useNewConnection: true });
+  await empty.closeAsync();
+  await SQLite.deleteDatabaseAsync(name);
 }
 
 export function createExpoSqliteOpener(): DatabaseOpener {
@@ -93,10 +105,12 @@ export function createExpoSqliteOpener(): DatabaseOpener {
       // A page-by-page copy beside the original. The original is not changed or removed.
       let source: SQLite.SQLiteDatabase | null = null;
       let target: SQLite.SQLiteDatabase | null = null;
+      let copied = false;
       try {
         source = await SQLite.openDatabaseAsync(DATABASE_NAME, { useNewConnection: true });
         target = await SQLite.openDatabaseAsync(DAMAGED_COPY_NAME, { useNewConnection: true });
         await SQLite.backupDatabaseAsync({ sourceDatabase: source, destDatabase: target });
+        copied = true;
         return true;
       } catch {
         // The copy is best effort. The damaged file stays where it is either way.
@@ -104,6 +118,8 @@ export function createExpoSqliteOpener(): DatabaseOpener {
       } finally {
         await target?.closeAsync().catch(() => undefined);
         await source?.closeAsync().catch(() => undefined);
+        // A failed backup can leave pages behind. Remove them, so the next launch tries again.
+        if (!copied) await removeIfPresent(DAMAGED_COPY_NAME).catch(() => undefined);
       }
     },
   };
