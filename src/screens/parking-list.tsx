@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, SectionList, View } from 'react-native';
 
 import { describeLevel, type ParkingListItem, type ParkingMonthGroup } from '@/features/parking';
@@ -10,6 +10,9 @@ import { ScreenContainer } from '@/shared/components/screen-container';
 import { formatDisplayDate, formatMonthHeading } from '@/shared/date';
 import { useServices } from '@/shared/services';
 import { shape, space, usePalette } from '@/shared/theme';
+
+/** How long the first list is shown before the photo clean-up starts. */
+const CLEAN_UP_DELAY_MS = 250;
 
 type State =
   | { status: 'loading' }
@@ -26,6 +29,7 @@ export function ParkingListScreen() {
   const router = useRouter();
   const palette = usePalette();
   const [state, setState] = useState<State>({ status: 'loading' });
+  const cleaned = useRef(false);
 
   const load = useCallback(() => {
     parking
@@ -44,6 +48,23 @@ export function ParkingListScreen() {
   }, [parking, photos]);
 
   useFocusEffect(load);
+
+  // Photo clean-up runs once per app start, after the first list is on screen, never before it.
+  const shown = state.status !== 'loading';
+  useEffect(() => {
+    if (!shown || cleaned.current) return;
+    // Give the first list a moment on screen (and the first touches priority), then clean up.
+    const wait = setTimeout(() => {
+      cleaned.current = true;
+      photos
+        .cleanUp()
+        .then((result) => {
+          if (result.expired > 0) load();
+        })
+        .catch(() => undefined);
+    }, CLEAN_UP_DELAY_MS);
+    return () => clearTimeout(wait);
+  }, [shown, photos, load]);
 
   const empty = state.status === 'ready' && state.groups.length === 0;
 
