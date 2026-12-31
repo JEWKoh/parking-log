@@ -110,3 +110,66 @@ describe('store configuration (Android)', () => {
     expect(build().android?.blockedPermissions).toContain('android.permission.INTERNET');
   });
 });
+
+/** The required-reason entries read from the PrivacyInfo.xcprivacy files of the installed packages (D-50). */
+const REQUIRED_REASONS: Record<string, string[]> = {
+  NSPrivacyAccessedAPICategoryFileTimestamp: ['0A2A.1', '3B52.1', 'C617.1'],
+  NSPrivacyAccessedAPICategoryUserDefaults: ['CA92.1'],
+  NSPrivacyAccessedAPICategoryDiskSpace: ['85F4.1', 'E174.1'],
+  NSPrivacyAccessedAPICategorySystemBootTime: ['35F9.1'],
+};
+
+interface Manifest {
+  NSPrivacyTracking?: boolean;
+  NSPrivacyTrackingDomains?: string[];
+  NSPrivacyCollectedDataTypes?: unknown[];
+  NSPrivacyAccessedAPITypes?: { NSPrivacyAccessedAPIType: string; NSPrivacyAccessedAPITypeReasons: string[] }[];
+}
+
+function plugin(name: string): Record<string, unknown> {
+  const entry = (build().plugins ?? []).find((p) => Array.isArray(p) && p[0] === name);
+  return (Array.isArray(entry) ? entry[1] : {}) as Record<string, unknown>;
+}
+
+describe('store configuration (iOS)', () => {
+  it('T-STORE-018: no own encryption, iPhone only and a deployment target of 15.1 or higher', () => {
+    const ios = build().ios as { infoPlist?: Record<string, unknown>; deploymentTarget?: string; supportsTablet?: boolean };
+    expect(ios.infoPlist?.ITSAppUsesNonExemptEncryption).toBe(false);
+    expect(ios.supportsTablet).toBe(false);
+    const [major = 0, minor = 0] = String(ios.deploymentTarget).split('.').map(Number);
+    expect(major * 100 + minor).toBeGreaterThanOrEqual(15 * 100 + 1);
+  });
+
+  it('T-STORE-019: the privacy manifest tracks nothing and lists the reasons of the installed packages', () => {
+    const manifest = (build().ios as { privacyManifests?: Manifest }).privacyManifests as Manifest;
+    expect(manifest.NSPrivacyTracking).toBe(false);
+    expect(manifest.NSPrivacyTrackingDomains).toEqual([]);
+    expect(manifest.NSPrivacyCollectedDataTypes).toEqual([]);
+    const listed: Record<string, string[]> = {};
+    for (const entry of manifest.NSPrivacyAccessedAPITypes ?? []) {
+      expect(entry.NSPrivacyAccessedAPITypeReasons.length).toBeGreaterThan(0);
+      listed[entry.NSPrivacyAccessedAPIType] = [...entry.NSPrivacyAccessedAPITypeReasons].sort();
+    }
+    expect(listed).toEqual(REQUIRED_REASONS);
+    // Every reason in the manifests that the app packages ship is declared.
+    for (const name of ['expo-constants', 'expo-file-system', 'expo-media-library', 'expo-system-ui']) {
+      const text = readFileSync(join(root, 'node_modules', name, 'ios', 'PrivacyInfo.xcprivacy'), 'utf8');
+      for (const [, reason] of text.matchAll(/<string>([0-9A-Z]{4}\.\d)<\/string>/g)) {
+        expect(Object.values(REQUIRED_REASONS).flat()).toContain(reason);
+      }
+    }
+  });
+
+  it('T-STORE-020: camera and save texts are plain sentences and the library is never read', () => {
+    const picker = plugin('expo-image-picker');
+    const library = plugin('expo-media-library');
+    for (const text of [picker.cameraPermission, library.savePhotosPermission]) {
+      expect(text).toMatch(/^Parking Log [^.]+\.( [^.]+\.)?$/);
+      expect(String(text).length).toBeLessThan(160);
+    }
+    expect(picker.photosPermission).toBe(false);
+    expect(library.photosPermission).toBe(false);
+    expect(library.isAccessMediaLocationEnabled).toBe(false);
+    expect(JSON.stringify(build())).not.toMatch(/NSPhotoLibraryUsageDescription"\s*:\s*"[^"]/);
+  });
+});
