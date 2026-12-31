@@ -1,10 +1,11 @@
 import { createFakeBuildingRepository } from '@/features/buildings/fake-repository';
 import { createBuildingService } from '@/features/buildings';
-import { createParkingService } from '@/features/parking';
+import { createExpiryService, createFakeExpiryRepository, createParkingService, type ExpiryService } from '@/features/parking';
 import { createFakeParkingRepository } from '@/features/parking/fake-repository';
 import { createFakePhotoRepository, createFakePhotoStore, createPhotoService } from '@/features/photos';
 import type { PhotoRepository, PhotoService, PhotoStore } from '@/features/photos';
 import type { BuildingService } from '@/features/buildings';
+import { applyVisit, createFakeTrendsReader, createTrendsService, type TrendsService } from '@/features/trends';
 import type { ParkingRepository, ParkingService } from '@/features/parking';
 import { createFakeData } from '@/shared/fake-data';
 import type { AppServices } from '@/shared/services';
@@ -26,6 +27,8 @@ export interface PhotoApp {
   buildings: BuildingService;
   parking: ParkingService;
   photos: PhotoService;
+  trends: TrendsService;
+  expiry: ExpiryService;
   parkingRepository: ParkingRepository;
   photoRepository: PhotoRepository;
   store: PhotoStore;
@@ -55,6 +58,7 @@ export function createPhotoApp(options: PhotoAppOptions = {}): PhotoApp {
   const camera = createFakeCamera();
   const processor = createFakeProcessor();
   const temp = createFakeTemp();
+  const reader = createFakeTrendsReader(data);
   return {
     clock,
     buildings: createBuildingService({ repository: buildingRepository, clock, newId }),
@@ -76,6 +80,8 @@ export function createPhotoApp(options: PhotoAppOptions = {}): PhotoApp {
       clock,
       newId,
     }),
+    trends: createTrendsService({ parkings: reader, memory: reader, clock }),
+    expiry: createExpiryService({ repository: createFakeExpiryRepository(data), photoStore: store, clock, apply: applyVisit }),
     parkingRepository,
     photoRepository,
     store,
@@ -91,6 +97,8 @@ export function toPhotoServices(app: PhotoApp, deleteAllData: () => Promise<void
     buildings: app.buildings,
     parking: app.parking,
     photos: app.photos,
+    trends: app.trends,
+    expiry: app.expiry,
     clock: app.clock,
     deleteAllData,
   };

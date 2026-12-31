@@ -2,7 +2,14 @@ import { createBuildingService } from '@/features/buildings';
 import { createFakeBuildingRepository } from '@/features/buildings/fake-repository';
 import { createSqliteBuildingRepository } from '@/features/buildings/sqlite-repository';
 import type { BuildingRepository, BuildingService } from '@/features/buildings/types';
-import { createParkingService } from '@/features/parking';
+import {
+  createExpiryService,
+  createFakeExpiryRepository,
+  createParkingService,
+  createSqliteExpiryRepository,
+  type ExpiryRepository,
+  type ExpiryService,
+} from '@/features/parking';
 import { createFakeParkingRepository } from '@/features/parking/fake-repository';
 import { createSqliteParkingRepository } from '@/features/parking/sqlite-repository';
 import type { ParkingRepository, ParkingService } from '@/features/parking/types';
@@ -15,6 +22,15 @@ import {
   type PhotoService,
   type PhotoStore,
 } from '@/features/photos';
+import {
+  applyVisit,
+  createFakeTrendsReader,
+  createSqliteTrendsReader,
+  createTrendsService,
+  type MemoryReader,
+  type ParkingReader,
+  type TrendsService,
+} from '@/features/trends';
 import type { Databases } from '@/shared/db/types';
 import { createFakeData } from '@/shared/fake-data';
 import type { AppServices } from '@/shared/services';
@@ -62,6 +78,8 @@ export interface TestApp {
   buildings: BuildingService;
   parking: ParkingService;
   photos: PhotoService;
+  trends: TrendsService;
+  expiry: ExpiryService;
 }
 
 export interface TestAppOptions {
@@ -77,6 +95,7 @@ export function createFakeApp(options: TestAppOptions = {}): TestApp {
     createFakeBuildingRepository(data),
     createFakeParkingRepository(data),
     createFakePhotoRepository(data),
+    { reader: createFakeTrendsReader(data), expiry: createFakeExpiryRepository(data) },
     options,
   );
 }
@@ -90,6 +109,7 @@ export function createSqliteApp(
     createSqliteBuildingRepository(databases),
     createSqliteParkingRepository(databases),
     createSqlitePhotoRepository(databases),
+    { reader: createSqliteTrendsReader(databases), expiry: createSqliteExpiryRepository(databases) },
     options,
   );
 }
@@ -98,6 +118,7 @@ function wire(
   buildingRepository: BuildingRepository,
   parkingRepository: ParkingRepository,
   photoRepository: PhotoRepository,
+  part3: { reader: ParkingReader & MemoryReader; expiry: ExpiryRepository },
   options: TestAppOptions,
 ): TestApp {
   const clock = createClock(options.now);
@@ -128,6 +149,8 @@ function wire(
       clock,
       newId,
     }),
+    trends: createTrendsService({ parkings: part3.reader, memory: part3.reader, clock }),
+    expiry: createExpiryService({ repository: part3.expiry, photoStore, clock, apply: applyVisit }),
   };
 }
 
@@ -136,6 +159,8 @@ export function toServices(app: TestApp, deleteAllData: () => Promise<void> = ()
     buildings: app.buildings,
     parking: app.parking,
     photos: app.photos,
+    trends: app.trends,
+    expiry: app.expiry,
     clock: app.clock,
     deleteAllData,
   };
