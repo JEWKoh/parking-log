@@ -29,7 +29,7 @@ const LIBRARY_FUNCTIONS = [
 jest.mock(
   'expo-image-picker',
   () => Object.fromEntries(['launchImageLibraryAsync', 'launchCameraAsync', 'requestCameraPermissionsAsync', 'getPendingResultAsync'].map((name) => [name, jest.fn()])),
-  { virtual: true },
+  {},
 );
 jest.mock(
   'expo-media-library/legacy',
@@ -50,7 +50,7 @@ jest.mock(
         'getAssetInfoAsync',
       ].map((name) => [name, jest.fn()]),
     ),
-  { virtual: true },
+  {},
 );
 
 import { createCameraPort, createGalleryPort } from '@/features/photos/adapters';
