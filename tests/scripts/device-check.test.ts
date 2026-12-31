@@ -315,6 +315,10 @@ describe('device-check workflow', () => {
     expect(step).toContain('cmdline-tools;latest');
     expect(step).toContain('avdmanager');
     expect(step).toContain('GITHUB_PATH');
+    // These are string checks. The real check that the tools update works is the device check run in CI.
+    // The step must fail, not pass silently, when the update did not take effect (K-1.13.5).
+    expect(step).toMatch(/sort -V/);
+    expect(step).toMatch(/\|\| \{[^}]*exit 1/);
   });
 
   it('T-CI-018: the device check stays optional, has no continue-on-error and keeps its screenshots', () => {

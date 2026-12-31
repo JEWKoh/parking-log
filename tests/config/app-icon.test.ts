@@ -118,13 +118,19 @@ describe('app icon', () => {
     });
     const splash = expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-splash-screen');
     expect(splash[1]).toEqual({ backgroundColor: '#2563EB', image: './assets/splash-icon.png', imageWidth: 160 });
-    for (const path of [expo.icon, ...Object.values(expo.ios.icon), expo.android.adaptiveIcon.foregroundImage]) {
+    for (const path of [expo.icon, ...Object.values(expo.ios.icon), expo.android.adaptiveIcon.foregroundImage,
+      expo.android.adaptiveIcon.monochromeImage,
+      splash[1].image,
+    ]) {
       expect(existsSync(join(root, path as string))).toBe(true);
     }
 
     expect(existsSync(join(root, 'docs', 'app-icon.md'))).toBe(true);
     const readme = readFileSync(join(root, 'README.md'), 'utf8');
     expect(readme).toContain('docs/app-icon.md');
+    // The emulator fix is not confirmed until the device check passes in CI (K-1.13.6).
+    expect(readme).not.toMatch(/before the fix for that/);
+    expect(readme).toMatch(/not yet confirmed/);
     for (const file of ['README.md', join('docs', 'app-icon.md')]) {
       const text = existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : '';
       for (const match of text.matchAll(/<img[^>]*\ssrc="([^"]+)"/g)) {
