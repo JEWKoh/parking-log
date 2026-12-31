@@ -57,6 +57,11 @@ describe('photo section on the parking form', () => {
       expect(screen.getByRole('button', { name: `Take photo, slot ${slot}` })).toBeTruthy();
       expect(screen.getByRole('button', { name: `Choose photo, slot ${slot}` })).toBeTruthy();
     }
+    // The visible words are the ones SPEC 10.2 names, not a short form (D-36 had "Take" and "Choose").
+    expect(screen.getAllByText('Take photo')).toHaveLength(3);
+    expect(screen.getAllByText('Choose photo')).toHaveLength(3);
+    expect(screen.queryByText('Take')).toBeNull();
+    expect(screen.queryByText('Choose')).toBeNull();
     expect(screen.getByText(NOTE)).toBeTruthy();
   });
 
