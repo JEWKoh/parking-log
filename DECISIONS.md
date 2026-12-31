@@ -121,3 +121,10 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Decided: every workflow has `contents: read` only; CodeQL runs with `upload: never` and keeps the SARIF file as an artifact.
 - Options: grant `security-events: write` and upload to code scanning; read-only with an artifact; skip CodeQL.
 - Why: a read-only token limits what a hostile dependency or action can do, and one test (T-CI-001) can then reject any `write` (security).
+
+### D-25: Pin react-native-worklets, react-native-reanimated and react-native-gesture-handler to Expo's versions
+- Decided: add the three packages as exact direct dependencies: react-native-worklets 0.13.3, react-native-reanimated 4.7.1, react-native-gesture-handler 3.3.0. T-CI-005 compares every locked package, at any depth, with `node_modules/expo/bundledNativeModules.json`.
+- Licence and last release: all three are MIT. react-native-worklets 0.13.3 was published 2026-12-15, react-native-reanimated 4.7.1 on 2026-10-02, react-native-gesture-handler 3.3.0 on 2026-09-11.
+- Why a package is added: expo-router lists them as peers, so npm installed the newest versions (0.15.0, 4.9.0, 3.5.2). expo-modules-core 58.2.4 does not build against react-native-worklets 0.15.0, and the CI build job failed on it. A direct dependency is the only way to pin a peer version; no other package does the job.
+- Options: pin the three as direct dependencies; set `WORKLETS_STABLE_API_TARGET` or patch node_modules; use npm `overrides`.
+- Why: Expo's own list is the tested set (correctness). A build flag or a patch hides the mismatch, and overrides would not state that the app uses these packages. The versions are still not imported by the app; they are present for expo-router.
