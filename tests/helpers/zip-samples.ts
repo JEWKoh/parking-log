@@ -84,6 +84,8 @@ export interface ManifestOptions {
   versionName?: string | null;
   versionCode?: string | null;
   permissions?: string[];
+  /** android:maxSdkVersion by permission name. */
+  maxSdk?: Record<string, string>;
 }
 
 /** Text in the shape of "apkanalyzer manifest print". */
@@ -92,6 +94,7 @@ export function makeManifest({
   versionName = '1.0.0',
   versionCode = '7',
   permissions = ['android.permission.CAMERA'],
+  maxSdk = {},
 }: ManifestOptions = {}): string {
   const attributes = [
     'xmlns:android="http://schemas.android.com/apk/res/android"',
@@ -102,7 +105,7 @@ export function makeManifest({
   return [
     `<manifest ${attributes.join(' ')}>`,
     `  <uses-sdk android:minSdkVersion="24"${targetSdk === null ? '' : ` android:targetSdkVersion="${targetSdk}"`} />`,
-    ...permissions.map((name) => `  <uses-permission android:name="${name}" />`),
+    ...permissions.map((name) => `  <uses-permission android:name="${name}"${maxSdk[name] ? ` android:maxSdkVersion="${maxSdk[name]}"` : ''} />`),
     '  <application android:label="Parking Log" />',
     '</manifest>',
     '',

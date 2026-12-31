@@ -66,6 +66,11 @@ describe('store/listing.md (F-STORE-10)', () => {
     expect(listing.split(/^## Age rating\n/m)[1]?.split(/^## /m)[0]).toMatch(/camera/i);
     expect(listing).not.toMatch(/certified|audited|fully secure|unhackable|bank-grade|military|guarantee/i);
     expect(listing).not.toMatch(/\u2014/);
+    // iOS has no system block on network use, so the iPhone text claims the app's own code only.
+    const noNetwork = listing.split('\n').filter((line) => /no network/i.test(line));
+    expect(noNetwork.length).toBeGreaterThanOrEqual(2);
+    expect(noNetwork.filter((line) => /no network access/i.test(line))).toHaveLength(1);
+    expect(listing).toMatch(/Everything stays on your iPhone\..*own code makes no network request/);
   });
 });
 
@@ -85,6 +90,11 @@ describe('data safety and App Privacy answers (F-STORE-11)', () => {
     const listed = [...new Set(dataSafety.match(/android\.permission\.[A-Z_]+/g) ?? [])].sort();
     expect(listed).toEqual(permissions);
     expect(permissions).toEqual(['android.permission.CAMERA', 'android.permission.WRITE_EXTERNAL_STORAGE']);
+    // Android cloud backup holds the database folder only, photos are not in it (SECURITY section 3).
+    expect(dataSafety).not.toMatch(/records and photos/i);
+    expect(dataSafety).toMatch(/database folder/i);
+    expect(dataSafety).toMatch(/photos are not in the cloud backup/i);
+    expect(dataSafety).not.toMatch(/None sends data/);
     // The iOS texts name the keys that the config produces, and no read access.
     expect(appPrivacy).toContain('NSCameraUsageDescription');
     expect(appPrivacy).toContain('NSPhotoLibraryAddUsageDescription');
@@ -92,11 +102,11 @@ describe('data safety and App Privacy answers (F-STORE-11)', () => {
     expect(appPrivacy).toMatch(/NSPrivacyTracking.{0,40}false/s);
   });
 
-  it('T-STORE-031: every dependency of package.json has a table row that says it sends no data', () => {
+  it('T-STORE-031: every dependency of package.json has a table row that says none is known to send data', () => {
     for (const name of Object.keys(packageJson.dependencies)) {
       const row = dataSafety.split('\n').find((line) => line.startsWith(`| \`${name}\` |`));
       expect({ name, row: row !== undefined }).toEqual({ name, row: true });
-      expect(row).toMatch(/\|\s*No data sent\b[^|]*\|\s*$/);
+      expect(row).toMatch(/\|\s*None known\b[^|]*\|\s*$/);
     }
   });
 });
@@ -124,6 +134,9 @@ describe('the privacy policy page (F-STORE-12)', () => {
       /cannot browse or delete/i,
     ];
     for (const statement of statements) expect({ statement: String(statement), found: statement.test(plain) }).toEqual({ statement: String(statement), found: true });
+    // iOS has no system block on network use, so the page claims the app's own code only.
+    expect(plain).not.toMatch(/no network access/i);
+    expect(plain).toMatch(/own code makes no network request/i);
     expect(html).toContain('href="https://github.com/JEWKoh/parking-log/issues"');
     expect(html).toMatch(/<html lang="en"/);
     expect(html).toMatch(/<meta name="viewport"/);

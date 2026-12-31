@@ -70,10 +70,19 @@ describe('scripts/check-store-package.mjs', () => {
     expect(other.status).toBe(1);
     expect(other.output).toContain(`${other.file}: permission not on the allow list: android.permission.RECORD_AUDIO`);
 
+    const storage = 'android.permission.WRITE_EXTERNAL_STORAGE';
     const allowed = check([dex, goodLibrary], {
-      permissions: ['android.permission.CAMERA', 'android.permission.WRITE_EXTERNAL_STORAGE', 'io.github.jewkoh.parkinglog.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'],
+      permissions: ['android.permission.CAMERA', storage, 'io.github.jewkoh.parkinglog.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'],
+      maxSdk: { [storage]: '32' },
     });
     expect(allowed.status).toBe(0);
+
+    // Without the maximum SDK the permission would exist on Android 13 and later.
+    const noMax = check([dex, goodLibrary], { permissions: ['android.permission.CAMERA', storage] });
+    expect(noMax.status).toBe(1);
+    expect(noMax.output).toContain(`${noMax.file}: permission ${storage} must have android:maxSdkVersion="32"`);
+    const wrongMax = check([dex, goodLibrary], { permissions: [storage], maxSdk: { [storage]: '33' } });
+    expect(wrongMax.status).toBe(1);
   });
 
   it('T-STORE-016: a version name that is not semver and a missing version code or target level fail', () => {

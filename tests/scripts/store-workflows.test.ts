@@ -102,6 +102,11 @@ describe('store-release workflow (F-STORE-09)', () => {
     }
     expect(first).toMatch(/::error::Missing secret/);
     expect(first).toMatch(/exit 1/);
+    // A release that exists already stops the run before any build (F-STORE-09 R5).
+    const guard = jobs(release)['check-secrets'] ?? '';
+    expect(guard).toMatch(/gh release view "v\$\{?VERSION\}?"/);
+    expect(guard.indexOf('Missing secret')).toBeLessThan(guard.indexOf('gh release view'));
+    expect(jobs(release).release).not.toMatch(/gh release view/);
     expect(jobs(release).android).toMatch(/needs: check-secrets/);
     expect(jobs(release).ios).toMatch(/needs: check-secrets/);
 
@@ -133,6 +138,14 @@ describe('store-release workflow (F-STORE-09)', () => {
     const uploads = [...release.matchAll(/name: (parking-log-(?:aab|apk|ipa))\b/g)].map((m) => m[1]);
     expect(uploads.sort()).toEqual(['parking-log-aab', 'parking-log-apk', 'parking-log-ipa']);
     expect(release).toMatch(/gh release create "v\$\{?VERSION\}?"/);
+    // The release stays a draft until the owner has run the manual checks, and says it is sideload only.
+    expect(all.release).toMatch(/gh release create [^\n]*--draft/);
+    expect(all.release).toMatch(/gh release create [^\n]*sideload only/i);
+    // A re-run of the jobs changes run_attempt, not run_number (F-STORE-09 R7).
+    for (const job of [all.android, all.ios]) {
+      expect(job).toContain('GITHUB_RUN_NUMBER * 100 + GITHUB_RUN_ATTEMPT');
+      expect(job).not.toMatch(/STORE_BUILD_NUMBER: \$\{\{ github\.run_number \}\}/);
+    }
     expect(all.release).toMatch(/npm sbom --sbom-format cyclonedx/);
     expect(all.release).toMatch(/\.apk/);
     expect(all.release).not.toMatch(/\.aab|\.ipa/);
