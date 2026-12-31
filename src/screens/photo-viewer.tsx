@@ -1,5 +1,6 @@
+import { useContext } from 'react';
 import { Image, Modal, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { useAppInactive } from '@/shared/components/app-cover';
 import { AppText } from '@/shared/components/app-text';
@@ -21,9 +22,21 @@ interface PhotoViewerProps {
 export function PhotoViewer({ uri, position, total, onClose }: PhotoViewerProps) {
   const palette = usePalette();
   const inactive = useAppInactive();
+  // A Modal can report no inset to SafeAreaView on Android, so the viewer pads by the provider's insets (F-UI-14).
+  const insets = useContext(SafeAreaInsetsContext) ?? { top: 0, right: 0, bottom: 0, left: 0 };
   return (
     <Modal visible animationType="fade" onRequestClose={onClose}>
-      <SafeAreaView testID="photo-viewer" style={{ flex: 1, backgroundColor: palette.background }}>
+      <View
+        testID="photo-viewer"
+        style={{
+          flex: 1,
+          backgroundColor: palette.background,
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        }}
+      >
         <View
           style={{
             flexDirection: 'row',
@@ -50,7 +63,7 @@ export function PhotoViewer({ uri, position, total, onClose }: PhotoViewerProps)
             style={{ flex: 1, width: '100%' }}
           />
         </View>
-      </SafeAreaView>
+      </View>
       {inactive ? (
         <View testID="viewer-privacy-cover" style={[StyleSheet.absoluteFill, { backgroundColor: palette.cover }]} />
       ) : null}
