@@ -29,20 +29,20 @@ function toRow(row: Record<string, unknown>): SqlRow {
 export function createNodeSqliteDatabase(path: string): Database {
   const db = new DatabaseSync(path, { enableForeignKeyConstraints: false });
   return {
-    run(sql, params) {
+    // async, so an SQL error is a rejected promise like it is with expo-sqlite, not a sync throw
+    async run(sql, params) {
       const result = db.prepare(sql).run(...toParams(params));
-      return Promise.resolve({ changes: Number(result.changes) });
+      return { changes: Number(result.changes) };
     },
-    getAll(sql, params) {
-      return Promise.resolve(db.prepare(sql).all(...toParams(params)).map(toRow));
+    async getAll(sql, params) {
+      return db.prepare(sql).all(...toParams(params)).map(toRow);
     },
-    getFirst(sql, params) {
+    async getFirst(sql, params) {
       const row = db.prepare(sql).get(...toParams(params));
-      return Promise.resolve(row ? toRow(row) : null);
+      return row ? toRow(row) : null;
     },
-    execBatch(sql) {
+    async execBatch(sql) {
       db.exec(sql);
-      return Promise.resolve();
     },
     async transaction(work) {
       db.exec('BEGIN IMMEDIATE');
