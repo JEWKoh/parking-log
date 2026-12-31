@@ -28,7 +28,7 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Why: about eight shapes do not justify a dependency, and emoji vary by phone and read badly to screen readers (security, simplicity).
 
 ### D-06: expo-crypto for UUIDs
-- Decided: add `expo-crypto` (exact version, same SDK line) when the ID generator is built, behind the injected `IdGenerator`.
+- Decided: `expo-crypto` 58.0.9 (the version SDK 58 lists), used only in `src/shared/id.ts` behind the injected `IdGenerator`.
 - Options: expo-crypto `randomUUID`; `crypto.randomUUID` if Hermes provides it; a hand-made generator.
 - Why: platform crypto is the rule and a hand-made generator is a risk; the package is first party and small (security). If the runtime already has `crypto.randomUUID`, the package is not added.
 
@@ -86,3 +86,33 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Decided: release builds in CI use Expo's public debug key and are named `parking-log-test.apk`.
 - Options: generate a key in CI; use the public debug key; wait for Part 4.
 - Why: the spec forbids creating or committing a key, and the public key marks the build as test only (security).
+
+### D-18: expo-build-properties for release shrinking
+- Decided: add `expo-build-properties` 58.0.12 (the version SDK 58 lists) to turn on code and resource shrinking in release builds and to set cleartext off in the Android build.
+- Options: expo-build-properties; edit the generated Gradle files in CI; leave the defaults.
+- Why: it is first party, runs inside `expo prebuild` and keeps `android/` out of the repository, while a Gradle patch would break on template changes (security, smaller change).
+
+### D-19: Screens in src/screens, routes in src/app
+- Decided: files in `src/app` only wrap a component from `src/screens`, so Expo Router never treats a helper file as a route.
+- Options: put every component beside its route; separate routes and screens.
+- Why: Expo Router turns each file under `src/app` into a route, and the tests render the screens without the router (correctness, simplicity).
+
+### D-20: The damaged-file copy uses the SQLite backup call
+- Decided: the copy of a damaged database is made with `backupDatabaseAsync` from expo-sqlite into a second file, with no file-system package.
+- Options: expo-file-system copy; SQLite backup call; no copy.
+- Why: it needs no new dependency; it is best effort and untested on a device, so the damaged file is never moved or removed whatever the copy does (smaller change, security).
+
+### D-21: Links open the first tab only
+- Decided: `src/app/+native-intent.ts` sends every link from outside to the root route.
+- Options: validate each route in the screen; redirect all links; leave Expo Router's default.
+- Why: the add and edit routes would otherwise be reachable by a link, and one redirect is easier to prove than many checks (security).
+
+### D-22: Local ESLint plugin for the project rules
+- Decided: the module border, SQL, expo-sqlite, media library and Expo-in-services rules are one small plugin in `eslint-rules/index.js`, with built-in rules for console and network globals.
+- Options: a published plugin per rule; `no-restricted-imports` blocks; one local plugin.
+- Why: borders depend on the importing file's module, which patterns cannot express, and a local file adds no dependency (security, smaller change).
+
+### D-23: Jest runs in the Asia/Singapore time zone
+- Decided: `tests/setup/timezone.cjs` sets `TZ` before the workers start; a test of a zone behind UTC runs in a child Node process.
+- Options: set `TZ` inside a test; set it once for the run; a time library mock.
+- Why: Jest copies `process.env` per test file, so a change inside a test never reaches Node's time zone (correctness).
