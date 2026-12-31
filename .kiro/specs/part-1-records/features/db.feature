@@ -62,3 +62,25 @@ Feature: Local database
   Scenario: Rows are parsed before use
     When a row has a number where text is expected or a lot number of 21 characters
     Then the row parser rejects it
+
+  @F-DB-06 @SC-DB-06b
+  Scenario: An open failure is not damage
+    Given the database cannot be opened for a reason other than quick_check
+    When the app opens it
+    Then that error is reported, no copy is made and E_DB_DAMAGED is not used
+
+  @F-DB-06 @SC-DB-06c
+  Scenario: The copy fails
+    Given a damaged file whose copy cannot be made
+    When the app opens it
+    Then the message says no copy was kept and nothing was deleted
+
+  @F-DB-09 @SC-DB-09a
+  Scenario: The read connection fails to open
+    When the write connection is open and the read connection cannot be opened
+    Then the write connection is closed
+
+  @F-DB-09 @SC-DB-09b
+  Scenario: The write settings fail
+    When the write connection is open and its settings fail
+    Then the write connection is closed

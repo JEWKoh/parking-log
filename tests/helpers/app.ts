@@ -52,6 +52,8 @@ export interface TestApp {
 
 export interface TestAppOptions {
   now?: Date;
+  /** Prefix of the generated ids, to keep two apps on one database apart. */
+  idPrefix?: string;
 }
 
 /** Real services on the in-memory fakes, with an injected clock and id generator. */
@@ -82,7 +84,7 @@ function wire(
   options: TestAppOptions,
 ): TestApp {
   const clock = createClock(options.now);
-  const newId = sequentialIds();
+  const newId = sequentialIds(options.idPrefix);
   return {
     clock,
     buildingRepository,

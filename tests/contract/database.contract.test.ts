@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 import { MIGRATIONS, openDatabases, runMigrations } from '@/shared/db';
-import type { Database } from '@/shared/db/types';
+import type { ConnectionRole, Database, DatabaseOpener } from '@/shared/db/types';
 
 import {
   createNodeSqliteOpener,
@@ -232,6 +232,107 @@ describe('damaged database file', () => {
       await databases.close();
       expect(opener.copies).toBe(0);
           } finally {
+      temp.remove();
+    }
+  });
+});
+
+describe('opening failures', () => {
+  async function damagedFile(path: string, opener: DatabaseOpener): Promise<void> {
+    const first = await openDatabases(opener);
+    for (let i = 0; i < 300; i += 1) {
+      await addBuilding(first.write, `b-${i}`, `Building number ${i} ${'x'.repeat(60)}`);
+    }
+    await first.close();
+    const damaged = Buffer.from(readFileSync(path));
+    damaged.fill(0xff, 4096, 4096 * 3);
+    writeFileSync(path, damaged);
+  }
+
+  /** An opener that counts closes and can refuse an open or a statement. */
+  function trackedOpener(
+    inner: DatabaseOpener,
+    refuse: { open?: ConnectionRole; statement?: string },
+  ): { opener: DatabaseOpener; closed: Database[]; opened: Database[] } {
+    const closed: Database[] = [];
+    const opened: Database[] = [];
+    const opener: DatabaseOpener = {
+      async open(role) {
+        if (refuse.open === role) throw new Error('disk full');
+        const db = await inner.open(role);
+        const tracked: Database = {
+          ...db,
+          execBatch(sql) {
+            if (refuse.statement && sql.includes(refuse.statement)) return Promise.reject(new Error('refused'));
+            return db.execBatch(sql);
+          },
+          async close() {
+            closed.push(tracked);
+            await db.close();
+          },
+        };
+        opened.push(tracked);
+        return tracked;
+      },
+      keepCopyOfDamagedFile: () => inner.keepCopyOfDamagedFile(),
+    };
+    return { opener, closed, opened };
+  }
+
+  it('T-DB-012: a failing open that is not a failed quick_check is not reported as damage and keeps no copy', async () => {
+    const temp = makeTempDatabasePath();
+    try {
+      const inner = createNodeSqliteOpener(temp.path);
+      const { opener } = trackedOpener(inner, { open: 'write' });
+      const result = await openDatabases(opener).catch((error: unknown) => error);
+      expect(result).toBeInstanceOf(Error);
+      expect(result).not.toMatchObject({ code: 'E_DB_DAMAGED' });
+      expect(inner.copies).toBe(0);
+      expect(existsSync(inner.copyPath)).toBe(false);
+    } finally {
+      temp.remove();
+    }
+  });
+
+  it('T-DB-013: when the copy cannot be made the message does not say a copy was kept', async () => {
+    const temp = makeTempDatabasePath();
+    try {
+      const inner = createNodeSqliteOpener(temp.path);
+      await damagedFile(temp.path, inner);
+      const opener: DatabaseOpener = { open: (role) => inner.open(role), keepCopyOfDamagedFile: () => Promise.resolve(false) };
+      const error = await openDatabases(opener).catch((caught: unknown) => caught);
+      expect(error).toMatchObject({ code: 'E_DB_DAMAGED' });
+      const message = (error as Error).message;
+      expect(message).not.toMatch(/a copy was kept/i);
+      expect(message).toMatch(/no copy/i);
+      expect(message).toMatch(/nothing was deleted/i);
+    } finally {
+      temp.remove();
+    }
+  });
+
+  it('T-DB-014: when the read connection cannot be opened the write connection is closed', async () => {
+    const temp = makeTempDatabasePath();
+    try {
+      const { opener, closed, opened } = trackedOpener(createNodeSqliteOpener(temp.path), { open: 'read' });
+      await expect(openDatabases(opener)).rejects.toThrow('disk full');
+      expect(opened).toHaveLength(1);
+      expect(closed).toEqual(opened);
+    } finally {
+      temp.remove();
+    }
+  });
+
+  it('T-DB-015: when the write connection settings fail the write connection is closed', async () => {
+    const temp = makeTempDatabasePath();
+    try {
+      const { opener, closed, opened } = trackedOpener(createNodeSqliteOpener(temp.path), {
+        statement: 'journal_mode',
+      });
+      await expect(openDatabases(opener)).rejects.toThrow('refused');
+      expect(opened).toHaveLength(1);
+      expect(closed).toEqual(opened);
+    } finally {
       temp.remove();
     }
   });

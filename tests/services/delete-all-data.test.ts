@@ -52,4 +52,34 @@ describe('delete all my data', () => {
     await expect(deleteAllData(failingAfter(dbs.write, 1))).rejects.toThrow();
     expect(await counts(dbs)).toEqual([1, 1, 2]);
   });
+
+  /** Holds a read snapshot on the read connection, which keeps a TRUNCATE checkpoint busy. */
+  async function holdReader(): Promise<() => Promise<void>> {
+    await dbs.read.execBatch('BEGIN');
+    await dbs.read.getAll('SELECT id FROM building');
+    return () => dbs.read.execBatch('COMMIT');
+  }
+
+  it('T-DATA-005: when the log cannot be truncated delete all reports it instead of success', async () => {
+    const release = await holdReader();
+    try {
+      await expect(deleteAllData(dbs.write)).rejects.toMatchObject({
+        name: 'AppError',
+        message: expect.stringMatching(/deleted.*try again/i),
+      });
+    } finally {
+      await release();
+    }
+  });
+
+  it('T-DATA-006: a busy checkpoint is tried again and succeeds once the reader is done', async () => {
+    const release = await holdReader();
+    const timer = setTimeout(() => void release(), 120);
+    try {
+      await expect(deleteAllData(dbs.write)).resolves.toBeUndefined();
+      expect(await counts(dbs)).toEqual([0, 0, 0]);
+    } finally {
+      clearTimeout(timer);
+    }
+  });
 });

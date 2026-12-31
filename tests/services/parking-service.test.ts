@@ -72,6 +72,20 @@ describe('parking service', () => {
     });
   });
 
+  it('T-PARK-021: field shape checks run before the zone rules, so a long lot is reported before a missing zone', async () => {
+    const zoned = await app.buildings.addBuilding('Harbour Tower');
+    await app.buildings.addZone(zoned.id, 'Green Zone');
+    await expect(
+      app.parking.createParking(input({ buildingId: zoned.id, zoneId: null, lotNumber: 'L'.repeat(LOT_MAX + 5) })),
+    ).rejects.toMatchObject({ code: 'E_VALIDATION', field: 'lot' });
+    await expect(
+      app.parking.createParking(input({ buildingId: zoned.id, zoneId: null, level: '' })),
+    ).rejects.toMatchObject({ code: 'E_VALIDATION', field: 'level' });
+    await expect(
+      app.parking.createParking(input({ buildingId: zoned.id, zoneId: null })),
+    ).rejects.toMatchObject({ code: 'E_VALIDATION', field: 'zone' });
+  });
+
   it('T-PARK-010: "A-12" and "007" are stored unchanged and surrounding spaces are trimmed', async () => {
     const a = await app.parking.createParking(input({ lotNumber: '  A-12 ' }));
     const b = await app.parking.createParking(input({ lotNumber: '007' }));

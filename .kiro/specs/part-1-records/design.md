@@ -21,7 +21,7 @@ Names are the plan; the code may refine them without changing the behaviour in r
 | Module | Exports | Callers | F-IDs |
 |---|---|---|---|
 | buildings | `createBuildingService`, `useBuildings`, `useBuildingActions`, `Building`, `Zone`, `BuildingRepository` | screens, parking | F-BLD-01 to 05, F-ZONE-01 to 04, F-HOME-01 to 03 |
-| parking | `createParkingService`, `useParkings`, `useParkingForm`, `buildLevelOptions`, `Parking`, `ParkingRepository`, `deleteAllData` | screens | F-PARK-01 to 09, F-LEVEL-01 to 05, F-DATE-01 to 04, F-ZONE-05, F-DATA-01 |
+| parking | `createParkingService`, `useParkings`, `useParkingForm`, `buildLevelOptions`, `Parking`, `ParkingRepository`, `deleteAllData` | screens | F-PARK-01 to 10, F-LEVEL-01 to 05, F-DATE-01 to 04, F-ZONE-05, F-DATA-01 |
 | shared/db | `openDatabases`, `Database`, `runMigrations` | repositories, app root | F-DB-01 to 08 |
 
 ## 3. Errors (only codes Part 1 can emit)
@@ -78,6 +78,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | F-PARK-07 | Parking list | features/park.feature | 1 |
 | F-PARK-08 | Save once | features/park.feature | 1 |
 | F-PARK-09 | Unsaved changes | features/park.feature | 1 |
+| F-PARK-10 | Check order | features/park.feature | 1 |
 | F-DATE-01 | Date defaults to today | features/date.feature | 1 |
 | F-DATE-02 | No future date | features/date.feature | 1 |
 | F-DATE-03 | Date window of 60 days | features/date.feature | 1 |
@@ -91,6 +92,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | F-DB-06 | Damaged database file | features/db.feature | 1 |
 | F-DB-07 | Multi-row changes are transactions | features/db.feature | 1 |
 | F-DB-08 | Rows are checked before use | features/db.feature | 1 |
+| F-DB-09 | A failed open closes what it opened | features/db.feature | 1 |
 | NF-SEC-01 | Text is data, not SQL | features/sec.feature | 1 |
 | NF-SEC-02 | Deleted text is gone from the files | features/sec.feature | 1 |
 | NF-SEC-03 | Logs hold no parking details | features/sec.feature | 1 |
@@ -159,6 +161,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-HOME-005 | F-HOME-03 | SC-HOME-03a | component | The Home row shows at the top with a home icon |
 | T-HOME-006 | F-HOME-03 | SC-HOME-03b | component | With no Home the top row reads "Set home" |
 | T-HOME-007 | F-HOME-03 | SC-HOME-03c | component | Choosing Home selects the building and leaves zone, level and lot empty |
+| T-HOME-008 | F-HOME-01 | SC-HOME-01d | service | Adding a building as Home is one transaction and a failure leaves no new building |
 | T-LEVEL-001 | F-LEVEL-01 | SC-LEVEL-01a | service | Recent levels come first, most recent first, at most 5, without repeats |
 | T-LEVEL-002 | F-LEVEL-01 | SC-LEVEL-01b | service | After the recent levels the order is Open air, B1, B2, B2M, B3, B4, B5, 1 to 21, Other |
 | T-LEVEL-003 | F-LEVEL-01 | SC-LEVEL-01c | component | The dropdown shows the options in that order |
@@ -188,6 +191,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-PARK-018 | F-PARK-08 | SC-PARK-08a | component | A double tap on Save stores one record |
 | T-PARK-019 | F-PARK-09 | SC-PARK-09a | component | Leaving with changes asks for confirmation |
 | T-PARK-020 | F-PARK-09 | SC-PARK-09b | component | Leaving without changes does not ask |
+| T-PARK-021 | F-PARK-10 | SC-PARK-10a | service | Shape checks run before the zone rules |
 | T-DATE-001 | F-DATE-01 | SC-DATE-01a | service | The default date is today's local date |
 | T-DATE-002 | F-DATE-01 | SC-DATE-01b | service | At 00:30 local time in UTC+8 the date is the local day, not the UTC day |
 | T-DATE-003 | F-DATE-02 | SC-DATE-02a | service | Tomorrow is refused and today is accepted |
@@ -200,6 +204,8 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-DATA-002 | F-DATA-01 | SC-DATA-01b | service | A failure during delete all rolls back and keeps the data |
 | T-DATA-003 | F-DATA-01 | SC-DATA-01c | component | The confirmation text mentions the phone's backup and cancelling changes nothing |
 | T-DATA-004 | F-DATA-01 | SC-DATA-01d | component | The button sits at the bottom of the building list |
+| T-DATA-005 | F-DATA-01 | SC-DATA-01e | service | A checkpoint that stays busy is reported, not treated as success |
+| T-DATA-006 | F-DATA-01 | SC-DATA-01f | service | A busy checkpoint is tried again and succeeds when the reader is done |
 | T-DB-001 | F-DB-01 | SC-DB-01a | contract | A new database gets the three tables, two indexes and user_version 1 |
 | T-DB-002 | F-DB-01 | SC-DB-01b | contract | Opening again runs nothing and keeps the data |
 | T-DB-003 | F-DB-02 | SC-DB-02a | contract | A failing migration step leaves the old tables, rows and user_version intact |
@@ -211,6 +217,10 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-DB-009 | F-DB-06 | SC-DB-06a | contract | A damaged file is copied, reported as E_DB_DAMAGED and left in place |
 | T-DB-010 | F-DB-07 | SC-DB-07a | contract | A change of several rows that fails half way leaves no partial change |
 | T-DB-011 | F-DB-08 | SC-DB-08a | unit | A row with a wrong type or length is rejected by the row parser |
+| T-DB-012 | F-DB-06 | SC-DB-06b | contract | A failing open that is not a failed quick_check is not damage and keeps no copy |
+| T-DB-013 | F-DB-06 | SC-DB-06c | contract | When the copy fails the message does not say a copy was kept |
+| T-DB-014 | F-DB-09 | SC-DB-09a | contract | A failing read open closes the write connection |
+| T-DB-015 | F-DB-09 | SC-DB-09b | contract | Failing write settings close the write connection |
 | T-SEC-001 | NF-SEC-01 | SC-SEC-01a | contract | The lot number "'; DROP TABLE parking; --" is stored and read back as plain text |
 | T-SEC-002 | NF-SEC-02 | SC-SEC-02a | contract | After deleting a parking its text is not found in the file or -wal |
 | T-SEC-003 | NF-SEC-02 | SC-SEC-02b | contract | After deleting a building and its zones their text is not found |

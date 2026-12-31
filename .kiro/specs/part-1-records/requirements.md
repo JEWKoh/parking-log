@@ -121,8 +121,10 @@ Tests: T-ZONE-016, T-ZONE-017, T-ZONE-018
 - R2. THE database SHALL refuse two Home buildings.
 - R3. WHEN Home changes THE old Home building SHALL stay saved.
 
-Scenarios: SC-HOME-01a, SC-HOME-01b, SC-HOME-01c
-Tests: T-HOME-001, T-HOME-002, T-HOME-003
+- R4. WHEN the user adds a new building as Home THE system SHALL save it and clear the old Home in one transaction, so a failure leaves no new building.
+
+Scenarios: SC-HOME-01a, SC-HOME-01b, SC-HOME-01c, SC-HOME-01d
+Tests: T-HOME-001, T-HOME-002, T-HOME-003, T-HOME-008
 
 ### F-HOME-02: Remove Home   (Part 1)
 
@@ -253,6 +255,13 @@ Tests: T-PARK-018
 Scenarios: SC-PARK-09a, SC-PARK-09b
 Tests: T-PARK-019, T-PARK-020
 
+### F-PARK-10: Check order   (Part 1)
+
+- R1. WHEN a parking is saved THE system SHALL check the shape and length of every field before the building, zone and date rules, so the first message names the field with the shape problem.
+
+Scenarios: SC-PARK-10a
+Tests: T-PARK-021
+
 
 ## Date
 
@@ -297,8 +306,10 @@ Tests: T-DATE-006, T-DATE-007, T-DATE-008
 - R3. IF the user cancels THEN THE system SHALL change nothing.
 - R4. IF the deletion fails THEN THE system SHALL keep all data and show a plain message.
 
-Scenarios: SC-DATA-01a, SC-DATA-01b, SC-DATA-01c, SC-DATA-01d
-Tests: T-DATA-001, T-DATA-002, T-DATA-003, T-DATA-004
+- R5. IF the log file cannot be truncated after the deletion THEN THE system SHALL try again a few times and, when it still fails, report that the data was deleted but the clean-up must be repeated, instead of reporting success.
+
+Scenarios: SC-DATA-01a, SC-DATA-01b, SC-DATA-01c, SC-DATA-01d, SC-DATA-01e, SC-DATA-01f
+Tests: T-DATA-001, T-DATA-002, T-DATA-003, T-DATA-004, T-DATA-005, T-DATA-006
 
 
 ## Database
@@ -345,8 +356,11 @@ Tests: T-DB-007, T-DB-008
 
 - R1. WHEN PRAGMA quick_check on open reports a problem THE system SHALL keep a copy of the file, say so plainly, and SHALL NOT delete or replace it silently.
 
-Scenarios: SC-DB-06a
-Tests: T-DB-009
+- R2. IF the file fails to open for a reason other than quick_check THEN THE system SHALL report that error, SHALL NOT call the file damaged and SHALL NOT copy it.
+- R3. IF the copy of a damaged file cannot be made THEN THE message SHALL say that no copy was kept and that nothing was deleted.
+
+Scenarios: SC-DB-06a, SC-DB-06b, SC-DB-06c
+Tests: T-DB-009, T-DB-012, T-DB-013
 
 ### F-DB-07: Multi-row changes are transactions   (Part 1)
 
@@ -361,6 +375,13 @@ Tests: T-DB-010
 
 Scenarios: SC-DB-08a
 Tests: T-DB-011
+
+### F-DB-09: A failed open closes what it opened   (Part 1)
+
+- R1. IF opening the read connection or setting the write connection fails THEN THE system SHALL close the write connection before reporting the error.
+
+Scenarios: SC-DB-09a, SC-DB-09b
+Tests: T-DB-014, T-DB-015
 
 
 ## Security

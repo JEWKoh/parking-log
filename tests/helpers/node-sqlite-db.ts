@@ -79,7 +79,7 @@ export function createNodeSqliteOpener(path: string): NodeSqliteOpener {
     keepCopyOfDamagedFile() {
       copyFileSync(path, opener.copyPath);
       opener.copies += 1;
-      return Promise.resolve();
+      return Promise.resolve(true);
     },
   };
   return opener;

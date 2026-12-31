@@ -1,6 +1,7 @@
 import { BUILDING_NAME_MAX, ZONE_NAME_MAX } from '@/shared/constants';
 
-import { createFakeApp, localDate, type TestApp } from '../helpers/app';
+import { createFakeApp, createSqliteApp, localDate, type TestApp } from '../helpers/app';
+import { failingAfter, openTestDatabases } from '../helpers/node-sqlite-db';
 
 async function park(app: TestApp, buildingId: string, zoneId: string | null = null, parkedOn = '2026-06-15'): Promise<void> {
   await app.parking.createParking({ buildingId, zoneId, level: 'B2', lotNumber: 'A-12', parkedOn });
@@ -266,5 +267,32 @@ describe('Home rules in the building service', () => {
     const all = await app.buildings.listBuildings();
     expect(all.map((b) => b.name)).toEqual(['Mall One']);
     expect(all.some((b) => b.isHome)).toBe(false);
+  });
+});
+
+describe('add a building as Home', () => {
+  it('T-HOME-008: adding as Home is one transaction, so a failure leaves no new building and the old Home', async () => {
+    const dbs = await openTestDatabases();
+    try {
+      const app = createSqliteApp(dbs);
+      const mall = await app.buildings.addBuilding('Mall One');
+      await app.buildings.setHome(mall.id);
+
+      const added = await app.buildings.addBuildingAsHome('Harbour Tower');
+      expect(added).toMatchObject({ name: 'Harbour Tower', isHome: true });
+      expect((await app.buildings.getBuilding(mall.id))?.isHome).toBe(false);
+
+      const failing = createSqliteApp({ write: failingAfter(dbs.write, 1), read: dbs.read }, { idPrefix: 'late' });
+      await expect(failing.buildings.addBuildingAsHome('Quartz Plaza')).rejects.toThrow();
+      expect((await app.buildings.listBuildings()).map((b) => b.name).sort()).toEqual([
+        'Harbour Tower',
+        'Mall One',
+      ]);
+      expect((await app.buildings.listBuildings()).filter((b) => b.isHome).map((b) => b.name)).toEqual([
+        'Harbour Tower',
+      ]);
+    } finally {
+      await dbs.cleanup();
+    }
   });
 });

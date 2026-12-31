@@ -24,3 +24,15 @@ Feature: Delete all my data
   Scenario: Placement
     When the building list is open
     Then "Delete all my data" is the last item
+
+  @F-DATA-01 @SC-DATA-01e
+  Scenario: The log cannot be truncated
+    Given a read is still open on the database
+    When the user confirms "Delete all my data"
+    Then the rows are gone and the result says the clean-up must be repeated
+
+  @F-DATA-01 @SC-DATA-01f
+  Scenario: A busy checkpoint is tried again
+    Given a read is open for a short time
+    When the user confirms "Delete all my data"
+    Then the checkpoint is tried again and the deletion succeeds

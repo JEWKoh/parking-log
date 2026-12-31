@@ -118,3 +118,9 @@ Feature: Parking records
     Given an untouched form
     When the user closes the form
     Then the app leaves without asking
+
+  @F-PARK-10 @SC-PARK-10a
+  Scenario: Shape checks come first
+    Given a building with zones
+    When the user saves with no zone and a lot number of 25 characters
+    Then the first error names the lot number

@@ -42,3 +42,9 @@ Feature: Home building
     Given "Mall One" is Home and has the zone "Green Zone"
     When the user taps the Home row
     Then "Mall One" is selected and zone, level and lot number are empty
+
+  @F-HOME-01 @SC-HOME-01d
+  Scenario: Adding a building as Home is all or nothing
+    Given "Mall One" is Home
+    When the user adds "Harbour Tower" as Home and the second change fails
+    Then "Harbour Tower" is not saved and "Mall One" is still Home
