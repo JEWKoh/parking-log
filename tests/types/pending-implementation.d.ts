@@ -27,39 +27,6 @@ declare module '@/shared/components/app-cover' {
   export function AppCover(props: { children: ReactNode }): ReactElement;
 }
 
-declare module '@/features/parking' {
-  import type { Database } from '@/shared/db/types';
-  import type { LevelOption, ParkingService, ParkingServiceDeps } from '@/features/parking/types';
-  export * from '@/features/parking/types';
-  export function createParkingService(deps: ParkingServiceDeps): ParkingService;
-  /** recent are stored level values, most recent first. Returns the full dropdown order. */
-  export function buildLevelOptions(recent: readonly string[]): LevelOption[];
-  /** "OPEN_AIR" becomes "Open air". Other values are returned unchanged. */
-  export function formatLevel(level: string): string;
-  /** Removes every parking, zone and building in one transaction, then checkpoints. */
-  export function deleteAllData(write: Database): Promise<void>;
-}
-
-declare module '@/features/parking/sqlite-repository' {
-  import type { Databases } from '@/shared/db/types';
-  import type { ParkingRepository } from '@/features/parking/types';
-  export function createSqliteParkingRepository(
-    databases: Pick<Databases, 'write' | 'read'>,
-  ): ParkingRepository;
-}
-
-declare module '@/features/parking/fake-repository' {
-  import type { FakeData } from '@/shared/fake-data';
-  import type { ParkingRepository } from '@/features/parking/types';
-  export function createFakeParkingRepository(data: FakeData): ParkingRepository;
-}
-
-declare module '@/features/parking/rows' {
-  import type { Parking } from '@/features/parking/types';
-  /** Throws when a value has the wrong type or length. */
-  export function parseParkingRow(row: unknown): Parking;
-}
-
 declare module '@/app/(tabs)/_layout' {
   import type { ReactElement } from 'react';
   /** Declares each tab with <Tabs.Screen name=... options={{ title }} />. */
