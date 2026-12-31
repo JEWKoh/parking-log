@@ -2,32 +2,61 @@
  * The Expo adapters of the photos module, with the Expo packages replaced by recording stand-ins.
  * The packages are mocked as virtual modules so these tests do not depend on a native build.
  */
-const picker = {
-  launchImageLibraryAsync: jest.fn(),
-  launchCameraAsync: jest.fn(),
-  requestCameraPermissionsAsync: jest.fn(),
-  getPendingResultAsync: jest.fn(),
-};
-const library = {
-  saveToLibraryAsync: jest.fn(),
-  requestPermissionsAsync: jest.fn(),
-  getPermissionsAsync: jest.fn(),
+const PICKER_FUNCTIONS = [
+  'launchImageLibraryAsync',
+  'launchCameraAsync',
+  'requestCameraPermissionsAsync',
+  'getPendingResultAsync',
+] as const;
+const LIBRARY_FUNCTIONS = [
+  'saveToLibraryAsync',
+  'requestPermissionsAsync',
+  'getPermissionsAsync',
   // Functions the app must never call. They exist here only to prove that.
-  createAssetAsync: jest.fn(),
-  deleteAssetsAsync: jest.fn(),
-  createAlbumAsync: jest.fn(),
-  addAssetsToAlbumAsync: jest.fn(),
-  removeAssetsFromAlbumAsync: jest.fn(),
-  deleteAlbumsAsync: jest.fn(),
-  getAssetsAsync: jest.fn(),
-  getAlbumsAsync: jest.fn(),
-  getAssetInfoAsync: jest.fn(),
-};
+  'createAssetAsync',
+  'deleteAssetsAsync',
+  'createAlbumAsync',
+  'addAssetsToAlbumAsync',
+  'removeAssetsFromAlbumAsync',
+  'deleteAlbumsAsync',
+  'getAssetsAsync',
+  'getAlbumsAsync',
+  'getAssetInfoAsync',
+] as const;
 
-jest.mock('expo-image-picker', () => picker, { virtual: true });
-jest.mock('expo-media-library/legacy', () => library, { virtual: true });
+// The factories build their own mocks: they run when the adapter is imported, which is before any
+// constant of this file exists. The tests read the same mocks back with jest.requireMock below.
+jest.mock(
+  'expo-image-picker',
+  () => Object.fromEntries(['launchImageLibraryAsync', 'launchCameraAsync', 'requestCameraPermissionsAsync', 'getPendingResultAsync'].map((name) => [name, jest.fn()])),
+  { virtual: true },
+);
+jest.mock(
+  'expo-media-library/legacy',
+  () =>
+    Object.fromEntries(
+      [
+        'saveToLibraryAsync',
+        'requestPermissionsAsync',
+        'getPermissionsAsync',
+        'createAssetAsync',
+        'deleteAssetsAsync',
+        'createAlbumAsync',
+        'addAssetsToAlbumAsync',
+        'removeAssetsFromAlbumAsync',
+        'deleteAlbumsAsync',
+        'getAssetsAsync',
+        'getAlbumsAsync',
+        'getAssetInfoAsync',
+      ].map((name) => [name, jest.fn()]),
+    ),
+  { virtual: true },
+);
 
 import { createCameraPort, createGalleryPort } from '@/features/photos/adapters';
+
+const picker = jest.requireMock('expo-image-picker') as Record<(typeof PICKER_FUNCTIONS)[number], jest.Mock>;
+const library = jest.requireMock('expo-media-library/legacy') as Record<(typeof LIBRARY_FUNCTIONS)[number], jest.Mock>;
 
 const URI = 'file:///cache/photo-1.jpg';
 const forbidden = Object.keys(library).filter((name) => !['saveToLibraryAsync', 'requestPermissionsAsync', 'getPermissionsAsync'].includes(name));
