@@ -24,6 +24,9 @@ const ALWAYS_BLOCKED = [
   'MANAGE_EXTERNAL_STORAGE',
   'MANAGE_MEDIA',
   'SYSTEM_ALERT_WINDOW',
+  // Expo's template adds these two by default. Part 1 uses neither (NF-SEC-11).
+  'VIBRATE',
+  'WRITE_EXTERNAL_STORAGE',
 ].map((name) => `${PREFIX}${name}`);
 
 /**
