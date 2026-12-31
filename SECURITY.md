@@ -91,6 +91,7 @@ No location, contact, identifier, usage statistics or crash data is collected.
 
 - The neutral cover for the app switcher is best effort (T-SEC-023).
 - NOCASE name matching treats non-ASCII capitals as different letters (D-16).
+- The copy of a damaged database file (best effort, see README) stays in app storage and "Delete all my data" does not remove it. Risk: low, it is in private storage and appears only after damage.
 - The mobsfscan job scans the source only, not the generated Android project.
 - The Maestro flow in `.maestro/` has not been run on an emulator.
 - Checks that need an emulator, Gradle or GitHub Actions run in CI and are not run in the sandbox.

@@ -374,7 +374,8 @@ One installable package that works with no network. Four feature modules with st
 
 ```
 src/
-  app/                    Expo Router screens; render only
+  app/                    Expo Router routes: one thin file per route, no logic
+  screens/                screens the routes render; render and call hooks only (Expo Router turns every file in app/ into a route, so shared screen parts cannot live there)
   features/
     buildings/            rules, service, repository interface, SQLite repository, hooks, index.ts
     parking/              rules, service, repository interface, SQLite repository, hooks, index.ts

@@ -4,7 +4,7 @@ Contracts, limits, constants, SQL and security rules live in SPEC.md. This file 
 
 ## 1. Purpose and boundaries
 
-One installable app with no network. Part 1 builds `src/shared`, `src/features/buildings`, `src/features/parking` and the screens in `src/app`. It never builds photos, trends, a server or a Trends tab.
+One installable app with no network. Part 1 builds `src/shared`, `src/features/buildings`, `src/features/parking` and the screens in `src/screens`, shown by thin routes in `src/app`. It never builds photos, trends, a server or a Trends tab.
 
 | Module | Owns | Never does |
 |---|---|---|
@@ -12,7 +12,7 @@ One installable app with no network. Part 1 builds `src/shared`, `src/features/b
 | src/shared | Clock, ID generator, theme, common components | Import a feature module |
 | buildings | Building and zone rules, repository interface, SQLite repository, fake, service, hooks | Read or write parkings |
 | parking | Parking rules, level options, repository interface, SQLite repository, fake, service, hooks, delete all my data | Change a building or zone |
-| src/app | Screens that render and call hooks | SQL, rules, repositories |
+| src/app, src/screens | Routes (thin) and screens that render and call hooks | SQL, rules, repositories |
 
 ## 2. Public API per module (index.ts)
 
