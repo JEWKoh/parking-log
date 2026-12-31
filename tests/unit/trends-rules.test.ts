@@ -165,7 +165,8 @@ describe('what the cards show', () => {
     expect(lines[0]!.score).toBeCloseTo(2.0496, 4);
     expect(lines[1]!.score).toBeCloseTo(1.63968, 4);
     expect(lines.map((line) => line.dots)).toEqual([3, 2]);
-    expect(lines.map((line) => line.trend)).toEqual(['same', 'same']);
+    // 1 to 6 June with today on 30 June: A has 2 visits in the last 28 days (3 June on) and 1 before, B the same.
+    expect(lines.map((line) => line.trend)).toEqual(['up', 'up']);
   });
 
   it('T-SCORE-014: with four or more levels only the top three show, and the weakest are forgotten', () => {
