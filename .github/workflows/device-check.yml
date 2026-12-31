@@ -22,6 +22,8 @@ jobs:
   device-check:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,6 +110,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
+          profile: pixel_6
           arch: x86_64
           target: google_apis
           script: |

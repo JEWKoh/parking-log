@@ -1,8 +1,10 @@
 # Main flow of the records feature: add a building, choose a level and a lot, save, edit, delete,
 # set Home and delete all data. Run twice by device-check.yml, once with the device in light mode
 # and once in dark mode (MODE is light or dark). Screenshots go to screenshots/ for the artifact.
-# Every text below must exist in src: tests/scripts/device-check.test.ts checks it. Maestro reads
-# a text as a case-insensitive regular expression, so "?" is written as '\?'.
+# Every text below must exist in src, except the id android:id/button1: tests/scripts/device-check.test.ts
+# checks it. Maestro reads a text as a case-insensitive regular expression, so "?" is written as '\?'.
+# This flow has run in CI on GitHub: the emulator starts and the flow got through its first part.
+# The last result is in .kiro/specs/part-1-records/review.md. The flow is not known to pass.
 # The flow name is plain text: Maestro 2.14 does not substitute MODE in it. MODE is used in the
 # screenshot names, where it is substituted.
 appId: io.github.jewkoh.parkinglog
@@ -29,10 +31,11 @@ name: Main flow
 
 # Choose level 3A and lot 12.
 - tapOn: "Choose level"
-- assertVisible: "Basement"
+- assertVisible: "Open air"
 # The sheet opens at "Open air" and the basements. Level 3 is further down.
 - scrollUntilVisible:
     element: "3"
+    centerElement: true
 - tapOn: "3"
 - tapOn: "A"
 - tapOn: "Lot number"
@@ -55,12 +58,15 @@ name: Main flow
 - tapOn: "Save"
 - assertVisible: "Level 3A, Lot 13"
 
-# Delete the parking. The dialog button is the second "Delete".
+# Delete the parking. The first "Delete" opens the dialog.
 - tapOn: "Test Mall"
 - assertVisible: "Edit parking"
 - tapOn: "Delete"
 - assertVisible: 'Delete this parking\?'
-- tapOn: "Delete"
+# android:id/button1 is the confirm button of an Android dialog. The form behind the dialog also
+# has a "Delete" button, so a tap on the text "Delete" would not say which one.
+- tapOn:
+    id: "android:id/button1"
 - assertVisible: "No parking saved yet."
 - takeScreenshot: screenshots/${MODE}-5-after-delete
 
