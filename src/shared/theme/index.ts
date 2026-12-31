@@ -74,6 +74,14 @@ export const shape = {
   thumbnail: 56,
   /** Side of a photo slot on the form. */
   photoSlot: 96,
+  /** Height of the tallest bar of the Trends chart. */
+  barMaxHeight: 120,
+  /** A week with no parking still shows a thin bar. */
+  barMinHeight: 4,
+  /** Side of one strength dot. */
+  dot: 10,
+  /** Height of the meter under a most used building. */
+  meterHeight: 8,
 } as const;
 
 interface TextStyleToken {
