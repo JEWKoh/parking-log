@@ -41,7 +41,7 @@ Contracts, limits and constants live in SPEC.md (sections 4.1, 12 and 13). This 
 | store-release | workflow_dispatch, environment `store` | `check-secrets`, `android`, `ios`, `release` | the eight names in STORE-CHECKLIST.md |
 | pages | push to main on `docs/privacy`, workflow_dispatch | `deploy` | none (GitHub Pages permissions only) |
 
-Every `uses:` is a full SHA. Signing values reach Gradle through environment variables of the step that needs them. The keystore is written from a secret into `$RUNNER_TEMP`, and an `if: always()` step deletes it. A secret is never echoed and never put in a command line.
+Every `uses:` is a full SHA. Gradle builds the `.aab` and `.apk` with the debug key (the generated project signs with it by default, and the Expo template is not in the repository to patch safely). The release workflow then replaces that signature: `apksigner` for the `.apk`, `jarsigner` for the `.aab` after the debug signature files are removed. Passwords reach these tools only as `env:` references of the step that needs them. The keystore is written from a secret into `$RUNNER_TEMP`, its path comes from the environment, and an `if: always()` step deletes it. A secret is never echoed. The key alias is the one value that appears on a command line (the log masks it). The `.ipa` is signed by `xcodebuild` with a temporary keychain that the same step creates and the `always()` step deletes. The `release` job downloads the three artifacts, adds a CycloneDX SBOM from `npm sbom`, and creates the GitHub Release (the only job with `contents: write`).
 
 ## 5. Package check
 
