@@ -16,12 +16,13 @@ describe('photo clean-up on app open', () => {
   });
 
   it('T-PHOTO-096: the home screen cleans up photos once, after its first content is shown', async () => {
-    const app = createPhotoApp({ now: localDate(2026, 6, 15) });
+    const app = createPhotoApp({ now: localDate(2026, 3, 1) });
     const { input } = await seedBuilding(app);
     await app.parking.createParking(input({ parkedOn: '2026-03-01' }), {
       add: [{ fileName: 'id-90.jpg', bytes: jpegBytes() }],
       remove: [],
     });
+    app.clock.set(localDate(2026, 6, 1));
     await app.parking.createParking(input({ parkedOn: '2026-06-01' }), {
       add: [{ fileName: 'id-91.jpg', bytes: jpegBytes() }],
       remove: [],
