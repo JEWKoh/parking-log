@@ -108,7 +108,7 @@ Every component has the states below. Tests use hard data (an 80-character name,
 | Save button | Enabled | Disabled with "Saving" while the write runs, blocks a second tap | Error message above the button | "Save" | Label wraps |
 | Dialogs | n/a | n/a | n/a | Title, one sentence, two buttons of 48 dp, destructive button uses error colour | Text scrolls |
 
-- Photo states are in section 5.2. Trends states are added in Part 3.
+- Photo states are in section 5.2. Trends states are in section 9.
 
 ### 5.1 Screen that shows when the database does not open
 
@@ -166,3 +166,43 @@ Rare and short. Allowed: a 150 ms fade for sheets and dialogs, a 100 ms press fe
 - Everything works without dragging. Reordering and swiping are not used.
 - The layout survives the largest system text and a 320 dp wide screen.
 - Words stay plain: "Add parking", "Save", "Delete", "Set home", "Add zone", "Enter the lot number". No "demo" wording and no invented names, addresses or testimonials.
+
+## 9. Trends and chips (Part 3)
+
+Source: the ui-ux-pro-max search (skill C) could not be run for Part 3 because its repository is unreachable from the sandbox (SPEC 8.2, S4.5). It is skipped and the design below comes from this file, the existing theme and the skills animate-expo and break-ui, read as advice. The tab bar has two tabs, "Parking" and "Trends". Only tokens of `src/shared/theme/index.ts` are used. New size tokens go into the same file: `barMaxHeight` 120 dp, `barMinHeight` 4 dp (a zero week still shows a thin line and the count 0), `dot` 10 dp, `meterHeight` 8 dp. Colours are the existing `accent`, `dotOn`, `dotOff`, `divider`, `surface`, `background`, `text`, `textMuted`, `error`. Contrast is as in section 2: bars and filled dots use `accent` and `dotOn` (at least 3:1 against `surface`), empty dots use `dotOff` outlines (at least 3:1), every number and word uses `text` or `textMuted` (at least 4.5:1). No new colour is added, so light and dark pass as before.
+
+### 9.1 Layout of the Trends tab
+
+One scrolling screen on `background`, 16 dp side padding, safe areas respected, header "Trends". From the top:
+
+1. The range switch: two radio buttons "4 weeks" and "8 weeks" side by side (they stack at large text), each at least 48 dp high, the selected one filled with `accent` and a check mark. Default 4 weeks.
+2. Two figures on one row (stacked at large text): "Parkings" and "Different buildings", the number in `title` type and the label in `caption`.
+3. The week chart: one bar per 7-day block, oldest at the left, the last block ends today. Each bar is a column with the count above it (label type) and the start date under it ("18 May", caption). Bar height is count divided by the largest count times `barMaxHeight`, never below `barMinHeight`. 4 bars share the width; 8 bars share it too, and at large text the chart scrolls sideways rather than wrapping a number. Each bar is one accessible element: "Week from Mon 18 May 2026, 3 parkings". The chart has no axis lines and no animation.
+4. "Most used buildings" (heading type): up to 5 rows, each with the building name (wraps to 2 lines, then ellipsis), the count at the end, a Home icon for the Home building, and a proportional meter under the name (`meterHeight`, `accent` on `divider`). Row label "Mall One, 12 parkings" and ", Home" when it is Home.
+5. "Where you usually park" (heading type): one card (`surface`, radius, 12 dp padding) per building, Home first. The card title is the building name (wraps). Each line is a row of at least 48 dp: the level text with the zone ("Green Zone, B2", wraps), five dots (filled `dotOn`, empty `dotOff` outline), then the trend arrow and the word "Up", "Down" or "Same". The arrow is drawn with plain views like the other icons. A line with no trend shows no arrow and no word. Each line is one accessible element: "Green Zone, B2, strength 4 of 5, trend up" (no trend part when there is none). Fewer than 3 levels give fewer lines. No lot numbers anywhere.
+6. Nothing else. No chart legend, no tooltips.
+
+Meaning is never colour alone: trend has an arrow and a word, strength has dots and a spoken label, Home has an icon and a word in the label.
+
+### 9.2 States
+
+| State | What the user sees |
+|---|---|
+| Loading | The switch is shown. Below it one line "Loading trends" with the status role. No skeleton motion |
+| Error | "Trends could not be loaded." (alert role) and a "Try again" button of 48 dp |
+| Empty range | The switch, then "No parkings in the last 4 weeks." (or 8). Figures, chart and building list are hidden. Cards still show when a building has a memory. With no cards, nothing else shows |
+| Filled | As in 9.1 |
+| One item | One bar with the others at 0, one building row, one card with one line |
+| Long content | An 80-character building name wraps to 2 lines in rows and fully in a card title. Level texts of 20 characters wrap. Font scale 2 stacks the figures and the switch and scrolls the chart sideways. At 320 dp nothing is cut off |
+
+### 9.3 Chips on the form
+
+After a building is chosen, up to 3 chips sit between the level and lot fields' heading and the building row, under a small caption "Usual here" (caption type). A chip is a button of at least 48 dp, radius `radius`, `surface` with a 1 dp `controlBorder` border and `text` words, for example "Green Zone, B2". Chips wrap to the next line at large text. Pressed state darkens one step (section 5.1). The accessibility label is "Use Green Zone, B2" with the role button. A tap fills zone and level and nothing else, and the lot number is never touched or suggested. A chip never fills by itself. With no history for the building the caption and the chips are not shown. Changing the building replaces the chips.
+
+### 9.4 Parking list footer
+
+One quiet line at the end of the list, `caption` type in `textMuted`, centred, 16 dp above the bottom inset: "Records are kept for 60 days." It is not a button. It is not shown in the empty state.
+
+### 9.5 Motion and reduced motion
+
+Part 3 adds no animation. The only change on a tap is the pressed state and the selected state of the switch, both instant (the 100 ms press feedback of section 7 stays). Nothing needs a reduced-motion branch because there is no motion to remove.
