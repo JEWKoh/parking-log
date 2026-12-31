@@ -9,6 +9,7 @@ import { getPermissionsAsync, requestPermissionsAsync, saveToLibraryAsync } from
 import { Platform } from 'react-native';
 
 import { PHOTO_MAX_SIDE, PHOTO_QUALITY } from '@/shared/constants';
+import { PHOTO_FOLDER } from '@/shared/photo-folder';
 
 import type { CameraPort, GalleryPort, ImageProcessor, PickedImage, TempFiles } from './gallery-port';
 import type { FileOps } from './photo-store';
@@ -190,5 +191,5 @@ export function createExpoFileOps(): FileOps {
 
 /** The folder of the photo files: inside the app's own document folder, never shared storage. */
 export function photoDirectory(): string {
-  return new Directory(Paths.document, 'photos').uri;
+  return new Directory(Paths.document, PHOTO_FOLDER).uri;
 }
