@@ -61,7 +61,7 @@ Input: files. For an `.apk` or `.aab` the script lists the zip entries, reads th
 | tests/screens/large-screens.test.tsx | T-STORE-005, 007, 008 |
 | tests/screens/policy-link.test.tsx | T-STORE-034, 035 |
 | tests/screens/sheet-inset.test.tsx | T-UI-029 to T-UI-031 |
-| tests/scripts/store-package.test.ts | T-STORE-013 to 017 |
+| tests/scripts/store-package.test.ts | T-STORE-013 to 017, 046 |
 | tests/scripts/store-workflows.test.ts | T-STORE-021 to 027, 041 to 044 |
 | tests/scripts/store-listing.test.ts | T-STORE-028 to 033, 036 to 039, 045 |
 

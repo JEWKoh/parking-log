@@ -117,4 +117,13 @@ describe('scripts/check-store-package.mjs', () => {
     expect(usage.status).toBe(2);
     expect(usage.stderr).toContain('usage');
   });
+
+  it('T-STORE-046: the size rule line gives the measured size in MB with one decimal, and a passing file shows its size', () => {
+    const good = check([dex, goodLibrary]);
+    expect(good.output).toMatch(/: ok, \d+\.\d MB/);
+
+    const big = check([dex, goodLibrary, { name: 'assets/big.bin', data: Buffer.alloc((MAX_PACKAGE_MB + 1) * 1024 * 1024) }]);
+    expect(big.status).toBe(1);
+    expect(big.output).toMatch(new RegExp(`: size is 6[1-9]\\.\\d MB, above the ${MAX_PACKAGE_MB} MB limit`));
+  });
 });

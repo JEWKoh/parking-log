@@ -8,7 +8,7 @@ Source of truth for contracts, limits and constants is SPEC.md (section 13 for t
 - Each requirement block holds exactly one line `Scenarios: <SC-ids, comma separated>` and one line `Tests: <T-ids, comma separated>`.
 - Scenario ID: `SC-<AREA>-<nn><letter>`, for example `SC-STORE-04a`. Its Gherkin scenario in `.kiro/specs/part-4-store/features/<name>.feature` carries the tags `@F-<AREA>-<nn>` (or `@NF-...`) and `@SC-<AREA>-<nn><letter>`. A scenario ID uses the number of its requirement, so `F-STORE-nn` and `NF-STORE-nn` never share a number.
 - Test ID: `T-<AREA>-<nnn>`. The test name starts with the ID, for example `it('T-STORE-012: ...')`, written as a plain `it(` or `test(` call. Each T-ID covers exactly one requirement and one scenario. design.md section 6 maps files to tests.
-- Every requirement has at least one scenario and one test. Numbers are never reused. Part 4 adds one area, STORE: F-STORE-01 to F-STORE-15, NF-STORE-16 and NF-STORE-17, T-STORE-001 to T-STORE-045. It also adds F-UI-14 (Part 1 file, T-UI-029 to T-UI-031). Test numbers inside an area may skip.
+- Every requirement has at least one scenario and one test. Numbers are never reused. Part 4 adds one area, STORE: F-STORE-01 to F-STORE-15, NF-STORE-16 and NF-STORE-17, T-STORE-001 to T-STORE-046. It also adds F-UI-14 (Part 1 file, T-UI-029 to T-UI-031). Test numbers inside an area may skip.
 - The traceability script reads every folder in `.kiro/specs` together. The Part 4 tests are written in batches 4.2 and 4.3, so until they exist `npm run traceability` reports each missing test as "test T-STORE-nnn not found" and nothing else. This is expected between the spec commit and the end of batch 4.3.
 - No new error code is added. No new runtime package is added (NF-STORE-16).
 
@@ -69,8 +69,8 @@ Tests: T-STORE-012
 - R2. EACH failure SHALL name the file and the rule. A good sample SHALL pass.
 - R3. THE size rule line SHALL give the measured size in MB with one decimal next to the limit, for example `size is 87.3 MB, above the 60 MB limit`, and the line of a passing file SHALL give its size too. The limit stays 60.
 
-Scenarios: SC-STORE-06a, SC-STORE-06b, SC-STORE-06c, SC-STORE-06d, SC-STORE-06e, SC-STORE-06f
-Tests: T-STORE-013, T-STORE-014, T-STORE-015, T-STORE-016, T-STORE-017
+Scenarios: SC-STORE-06a, SC-STORE-06b, SC-STORE-06c, SC-STORE-06d, SC-STORE-06e, SC-STORE-06f, SC-STORE-06g
+Tests: T-STORE-013, T-STORE-014, T-STORE-015, T-STORE-016, T-STORE-017, T-STORE-046
 
 ## iOS
 

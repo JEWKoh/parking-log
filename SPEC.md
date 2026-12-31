@@ -694,7 +694,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-STORE-03 | Tablets, landscape and split screen | T-STORE-006, T-STORE-007, T-STORE-008 |
 | F-STORE-04 | Version name and number | T-STORE-009, T-STORE-010, T-STORE-011 |
 | F-STORE-05 | Target API 36 and release shrinking | T-STORE-012 |
-| F-STORE-06 | The package check | T-STORE-013 to T-STORE-017 |
+| F-STORE-06 | The package check | T-STORE-013 to T-STORE-017, T-STORE-046 |
 | F-STORE-07 | iOS configuration | T-STORE-018, T-STORE-019, T-STORE-020 |
 | F-STORE-08 | The store-check workflow | T-STORE-021, T-STORE-022, T-STORE-023 |
 | F-STORE-09 | The store-release workflow | T-STORE-024 to T-STORE-027, T-STORE-043, T-STORE-044 |

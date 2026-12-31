@@ -85,3 +85,9 @@ Feature: Android build rules
     Given a good sample
     Then the check passes
     And a sample above 60 MB fails
+
+  @F-STORE-06 @SC-STORE-06g
+  Scenario: Size is shown
+    Given a sample above 60 MB
+    When the package check runs
+    Then the size rule line gives the measured size in MB with one decimal and the 60 MB limit
