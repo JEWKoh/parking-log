@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { useTrendsOverview, useUsualLevels } from '@/features/trends';
@@ -17,6 +18,21 @@ export function TrendsScreen() {
   const [days, setDays] = useState(RANGE_DAYS[0] ?? 28);
   const overview = useTrendsOverview(days);
   const cards = useUsualLevels();
+  const { reload: reloadOverview } = overview;
+  const { reload: reloadCards } = cards;
+  const focusedBefore = useRef(false);
+
+  // The tab stays mounted, so a parking saved on the other tab shows when Trends is opened again.
+  useFocusEffect(
+    useCallback(() => {
+      if (!focusedBefore.current) {
+        focusedBefore.current = true;
+        return;
+      }
+      reloadOverview();
+      reloadCards();
+    }, [reloadOverview, reloadCards]),
+  );
 
   const failed = overview.state.status === 'error' || cards.state.status === 'error';
   const summary = overview.state.status === 'ready' && overview.state.data.days === days ? overview.state.data : null;
