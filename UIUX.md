@@ -197,7 +197,7 @@ Meaning is never colour alone: trend has an arrow and a word, strength has dots 
 
 ### 9.3 Chips on the form
 
-After a building is chosen, up to 3 chips sit between the level and lot fields' heading and the building row, under a small caption "Usual here" (caption type). A chip is a button of at least 48 dp, radius `radius`, `surface` with a 1 dp `controlBorder` border and `text` words, for example "Green Zone, B2". Chips wrap to the next line at large text. Pressed state darkens one step (section 5.1). The accessibility label is "Use Green Zone, B2" with the role button. A tap fills zone and level and nothing else, and the lot number is never touched or suggested. A chip never fills by itself. With no history for the building the caption and the chips are not shown. Changing the building replaces the chips.
+After a building is chosen, up to 3 chips sit directly below the Building dropdown (after the zone when there is one), under a small caption "Usual here" (caption type). A chip is a button of at least 48 dp, radius `radius`, `surface` with a 1 dp `controlBorder` border and `text` words, for example "Green Zone, B2". Chips wrap to the next line at large text. Pressed state darkens one step (section 5.1). The accessibility label is "Use Green Zone, B2" with the role button. A tap fills zone and level and nothing else, and the lot number is never touched or suggested. A chip never fills by itself. With no history for the building the caption and the chips are not shown. Changing the building replaces the chips.
 
 ### 9.4 Parking list footer
 
