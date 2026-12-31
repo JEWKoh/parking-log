@@ -1,4 +1,3 @@
-import { isPhotoFileName } from '@/features/photos';
 import { MAX_PHOTOS, RECENT_LEVELS } from '@/shared/constants';
 import { toLocalDate } from '@/shared/date';
 import { AppError, type FieldProblem } from '@/shared/errors';
@@ -76,10 +75,12 @@ export function createParkingService({
 
   const NO_PHOTOS: PhotoChanges = { add: [], remove: [] };
 
-  /** Throws E_PHOTO_LIMIT when the kept and the new photos would be more than MAX_PHOTOS. */
+  /**
+   * Throws E_PHOTO_LIMIT when the kept and the new photos would be more than MAX_PHOTOS. File
+   * names are checked by the photo store before any file is written (NF-SEC-19).
+   */
   function checkPhotoLimit(kept: number, changes: PhotoChanges): void {
     if (kept + changes.add.length > MAX_PHOTOS) throw new AppError('E_PHOTO_LIMIT');
-    if (changes.add.some((photo) => !isPhotoFileName(photo.fileName))) throw new AppError('E_VALIDATION');
   }
 
   /**
