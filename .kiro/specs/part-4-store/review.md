@@ -1,0 +1,31 @@
+# Part 4 review (K-4.4.2)
+
+Read: the full `git diff main` (53 files), with the skills code-review-and-quality (five axes) and security-and-hardening (threat model, secrets, supply chain, personal data, destructive operations).
+
+## Checks that ran
+
+- `npm run lint`, `npm run typecheck`, `npm test` (58 suites) and `npm run traceability` pass after the fixes.
+- Mutation 1: POLICY_URL changed to `http://`. T-STORE-035 failed. Restored.
+- Mutation 2: one DiskSpace reason removed from the iOS privacy manifest in `app.json`. T-STORE-019 failed. Restored.
+- Mutation 3: TARGET_SDK_MIN in `scripts/check-store-package.mjs` lowered to 30. T-STORE-013 failed. Restored.
+
+## Findings fixed
+
+- Required, correctness of a public statement: the policy page and listing said photos go after 30 days and records after 60, but the most recent parking and its photos are always kept (SECURITY section 3). Both now say so, and the page says deletion happens when the app opens.
+- Required, error handling: `Linking.openURL` can reject when no browser exists, and the rejection was unhandled. It is caught now (test first, T-STORE-034 second case).
+- Required, secrets: a workflow edited on another branch could run in the environment `store`. STORE-CHECKLIST.md now says to limit deployment branches to `main`.
+- Test fixes found while writing: the Pages artifact had to hold the page under `/privacy/` (POLICY_URL), so `pages.yml` copies it there.
+- Deviation: iOS deployment target is 16.4, not 15.1, because Expo SDK 58 podspecs require 16.4 (D-50). compileSdk is 37, the React Native default.
+
+## Noticed, not changed
+
+- `check-store-package.mjs` does not check `maxSdkVersion` of WRITE_EXTERNAL_STORAGE. `check-apk-permissions.mjs` does.
+- The iOS signing steps (keychain, manual signing overrides, export options) and the SBOM and release commands have never run and may need edits on the first run.
+- A manifest is passed once for all packages of a run, so an `.aab` is checked by the manifest of the `.apk`.
+- iOS has no system switch against network use. The no-network claim there rests on the lint rule and the code.
+- The Maestro flow has no step for the policy line, because it leaves the app for a browser and cannot be run reliably.
+- "The Floor" is not defined in the repository. The page follows UIUX.md: system font, its light and dark colours, no image or script.
+
+## Not verified
+
+Gradle, Xcode, emulator, the three new workflows, the package check on a real package, signing, the policy page in a browser, store limits of Apple and Google categories, and all nine release checks (docs/release-tests.md). No store screenshot exists.
