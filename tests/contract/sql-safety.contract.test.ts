@@ -7,6 +7,8 @@ import { fileTextContains, openTestDatabases, type TestDatabases } from '../help
 
 const NOW = '2026-06-01T09:00:00.000Z';
 const INJECTION = "'; DROP TABLE parking; --";
+// A lot number holds at most 20 characters, and INJECTION has 25.
+const LOT_INJECTION = "';DROP TABLE parking";
 
 describe('SQL safety and deletion on SQLite', () => {
   let dbs: TestDatabases;
@@ -29,14 +31,14 @@ describe('SQL safety and deletion on SQLite', () => {
       buildingId: 'b-1',
       zoneId: 'z-1',
       level: 'B2',
-      lotNumber: INJECTION,
+      lotNumber: LOT_INJECTION,
       parkedOn: '2026-06-10',
       createdAt: NOW,
     });
 
     const list = await parkings.list();
     expect(list).toHaveLength(1);
-    expect(list[0]).toMatchObject({ lotNumber: INJECTION, zoneName: INJECTION });
+    expect(list[0]).toMatchObject({ lotNumber: LOT_INJECTION, zoneName: INJECTION });
     const tables = await dbs.write.getAll("SELECT name FROM sqlite_master WHERE name = 'parking'");
     expect(tables).toHaveLength(1);
   });

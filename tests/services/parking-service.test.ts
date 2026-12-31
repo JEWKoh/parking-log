@@ -1,6 +1,10 @@
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
 import { formatLevel } from '@/features/parking';
 import { LEVEL_MAX, LOT_MAX, RECORD_DAYS } from '@/shared/constants';
-import { addDays } from '@/shared/date';
+import { addDays, toLocalDate } from '@/shared/date';
 
 import { createFakeApp, localDate, type TestApp } from '../helpers/app';
 
@@ -192,19 +196,28 @@ describe('date rules in the parking service', () => {
   });
 
   it('T-DATE-002: at 00:30 local time in UTC+8 the date is the local day, not the UTC day', async () => {
-    const previous = process.env.TZ;
-    try {
-      process.env.TZ = 'Asia/Singapore';
-      const clock = createFakeApp({ now: new Date('2026-03-14T16:30:00.000Z') });
-      expect(clock.parking.defaultDate()).toBe('2026-03-15');
+    // The process runs in Asia/Singapore (tests/setup/timezone.cjs).
+    const clock = createFakeApp({ now: new Date('2026-03-14T16:30:00.000Z') });
+    expect(clock.parking.defaultDate()).toBe('2026-03-15');
 
-      process.env.TZ = 'America/Los_Angeles';
-      const west = createFakeApp({ now: new Date('2026-03-15T06:30:00.000Z') });
-      expect(west.parking.defaultDate()).toBe('2026-03-14');
-    } finally {
-      if (previous === undefined) delete process.env.TZ;
-      else process.env.TZ = previous;
-    }
+    // A zone behind UTC needs its own process, because Jest cannot change the time zone of this one.
+    const west = spawnSync(
+      process.execPath,
+      [
+        '--experimental-strip-types',
+        '--no-warnings',
+        '--input-type=module',
+        '-e',
+        `import { toLocalDate } from ${JSON.stringify(pathToFileURL(join(__dirname, '../../src/shared/date.ts')).href)};
+         console.log(toLocalDate(new Date('2026-03-15T06:30:00.000Z')));`,
+      ],
+      { encoding: 'utf8', env: { ...process.env, TZ: 'America/Los_Angeles' } },
+    );
+    expect({ status: west.status, stdout: west.stdout.trim() }).toEqual({ status: 0, stdout: '2026-03-14' });
+    // And the service uses that same function for its default date.
+    expect(createFakeApp({ now: new Date('2026-03-15T06:30:00.000Z') }).parking.defaultDate()).toBe(
+      toLocalDate(new Date('2026-03-15T06:30:00.000Z')),
+    );
   });
 
   it('T-DATE-003: tomorrow is refused and today is accepted', async () => {
