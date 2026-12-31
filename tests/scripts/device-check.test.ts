@@ -305,4 +305,25 @@ describe('device-check workflow', () => {
     expect(workflow).toMatch(/\.\/gradlew assembleRelease[^\n]*2>&1 \| tee "\$LOG"/);
     expect(workflow).not.toMatch(/\.\/gradlew assembleRelease[^\n]*> "\$LOG"/);
   });
+  it('T-CI-017: the Android command-line tools are updated before the emulator step', () => {
+    const update = workflow.indexOf('- name: Update the Android command-line tools');
+    const emulator = workflow.indexOf('reactivecircus/android-emulator-runner');
+    expect(update).toBeGreaterThan(-1);
+    expect(emulator).toBeGreaterThan(update);
+    const step = workflow.slice(update, emulator);
+    expect(step).toContain('cmdline-tools;19.0');
+    expect(step).toContain('cmdline-tools;latest');
+    expect(step).toContain('avdmanager');
+    expect(step).toContain('GITHUB_PATH');
+  });
+
+  it('T-CI-018: the device check stays optional, has no continue-on-error and keeps its screenshots', () => {
+    expect(workflow).not.toContain('continue-on-error');
+    expect(workflow).toMatch(/^on:\n\s+pull_request:/m);
+    expect(workflow).toMatch(/name: device-check-screenshots/);
+    for (const file of ['.github/dependabot.yml', '.github/workflows/ci.yml']) {
+      expect(readFileSync(join(root, file), 'utf8')).not.toMatch(/device-check/i);
+    }
+    expect(existsSync(join(root, '.github', 'rulesets'))).toBe(false);
+  });
 });
