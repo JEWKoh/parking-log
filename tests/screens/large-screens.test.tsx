@@ -34,8 +34,8 @@ describe('edge to edge and large screens (F-STORE-02, F-STORE-03)', () => {
         </ScreenContainer>
       </SafeAreaProvider>,
     );
-    const edges = screen.getByTestId('screen-container').props.edges as string[];
-    expect([...edges].sort()).toEqual(['bottom', 'left', 'right', 'top']);
+    const edges = screen.getByTestId('screen-container').props.edges as Record<string, string>;
+    for (const side of ['top', 'right', 'bottom', 'left']) expect({ side, mode: edges[side] }).toEqual({ side, mode: 'additive' });
   });
 
   it('T-STORE-007: on a window 1000 dp wide the content is at most 640 dp wide and centred', async () => {
