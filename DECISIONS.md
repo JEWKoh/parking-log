@@ -1,0 +1,169 @@
+# DECISIONS.md
+
+Each entry has three lines: what was decided, the options, and why it won (order: security, correctness, smaller change, lower cost, simplicity). Part 4 adds the dated store-rule links here.
+
+### D-01: No microservices in the MVP
+- Decided: one app with a local store and no server.
+- Options: local only; a small backup service now.
+- Why: the app works offline and a server would add accounts, network permission and data collection; Part 5 stays on request only (security, smaller change).
+
+### D-02: expo-sqlite for storage
+- Decided: `expo-sqlite` 58.0.20, opened only in `src/shared/db`.
+- Options: expo-sqlite; AsyncStorage; a file of JSON.
+- Why: real constraints (STRICT, foreign keys, unique indexes, transactions) enforce the rules in the database, and it ships with Expo (correctness, security).
+
+### D-03: node:sqlite for SQL tests
+- Decided: tests run the real SQL on `node:sqlite` behind the same small `Database` interface.
+- Options: node:sqlite; mocked SQL; a WASM SQLite package.
+- Why: Node 22 or newer includes it, so real SQL runs with no new dependency and the same file format can be searched for deleted text (correctness, smaller change).
+
+### D-04: No chart, date or state library
+- Decided: charts use plain views, dates use small pure functions, state uses React hooks and context.
+- Options: a chart library; a date library; a state library; none.
+- Why: the app needs two bar rows and a few date sums, and each library adds supply-chain risk and size (security, smaller change).
+
+### D-05: No icon package
+- Decided: the few icons are small shared components drawn with plain views.
+- Options: an icon package; emoji; drawn views.
+- Why: about eight shapes do not justify a dependency, and emoji vary by phone and read badly to screen readers (security, simplicity).
+
+### D-06: expo-crypto for UUIDs
+- Decided: `expo-crypto` 58.0.9 (the version SDK 58 lists), used only in `src/shared/id.ts` behind the injected `IdGenerator`.
+- Options: expo-crypto `randomUUID`; `crypto.randomUUID` if Hermes provides it; a hand-made generator.
+- Why: platform crypto is the rule and a hand-made generator is a risk; the package is first party and small (security). If the runtime already has `crypto.randomUUID`, the package is not added.
+
+### D-07: Direct dependencies and reasons
+- Decided: expo, expo-router, expo-linking, expo-constants, expo-splash-screen, expo-status-bar, expo-system-ui, react-native-safe-area-context and react-native-screens come from the Expo Router template; expo-sqlite is D-02.
+- Options: keep what Expo Router needs; remove more.
+- Why: Expo Router requires them for tabs, links and safe areas, and every other template package was removed (smaller change). Dev tools: jest-expo, Jest 29, Testing Library v14, TypeScript and ESLint with the Expo config, as the spec fixes.
+
+### D-08: react-dom override
+- Decided: `overrides: { react-dom: 19.3.0 }` and no web support.
+- Options: add react-dom as a direct dependency; override only; drop expo-router.
+- Why: expo-router's peer chain asks for react-dom; the override keeps it transitive and pinned, and nothing renders on the web (smaller change).
+
+### D-09: Two database connections
+- Decided: a write connection for repositories and a `query_only` connection for lists and trends.
+- Options: one connection; two connections.
+- Why: a read-only code path cannot write even by mistake, and trends can depend on a read-only interface (security).
+
+### D-10: Migrations edited in place until the first store release
+- Decided: while no store build exists a migration changes directly when the spec changes it; after release it is never edited.
+- Options: add a new migration for each change; edit in place.
+- Why: nothing is installed outside the test builds, and the spec wants three clean migrations (smaller change).
+
+### D-11: Part 1 shortcuts
+- Decided: sheets use the built-in `Modal`; dates use previous and next buttons; no animation library; an in-memory fake sits beside the SQLite repository.
+- Options: libraries for sheets, date pickers and animation; built-in parts.
+- Why: the spec forbids a date picker library and the built-in parts meet the needs (simplicity, smaller change).
+
+### D-12: Record expiry ships in Part 3
+- Decided: Part 1 keeps records, enforces the 60-day window on new and changed dates and shows no "Records are kept for 60 days." line.
+- Options: expire in Part 1; expire with memory in Part 3.
+- Why: expiry must update stored memory in the same transaction, and the memory table arrives in migration 3; deleting records earlier would lose that history (correctness).
+
+### D-13: An old date stays on edit
+- Decided: editing a parking whose date is unchanged accepts a date older than 60 days.
+- Options: always validate the date; validate only changed dates.
+- Why: without expiry in Part 1 an old record could not be edited at all, for example to fix a typo in the lot number (correctness).
+
+### D-14: Neutral cover for the app switcher
+- Decided: a small `AppState` listener shows a plain cover when the app is not active; no screenshot blocking.
+- Options: block screen capture (a flag or package); cover; nothing.
+- Why: the spec keeps the user's own screenshots working and forbids extra risk; the cover needs no dependency, but the OS snapshot timing makes it best effort (security, simplicity).
+
+### D-15: INTERNET blocked outside development builds
+- Decided: the config plugin blocks `android.permission.INTERNET` unless the environment variable `PARKING_LOG_DEV_BUILD` is `1`.
+- Options: always allow; always block; block unless a dev build.
+- Why: Metro needs the permission in development, while a release has no network use and CI checks the APK (security).
+
+### D-16: Name matching uses SQLite NOCASE
+- Decided: building and zone names use `COLLATE NOCASE`, plus trimming and single spaces in the service.
+- Options: NOCASE (ASCII case only); a custom collation; a normalised copy of the name.
+- Why: it is built in and matches the spec SQL; non-ASCII capitals such as "É" and "é" are treated as different names, which is listed in known limitations (smaller change, simplicity).
+
+### D-17: Test-only APK key before Part 4
+- Decided: release builds in CI use Expo's public debug key and are named `parking-log-test.apk`.
+- Options: generate a key in CI; use the public debug key; wait for Part 4.
+- Why: the spec forbids creating or committing a key, and the public key marks the build as test only (security).
+
+### D-18: expo-build-properties for release shrinking
+- Decided: add `expo-build-properties` 58.0.12 (the version SDK 58 lists) to turn on code and resource shrinking in release builds and to set cleartext off in the Android build.
+- Options: expo-build-properties; edit the generated Gradle files in CI; leave the defaults.
+- Why: it is first party, runs inside `expo prebuild` and keeps `android/` out of the repository, while a Gradle patch would break on template changes (security, smaller change).
+
+### D-19: Screens in src/screens, routes in src/app
+- Decided: files in `src/app` only wrap a component from `src/screens`, so Expo Router never treats a helper file as a route.
+- Options: put every component beside its route; separate routes and screens.
+- Why: Expo Router turns each file under `src/app` into a route, and the tests render the screens without the router (correctness, simplicity).
+
+### D-20: The damaged-file copy uses the SQLite backup call
+- Decided: the copy of a damaged database is made with `backupDatabaseAsync` from expo-sqlite into a second file, with no file-system package.
+- Options: expo-file-system copy; SQLite backup call; no copy.
+- Why: it needs no new dependency; it is best effort and untested on a device, so the damaged file is never moved or removed whatever the copy does (smaller change, security).
+
+### D-21: Links open the first tab only
+- Decided: `src/app/+native-intent.ts` sends every link from outside to the root route.
+- Options: validate each route in the screen; redirect all links; leave Expo Router's default.
+- Why: the add and edit routes would otherwise be reachable by a link, and one redirect is easier to prove than many checks (security).
+
+### D-22: Local ESLint plugin for the project rules
+- Decided: the module border, SQL, expo-sqlite, media library and Expo-in-services rules are one small plugin in `eslint-rules/index.js`, with built-in rules for console and network globals.
+- Options: a published plugin per rule; `no-restricted-imports` blocks; one local plugin.
+- Why: borders depend on the importing file's module, which patterns cannot express, and a local file adds no dependency (security, smaller change).
+
+### D-23: Jest runs in the Asia/Singapore time zone
+- Decided: `tests/setup/timezone.cjs` sets `TZ` before the workers start; a test of a zone behind UTC runs in a child Node process.
+- Options: set `TZ` inside a test; set it once for the run; a time library mock.
+- Why: Jest copies `process.env` per test file, so a change inside a test never reaches Node's time zone (correctness).
+
+### D-24: CI holds no write permission, CodeQL results stay an artifact
+- Decided: every workflow has `contents: read` only; CodeQL runs with `upload: never` and keeps the SARIF file as an artifact.
+- Options: grant `security-events: write` and upload to code scanning; read-only with an artifact; skip CodeQL.
+- Why: a read-only token limits what a hostile dependency or action can do, and one test (T-CI-001) can then reject any `write` (security).
+
+### D-25: Pin react-native-worklets, react-native-reanimated and react-native-gesture-handler to Expo's versions
+- Decided: add the three packages as exact direct dependencies: react-native-worklets 0.13.3, react-native-reanimated 4.7.1, react-native-gesture-handler 3.3.0. T-CI-005 compares every locked package, at any depth, with `node_modules/expo/bundledNativeModules.json`.
+- Licence and last release: all three are MIT. react-native-worklets 0.13.3 was published 2026-12-15, react-native-reanimated 4.7.1 on 2026-10-02, react-native-gesture-handler 3.3.0 on 2026-09-11.
+- Why a package is added: expo-router lists them as peers, so npm installed the newest versions (0.15.0, 4.9.0, 3.5.2). expo-modules-core 58.2.4 does not build against react-native-worklets 0.15.0, and the CI build job failed on it. A direct dependency is the only way to pin a peer version; no other package does the job.
+- Options: pin the three as direct dependencies; set `WORKLETS_STABLE_API_TARGET` or patch node_modules; use npm `overrides`.
+- Why: Expo's own list is the tested set (correctness). A build flag or a patch hides the mismatch, and overrides would not state that the app uses these packages. The versions are still not imported by the app; they are present for expo-router.
+
+### D-26: mobsfscan scans the generated Android project with a small ignore list
+- Decided: the CI mobsfscan job runs `expo prebuild` and scans `src plugins android` with `.mobsf`. The file ignores `android/app/src/debug` and `android/app/src/debugOptimized`, and the rules `android_task_hijacking1` and `android_task_hijacking2`.
+- Options: scan only the source (the old job, which never saw the manifest); scan the generated project with no ignores (the job fails on Expo template defaults); scan with a named ignore list; change MainActivity to singleInstance.
+- Why: the debug variants hold the cleartext flag Metro needs and are not in the release APK, which `scripts/check-apk-permissions.mjs` checks. The task hijacking rules fire on `launchMode singleTask`, which the Expo template uses so a link opens the running app; singleInstance would break that. The risk stays listed in SECURITY.md section 5 (security kept, one rule family accepted with a reason).
+
+### D-27: The damaged database and its copy are removed with deleteDatabaseAsync
+- Decided: `removeDatabase` and `removeDamagedCopy` on the database opener call `deleteDatabaseAsync` from expo-sqlite. It removes the file and its -journal, -wal and -shm files. A "not found" error counts as already removed. Sidecars left without a main file are handled in D-30. Whether a copy already exists is checked by opening it and reading its schema: an unreadable or non-empty file counts as existing.
+- Options: expo-file-system (new dependency); deleteDatabaseAsync; do nothing and keep the gap.
+- Why: no new package (FRAMEWORK 3.8) and the same call covers all three files. The native code ignores a failure to remove -wal or -shm, so that part is best effort and not checked on a device (smaller change, security).
+
+### D-28: The cover goes inside each list, recents screenshots are off on Android 13+, mobsfscan ignores stay
+- Decided: AppCover shares its inactive state through a hook, and Sheet draws the same neutral cover inside its Modal. The config plugin adds `setRecentsScreenshotEnabled(false)` to MainActivity.onCreate (guarded by SDK_INT >= TIRAMISU, added once) and sets an empty taskAffinity on the launcher activity. FLAG_SECURE is not used.
+- Options: cover inside each Modal; replace Modal with in-tree views; FLAG_SECURE; do nothing for lists.
+- Why: Modal opens a separate window above the app cover, so the root cover cannot hide it. Replacing Modal changes focus and back handling on both platforms (smaller change). FLAG_SECURE blocks the user's own screenshots. setRecentsScreenshotEnabled covers the Android 13+ snapshot that the JS cover cannot beat in time.
+- mobsfscan: an empty taskAffinity was tried. mobsfscan 1.2.0 still reports android_task_hijacking1 and android_task_hijacking2, because it reads the target SDK from `uses-sdk` in the source manifest, which Expo leaves to Gradle, and falls back to SDK 26. Rule 2 also needs singleInstance, which breaks links into the running app. So the two rules and the debug folders stay ignored in `.mobsf`, with these reasons (verified by running mobsfscan 1.2.0 on the prebuilt project).
+
+### D-29: The device check also runs on pull requests, as a non-required check, and the Maestro flow is checked against src
+- Decided: device-check.yml runs on `pull_request` and `workflow_dispatch`. It is not added to any required check list. Its Gradle step reuses the build job's approach (log file, kept exit code, error annotation, log artifact). A script test (T-CI-012) parses `.maestro/main-flow.yaml` and checks that every tapped or asserted text and id exists in `src`, and that the seven actions come in order. Maestro matches text as a case-insensitive regular expression, so the flow escapes `?` and the test reads the text as literal.
+- Options: manual run only (as before); run on pull requests as non-required; make the check required; no source check of the flow.
+- Why: a flow that nobody runs drifts from the screens (the old flow tapped "Building name" instead of "Filter buildings"). Running on pull requests finds this early, and not requiring it keeps a slow emulator job from blocking a merge (correctness over smaller change). The source test needs no emulator and no new package, so it can run in every `npm test`; it does not prove that Maestro finds the elements on a device.
+- Changed after the first CI run (K-1.13.19..21): the flow asserts "Open air" in the level sheet, scrolls to "3" with `centerElement: true`, and confirms the delete dialog with the id `android:id/button1`, because the form behind the dialog also has a "Delete" button. That id is the only one the source test allows without finding it in `src`. The emulator step uses the profile `pixel_6`, and the job sets `MAESTRO_CLI_NO_ANALYTICS` to "1". The check stays non-required, with no `continue-on-error` and no retry. The profile `pixel_6` was later replaced (D-32); the flow passes in run 52939199510.
+- Changed again (K-1.13.27..30, D-32): the emulator commands moved into `scripts/device-check.sh`, the profile is `Nexus 4` and the flow waits 90 s for the first screen, after run 52934755346 (a Pixel Launcher ANR dialog covered the app). Confirmed: run 52939199510 on 542bdf6 passed the flow in light and dark mode on the Nexus 4 profile.
+
+### D-30: Start again keeps its own retry, sidecars are removed through expo-sqlite, and the review's remaining items
+- Decided: (1) When `startAgain` removed the database file but could not remove the copy, it throws E_DB_DAMAGED with the "could not be removed" message, so the screen offers "Start again" (with its confirmation) and not "Try again". Removal is repeatable, so the retry finishes the job. A failure on the database file itself still gives "Try again", which is harmless because the damaged file is still there and the open reports damage again. (2) `removeIfPresent` handles "not found" by opening the file (which creates an empty main file), closing it and deleting again, so deleteDatabaseAsync also removes -journal, -wal and -shm that were left without a main file. Any other error is thrown. (3) A failed backup removes the partial copy. (4) CI: the Gradle output goes through `tee` in both workflows, and the build job greps the generated MainActivity.kt for `setRecentsScreenshotEnabled(false)`.
+- Options for (1): remove the copy first and the database second; a new error state with its own button; reuse E_DB_DAMAGED for this one case. For (2): expo-file-system (new native dependency, new lockfile entry); the open-then-delete step; document the gap.
+- Why: removing the copy first would delete the only kept copy while the damaged file stays and would change T-DB-018. A new state needs a new screen branch for the same behaviour. Reusing E_DB_DAMAGED needs no screen change and keeps the data-safety stance (correctness over a smaller change). The open-then-delete step avoids a native dependency (FRAMEWORK 3.8); it relies on SQLite creating the main file on open, which the Expo adapter test (mocked expo-sqlite) covers but a device has not confirmed.
+- Not changed, with reasons: the `.mobsf` ignore of android_task_hijacking2 stays, because D-28 records that mobsfscan 1.2.0 was run on the prebuilt project and still reports it (it falls back to SDK 26), so removing the ignore would turn CI red for a false finding. The `pull_request` trigger of the device check stays (D-29): it is not a required check, so a red run blocks nothing, and running it is the only way to find out whether the flow works; the ambiguous taps are called out in the flow header and the first run will show them.
+
+### D-31: The app icon is a car on a tissue pack, and the device check updates the Android command-line tools
+- Decided: (1) The icon and splash show a navy car on a yellow tissue pack, tilted 8 degrees, on #2563EB, with no text. It replaces the "P" mark. iPhone has light, dark (navy) and tinted (grey) icons. Android has foreground and monochrome layers inside the 313 px safe circle and a #2563EB background colour. `docs/app-icon.md` tells the story ("chope", Singapore slang for saving a seat with a tissue pack). Yellow is used in the icon and splash only; the app keeps one accent colour. (2) The device-check workflow runs a step "Update the Android command-line tools" before the emulator step: it installs cmdline-tools 19.0 (for avdmanager) and latest, and puts avdmanager on the path. The job stays non-required and has no continue-on-error.
+- Options for (1): keep the "P" mark; a map pin; a parking sign; the tissue pack. For (2): a different runner image; skip the emulator; update the tools.
+- Why: a "P" and a pin say nothing specific about this app and a pin suggests location use (the app has none). The tissue pack is original, readable at small sizes and ties to the saved-spot idea. The Merlion needs permission and yellow lines have a parking meaning in Singapore, so both are left out. The runner's sdkmanager is too old to install the emulator fully, and the first run failed at emulator creation (hardware-properties.ini), so the tools are updated first. This worked: in run 52929904298 the emulator started. The Maestro flow then failed at the "Levels" heading, which sits below the first screen of the level sheet (it opens at "Open air" and the basements), so the flow now scrolls to level 3. Maestro 2.14 did not substitute MODE in the flow name, so the name is plain text. The flow has not yet passed to the end and the screenshots have not been checked. The step compares no sdkmanager version: the new `latest` is the Android CLI, which has its own numbers (1.1.x), so a comparison with 19.0 was wrong, and a before and after comparison adds nothing the emulator start does not prove. The emulator action calls avdmanager by name from the PATH (checked in its source at the pinned SHA). The splash image is full size by the user's design; on Android 12+ it may be clipped to the round splash mask, to be checked on the CI screenshots, and it is not scaled (the user chose its size). resvg is MPL-2.0 and is a dev tool only: it is not shipped in the app and not modified. PNG bytes are checked on Linux only, so regenerating on another OS may change bytes. The icon generator adds two exact dev dependencies, @resvg/resvg-js and pngjs, which are not imported by the app (FRAMEWORK 3.8: reasons are the SVG renderer and PNG reader the script and tests need).
+
+### D-32: The device check runs a script, uses the Nexus 4 profile and waits 90 seconds for the first screen
+- Decided: (1) The emulator step uses the profile `Nexus 4` with 4 cores, 4096M RAM and disabled animations, and runs `bash scripts/device-check.sh`. The script installs the APK, sets `hide_error_dialogs` to 1, starts the app once with `am start -W` and checks `pidof`, runs the flow in light and dark mode (both always, exit 1 on any failure) and saves the device log of each phase next to the screenshots. (2) The flow waits up to 90 s for "No parking saved yet." directly after `launchApp`. (3) The inline boot wait, `sleep 20` and home key of K-1.13.25 are removed. T-CI-020 stays and now checks the script. Changes D-29.
+- Options: keep the inline script and add sleeps; a larger device profile; only the longer wait; the script with logs.
+- Why: run 52934755346 failed because a "Pixel Launcher isn't responding" dialog covered the correctly rendered app (hierarchy holds only `android:id/aerr_close` and `android:id/aerr_wait`; logcat shows MainActivity displayed after 2 s and no crash). A profile with fewer pixels loads the software-rendered emulator less. The emulator action already waits for `boot_completed`, so the extra waits only added time. A script can run both modes and be tested with stand-in commands, which an inline action script cannot. The app gets no logging; the device log of the empty emulator is enough to explain a failure. Not verified: that the new setup passes in CI.

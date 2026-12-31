@@ -1,0 +1,75 @@
+import type { ReactNode } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
+
+import { useAppInactive } from '@/shared/components/app-cover';
+import { AppText } from '@/shared/components/app-text';
+import { Button } from '@/shared/components/button';
+import { CloseIcon } from '@/shared/components/icons';
+import { shape, space, usePalette } from '@/shared/theme';
+
+interface SheetProps {
+  title: string;
+  onClose: () => void;
+  /** testID of the scrolling content, which holds the rows. */
+  contentTestID: string;
+  children: ReactNode;
+}
+
+/** A bottom sheet on the built-in Modal. It is mounted only while open. */
+export function Sheet({ title, onClose, contentTestID, children }: SheetProps) {
+  const palette = usePalette();
+  const inactive = useAppInactive();
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: palette.scrim }}
+      >
+        <View
+          style={{
+            maxHeight: '85%',
+            backgroundColor: palette.surface,
+            borderTopLeftRadius: shape.radius,
+            borderTopRightRadius: shape.radius,
+            paddingTop: space.s3,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingLeft: space.s4,
+              paddingRight: space.s2,
+            }}
+          >
+            <View style={{ flexShrink: 1 }}>
+              <AppText variant="heading" accessibilityRole="header">
+                {title}
+              </AppText>
+            </View>
+            <Button
+              variant="plain"
+              accessibilityLabel="Close list"
+              icon={<CloseIcon />}
+              onPress={onClose}
+            />
+          </View>
+          <ScrollView
+            testID={contentTestID}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ padding: space.s4, gap: space.s2 }}
+          >
+            {children}
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+      {inactive ? (
+        <View
+          testID="sheet-privacy-cover"
+          style={[StyleSheet.absoluteFill, { backgroundColor: palette.cover }]}
+        />
+      ) : null}
+    </Modal>
+  );
+}

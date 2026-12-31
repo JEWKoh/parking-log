@@ -1,0 +1,95 @@
+# Main flow of the records feature: add a building, choose a level and a lot, save, edit, delete,
+# set Home and delete all data. Run twice by device-check.yml, once with the device in light mode
+# and once in dark mode (MODE is light or dark). Screenshots go to screenshots/ for the artifact.
+# Every text below must exist in src, except the id android:id/button1: tests/scripts/device-check.test.ts
+# checks it. Maestro reads a text as a case-insensitive regular expression, so "?" is written as '\?'.
+# scripts/device-check.sh runs it. The first step after the launch waits up to 90 s for the empty list.
+# This flow passed in CI on GitHub in light and dark mode (device check run 52939199510).
+# Details are in .kiro/specs/part-1-records/review.md.
+# The flow name is plain text: Maestro 2.14 does not substitute MODE in it. MODE is used in the
+# screenshot names, where it is substituted.
+appId: io.github.jewkoh.parkinglog
+name: Main flow
+---
+# Clean start: an empty list.
+- launchApp:
+    clearState: true
+# A first start on a slow, loaded emulator can take a while (run 52934755346). Wait up to 90 s.
+- extendedWaitUntil:
+    visible: "No parking saved yet."
+    timeout: 90000
+- assertVisible: "Parking"
+- assertVisible: "No parking saved yet."
+- takeScreenshot: screenshots/${MODE}-1-empty
+
+# Add parking, then add a building from the building list.
+- tapOn: "Add parking"
+- assertVisible: "Choose building"
+- tapOn: "Choose building"
+- assertVisible: "Type a name to add your first building."
+- tapOn: "Filter buildings"
+- inputText: "Test Mall"
+- hideKeyboard
+- takeScreenshot: screenshots/${MODE}-2-add-building
+- tapOn: "Add Test Mall"
+- assertVisible: "Test Mall"
+
+# Choose level 3A and lot 12.
+- tapOn: "Choose level"
+- assertVisible: "Open air"
+# The sheet opens at "Open air" and the basements. Level 3 is further down.
+- scrollUntilVisible:
+    element: "3"
+    centerElement: true
+- tapOn: "3"
+- tapOn: "A"
+- tapOn: "Lot number"
+- inputText: "12"
+- hideKeyboard
+- takeScreenshot: screenshots/${MODE}-3-new-parking
+
+# Save. The list shows the parking.
+- tapOn: "Save"
+- assertVisible: "Level 3A, Lot 12"
+- takeScreenshot: screenshots/${MODE}-4-list
+
+# Edit: change the lot to 13.
+- tapOn: "Test Mall"
+- assertVisible: "Edit parking"
+- tapOn: "Lot number"
+- eraseText
+- inputText: "13"
+- hideKeyboard
+- tapOn: "Save"
+- assertVisible: "Level 3A, Lot 13"
+
+# Delete the parking. The first "Delete" opens the dialog.
+- tapOn: "Test Mall"
+- assertVisible: "Edit parking"
+- tapOn: "Delete"
+- assertVisible: 'Delete this parking\?'
+# android:id/button1 is the confirm button of an Android dialog. The form behind the dialog also
+# has a "Delete" button, so a tap on the text "Delete" would not say which one.
+- tapOn:
+    id: "android:id/button1"
+- assertVisible: "No parking saved yet."
+- takeScreenshot: screenshots/${MODE}-5-after-delete
+
+# Set Home from the building list.
+- tapOn: "Add parking"
+- tapOn: "Choose building"
+- tapOn: "Edit Test Mall"
+- tapOn: "Set as Home"
+- assertVisible: "Remove Home"
+- takeScreenshot: screenshots/${MODE}-6-home
+
+# Delete all my data. The form returns to an empty building field.
+- scrollUntilVisible:
+    element: "Delete all my data"
+- tapOn: "Delete all my data"
+- assertVisible: 'Delete all my data\?'
+- takeScreenshot: screenshots/${MODE}-7-delete-all
+- tapOn: "Delete everything"
+- assertVisible: "Choose building"
+- tapOn: "Close"
+- assertVisible: "No parking saved yet."
