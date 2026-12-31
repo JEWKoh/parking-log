@@ -19,5 +19,5 @@ A test (T-STORE-030) checks this file against the app config.
 - Photo library, write only: `NSPhotoLibraryAddUsageDescription` says "Parking Log saves the photos you take to your gallery. It never reads your gallery." The read key NSPhotoLibraryUsageDescription is not set (`photosPermission` is false). Choosing a photo uses the system picker, which gives the app only the photo chosen.
 - Encryption: `ITSAppUsesNonExemptEncryption` is false. The app does no encryption of its own. The database and files use the phone's own file protection (`NSFileProtectionComplete`).
 - Privacy manifest (`ios.privacyManifests` in `app.json`): required-reason entries read from the manifests of react-native, expo-constants, expo-file-system, expo-media-library and expo-system-ui (D-50). No other installed package ships a manifest. `NSPrivacyCollectedDataTypes` is empty.
-- Every runtime dependency is listed with a note in `store/data-safety.md`. None sends data.
+- Every runtime dependency is listed with a note in `store/data-safety.md`. None is known to send data.
 - The privacy policy URL for App Store Connect: `https://jewkoh.github.io/parking-log/privacy/`.

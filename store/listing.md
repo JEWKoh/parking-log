@@ -60,7 +60,7 @@ What it does
 - Works in light and dark mode, with Dynamic Type and VoiceOver.
 
 Private by design
-- Everything stays on your iPhone. The app has no account, no server, no ads, no analytics and no network access.
+- Everything stays on your iPhone. The app has no account, no server, no ads, no analytics, and the app's own code makes no network request.
 - Photos are deleted from the app after 30 days and records after 60 days. Your most recent parking is always kept.
 - "Delete all my data" in the building list removes everything the app has stored.
 - Your iPhone's own iCloud backup may include the app's data, under your backup settings.

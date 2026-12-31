@@ -17,7 +17,7 @@ Source of the answers: the code (no network call, the INTERNET permission is blo
 
 ## Things to explain
 
-- The phone's own backup: Android Auto Backup and phone-to-phone transfer can copy the app's records and photos to the user's Google account. That is done by Android under the user's settings, not by the developer, and the developer cannot read it. Confirm in Play Console how it wants this described.
+- The phone's own backup: Android Auto Backup and phone-to-phone transfer can copy the app's database folder (the records) to the user's Google account. Photos are not in the cloud backup; they move only in a phone-to-phone transfer. That is done by Android under the user's settings, not by the developer, and the developer cannot read it. Confirm in Play Console how it wants this described.
 - Camera: used when the user taps Take photo. Photos stay in the app and in the gallery.
 - Gallery save: a photo taken in the app is added to the gallery (`android.permission.WRITE_EXTERNAL_STORAGE`, Android 12L and older only). The app never reads, lists or deletes gallery photos.
 - Permissions the app config asks for: `android.permission.CAMERA` and `android.permission.WRITE_EXTERNAL_STORAGE` (up to SDK 32). No others.
@@ -25,28 +25,28 @@ Source of the answers: the code (no network call, the INTERNET permission is blo
 
 ## Dependencies
 
-Each runtime dependency of `package.json`, checked on the day of Part 4 (D-50). None sends data. The app's own code makes no network call (a lint rule forbids it), the INTERNET permission is blocked on Android, and the iOS privacy manifests were read from `node_modules`. The packages were not read line by line, and on iOS nothing blocks network use at the system level.
+Each runtime dependency of `package.json`, checked on the day of Part 4 (D-50). None is known to send data. The app's own code makes no network call (a lint rule forbids it), the INTERNET permission is blocked on Android, and the iOS privacy manifests were read from `node_modules`. The packages were not read line by line, and on iOS nothing blocks network use at the system level.
 
 | Package | Used for | Sends data |
 |---|---|---|
-| `expo` | App runtime and config | No data sent |
-| `expo-build-properties` | Build setting only, not in the app | No data sent |
-| `expo-constants` | Reads the app's own config | No data sent |
-| `expo-crypto` | Random ids on the phone | No data sent |
-| `expo-file-system` | Photo files in the app folder | No data sent |
-| `expo-image-manipulator` | Shrinks a photo on the phone | No data sent |
-| `expo-image-picker` | Camera and system photo picker | No data sent |
-| `expo-linking` | Deep link scheme of the app (the policy line uses React Native's `Linking`) | No data sent |
-| `expo-media-library` | Saves a taken photo to the gallery, write only | No data sent |
-| `expo-router` | Screens and navigation | No data sent |
-| `expo-splash-screen` | Splash screen | No data sent |
-| `expo-sqlite` | The local database | No data sent |
-| `expo-status-bar` | Status bar colour | No data sent |
-| `expo-system-ui` | System bar colours | No data sent |
-| `react` | UI library | No data sent |
-| `react-native` | App framework | No data sent |
-| `react-native-gesture-handler` | Touch handling | No data sent |
-| `react-native-reanimated` | Animation | No data sent |
-| `react-native-safe-area-context` | Screen insets | No data sent |
-| `react-native-screens` | Native screens | No data sent |
-| `react-native-worklets` | Animation runtime | No data sent |
+| `expo` | App runtime and config | None known |
+| `expo-build-properties` | Build setting only, not in the app | None known |
+| `expo-constants` | Reads the app's own config | None known |
+| `expo-crypto` | Random ids on the phone | None known |
+| `expo-file-system` | Photo files in the app folder | None known |
+| `expo-image-manipulator` | Shrinks a photo on the phone | None known |
+| `expo-image-picker` | Camera and system photo picker | None known |
+| `expo-linking` | Deep link scheme of the app (the policy line uses React Native's `Linking`) | None known |
+| `expo-media-library` | Saves a taken photo to the gallery, write only | None known |
+| `expo-router` | Screens and navigation | None known |
+| `expo-splash-screen` | Splash screen | None known |
+| `expo-sqlite` | The local database | None known |
+| `expo-status-bar` | Status bar colour | None known |
+| `expo-system-ui` | System bar colours | None known |
+| `react` | UI library | None known |
+| `react-native` | App framework | None known |
+| `react-native-gesture-handler` | Touch handling | None known |
+| `react-native-reanimated` | Animation | None known |
+| `react-native-safe-area-context` | Screen insets | None known |
+| `react-native-screens` | Native screens | None known |
+| `react-native-worklets` | Animation runtime | None known |

@@ -6,7 +6,8 @@
 //   1. Target SDK of at least TARGET_SDK_MIN.
 //   2. Every 64-bit native library (.so) has ELF segments aligned to at least PAGE_SIZE_MIN. In an
 //      .apk the stored library must also start at a multiple of PAGE_SIZE_MIN in the zip.
-//   3. Permissions only from ALLOWED_PERMISSIONS, and never INTERNET.
+//   3. Permissions only from ALLOWED_PERMISSIONS, never INTERNET, and WRITE_EXTERNAL_STORAGE only
+//      with android:maxSdkVersion="32".
 //   4. A semver version name and a version code of 1 or more.
 //   5. The file is at most MAX_PACKAGE_MB.
 // 32-bit libraries are skipped: the 16 KB page size rule is for 64-bit devices.
@@ -23,6 +24,8 @@ const PAGE_SIZE_MIN = 16384;
 const MAX_PACKAGE_MB = 60;
 
 const PREFIX = 'android.permission.';
+/** Permissions that must carry this android:maxSdkVersion, as in check-apk-permissions.mjs. */
+const REQUIRED_MAX_SDK = new Map([[`${PREFIX}WRITE_EXTERNAL_STORAGE`, '32']]);
 /** Keep in step with ALLOWED_PERMISSIONS in check-apk-permissions.mjs. */
 const ALLOWED_PERMISSIONS = ['CAMERA', 'WRITE_EXTERNAL_STORAGE'].map((name) => `${PREFIX}${name}`);
 
@@ -104,6 +107,9 @@ export function checkManifest(xml) {
     if (!name || attribute(tag, 'tools:node') === 'remove') continue;
     if (name === `${PREFIX}INTERNET`) problems.push(`${name} must not be present`);
     else if (!allowed.has(name)) problems.push(`permission not on the allow list: ${name}`);
+    else if (REQUIRED_MAX_SDK.has(name) && attribute(tag, 'android:maxSdkVersion') !== REQUIRED_MAX_SDK.get(name)) {
+      problems.push(`permission ${name} must have android:maxSdkVersion="${REQUIRED_MAX_SDK.get(name)}"`);
+    }
   }
 
   const versionName = attribute(manifest, 'android:versionName');
