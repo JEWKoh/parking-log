@@ -240,7 +240,10 @@ export function BuildingSheet({ selectedId, onSelect, onClose, onChanged, onData
       <Pressable
         accessibilityRole="link"
         accessibilityLabel="Privacy policy"
-        onPress={() => void Linking.openURL(POLICY_URL)}
+        onPress={() => {
+          // No browser can mean a rejected promise. The list stays open and nothing else happens.
+          Linking.openURL(POLICY_URL).catch(() => undefined);
+        }}
         style={{ minHeight: shape.minTouch, justifyContent: 'center', alignItems: 'center', marginTop: space.s3 }}
       >
         <AppText variant="caption" tone="accent">

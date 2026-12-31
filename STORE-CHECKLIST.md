@@ -5,7 +5,7 @@ These steps need your accounts, your keys and your repository settings. The buil
 ## Missing right now
 
 Repository settings (Settings in GitHub):
-- Environment `store` (Settings, Environments, New environment). Add yourself as a required reviewer so a release needs your approval.
+- Environment `store` (Settings, Environments, New environment). Add yourself as a required reviewer so a release needs your approval, and limit deployment branches to `main` so a workflow edited on another branch cannot read the secrets.
 - Pages source set to GitHub Actions (Settings, Pages, Build and deployment, Source). Without it `pages.yml` fails and the policy link in the app opens a missing page.
 
 Secrets, all in the environment `store` (never as repository secrets), read only by `.github/workflows/store-release.yml`:

@@ -26,7 +26,7 @@ What it does
 
 Private by design
 - Everything stays on your phone. The app has no account, no server, no ads, no analytics and no network access.
-- Photos are deleted from the app after 30 days. Records are deleted after 60 days.
+- Photos are deleted from the app after 30 days and records after 60 days. Your most recent parking is always kept.
 - "Delete all my data" in the building list removes everything the app has stored.
 - Your phone's own backup may copy the app's data to your Google account, under your phone's backup settings.
 - The app can take photos and save them to your gallery. It cannot browse or delete the photos in your gallery.
@@ -61,7 +61,7 @@ What it does
 
 Private by design
 - Everything stays on your iPhone. The app has no account, no server, no ads, no analytics and no network access.
-- Photos are deleted from the app after 30 days. Records are deleted after 60 days.
+- Photos are deleted from the app after 30 days and records after 60 days. Your most recent parking is always kept.
 - "Delete all my data" in the building list removes everything the app has stored.
 - Your iPhone's own iCloud backup may include the app's data, under your backup settings.
 - The app can save photos you take to your library. It cannot browse or delete the photos in your library.
