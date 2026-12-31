@@ -27,9 +27,13 @@ async function setWindow(width: number, fontScale: number): Promise<void> {
 
 describe('form details', () => {
   let app: TestApp;
+  let announce: jest.SpyInstance;
 
   beforeEach(async () => {
     resetRouterMock();
+    announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
+    // The preset already mocks AccessibilityInfo, so the spy can carry calls over from an earlier test.
+    announce.mockClear();
     app = createFakeApp({ now: localDate(2026, 6, 15) });
     await app.buildings.addBuilding('Mall One');
     await app.buildings.addBuilding('Harbour Tower');
@@ -46,7 +50,6 @@ describe('form details', () => {
   }
 
   it('T-UI-008: saving an empty form shows the building, level and lot messages at once, each beside its field', async () => {
-    jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
     await renderForm();
 
     await pressButton('Save');
@@ -63,7 +66,6 @@ describe('form details', () => {
   });
 
   it('T-UI-009: only the first message is announced, once', async () => {
-    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
     await renderForm();
 
     await pressButton('Save');
