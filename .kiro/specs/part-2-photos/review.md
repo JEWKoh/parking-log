@@ -1,24 +1,22 @@
-# Review of the Part 2 branch
+# Review of the Part 2 branch (K-2.6)
 
-Checked against the Part 2 requirements, design and SPEC.md 5.2 and 6.1, tests first.
+Whole `git diff main` (79 files), read with the code review and security skills. Order: tests, correctness, readability, architecture, security, performance. Reviewed at 89604a4 plus the doc commit that holds this file.
 
-## Facts
-- npm test: 342 tests in 34 suites pass. Traceability: 120 requirements, 289 scenarios, 293 tests. Lint and typecheck pass.
-- The photo store suite runs on the file store (stand-in file system) and the fake; the photo repository suite runs on node:sqlite and the fake.
-- Migration 2 is the SQL of SPEC.md 5.2. A database at user_version 1 with records is upgraded and keeps them (T-DB-031); a failing migration 2 keeps version 1 (T-DB-032).
+## Mutation checks (each reverted with git checkout, `git status` clean after)
+1. Three-photo limit: raising the check in `parking/service.ts` to `MAX_PHOTOS + 1` was NOT caught, because the fake repository throws E_PHOTO_LIMIT too. Added a service test with a lenient repository (K-2.6.3); the same mutation now fails it.
+2. Most recent parking: removing the clause in `photos/sqlite-repository.ts` fails T-PHOTO-014. Day boundary: `<=` in the SQL fails T-PHOTO-014; cutoff `-PHOTO_DAYS + 1` in `photos/service.ts` fails T-PHOTO-060.
+3. Chosen photo saved to the gallery: adding the save in `choosePhotos` fails T-PHOTO-023, T-PHOTO-029, T-PHOTO-082. Adding `deleteAssetsAsync` to the lint allow list fails T-SEC-035.
 
-## Findings
-1. Test fixes in their own commits, no assertion changed (D-36): T-DB-034 dynamic import, adapter test mock factories, T-PHOTO-060, T-PHOTO-066 and T-PHOTO-096 dates outside the Part 1 date window.
-2. Part 1 tests changed with the code (K-2.3.8): user_version 2 and the photo table (T-DB-001..003), deleteAllData with the photo store (T-DATA-001..009 and the SQL safety test), CAMERA and WRITE_EXTERNAL_STORAGE allowed (T-SEC-024, T-CI-007), the test helper wires the photo service.
-3. The parking service imported a value from the photos index, which loaded the Expo adapters for every user of the parking module. Removed; the photo store checks the names (D-36).
-4. Clean-up starts 250 ms after the first list is shown, once per start (D-36). It truncates the log file after expired rows were deleted.
-5. Photos stay in memory until Save (D-34); leaving the form leaves no file (T-PHOTO-088).
-6. Prebuild in a copy of the repository (not committed): Android app manifest has CAMERA, WRITE_EXTERNAL_STORAGE with maxSdkVersion 32, and every blocked permission including INTERNET as tools:node="remove"; `check-apk-permissions.mjs --release` passed on it. Library manifests: their extra permissions are in the blocked list, their components have exported="false". iOS Info.plist has only the camera text and the add-only photo text, and data protection Complete.
+## Findings and fixes
+- Required, fixed: the empty slot read "Take" and "Choose", SPEC 10.2 says "Take photo" and "Choose photo" (D-36). Test first (K-2.6.1), then the fix (K-2.6.2): wide slot, wrapping labels, 48 dp targets. UIUX 5.2 and D-36 updated.
+- Required, fixed: the adapter test failed in about one full run in three on a clean tree (6 tests, mock not shared with the adapter). Without `virtual: true`, 12 full runs passed (K-2.6.4).
+- Checked, no change: console and logged paths (none in src, lint rule T-SEC-005); the viewer draws its own cover and the form adds no other sheet; temp files are discarded after the copy is made; a failed save deletes new files (T-PHOTO-044 to 046); an edit removes a photo's file only after the database write (T-PHOTO-047); SECURITY.md, README and the backup rules match the code; no claim of proof.
+- Clean-up timer: set up in an effect, cleared on unmount, runs once per mounted list, no background task. No test covers the unmount clear; checked by reading only.
+
+## Not fixed
+- Low: clean-up deletes files no row names. A save that writes its files in the same milliseconds could lose them. Needs a first list plus a form save inside the 250 ms window; not reproduced.
+- Low: `isPhotoExpired` is used only by T-PHOTO-003. The real boundary is in the SQL and service and is tested (T-PHOTO-014, T-PHOTO-060).
+- Risk, needs a device: clean-up clears the picker cache at start, and the pending camera result is read only when the form opens. If Android restarts the app on the list, the held photo may be gone.
 
 ## Not verified
-- Gradle, the merged APK manifest, apkanalyzer, GitHub Actions, the device check and Maestro on an emulator.
-- Camera, system photo picker, gallery save and its permission on Android 12L and older, Android 13 and later and iOS; the pending result after Android closes the app; the real re-encode and that the native encoder drops GPS (the second strip is tested).
-- The Maestro flow only checks that the photo section and note show. The camera and picker are not automated.
-
-## Left for later
-- The viewer has no zoom or swipe on purpose. The removal of a saved photo is final only on Save.
+- Gradle, merged APK manifest, GitHub Actions, Maestro, camera, picker, gallery save, real re-encode on a device.
