@@ -6,10 +6,21 @@ import { createParkingService } from '@/features/parking';
 import { createFakeParkingRepository } from '@/features/parking/fake-repository';
 import { createSqliteParkingRepository } from '@/features/parking/sqlite-repository';
 import type { ParkingRepository, ParkingService } from '@/features/parking/types';
+import {
+  createFakePhotoRepository,
+  createFakePhotoStore,
+  createPhotoService,
+  createSqlitePhotoRepository,
+  type PhotoRepository,
+  type PhotoService,
+  type PhotoStore,
+} from '@/features/photos';
 import type { Databases } from '@/shared/db/types';
 import { createFakeData } from '@/shared/fake-data';
 import type { AppServices } from '@/shared/services';
 import type { Clock, IdGenerator } from '@/shared/types';
+
+import { createFakeCamera, createFakeGallery, createFakeProcessor, createFakeTemp } from './photo-fakes';
 
 export interface MutableClock extends Clock {
   set(date: Date): void;
@@ -46,8 +57,11 @@ export interface TestApp {
   clock: MutableClock;
   buildingRepository: BuildingRepository;
   parkingRepository: ParkingRepository;
+  photoRepository: PhotoRepository;
+  photoStore: PhotoStore;
   buildings: BuildingService;
   parking: ParkingService;
+  photos: PhotoService;
 }
 
 export interface TestAppOptions {
@@ -62,6 +76,7 @@ export function createFakeApp(options: TestAppOptions = {}): TestApp {
   return wire(
     createFakeBuildingRepository(data),
     createFakeParkingRepository(data),
+    createFakePhotoRepository(data),
     options,
   );
 }
@@ -74,6 +89,7 @@ export function createSqliteApp(
   return wire(
     createSqliteBuildingRepository(databases),
     createSqliteParkingRepository(databases),
+    createSqlitePhotoRepository(databases),
     options,
   );
 }
@@ -81,18 +97,34 @@ export function createSqliteApp(
 function wire(
   buildingRepository: BuildingRepository,
   parkingRepository: ParkingRepository,
+  photoRepository: PhotoRepository,
   options: TestAppOptions,
 ): TestApp {
   const clock = createClock(options.now);
   const newId = sequentialIds(options.idPrefix);
+  const photoStore = createFakePhotoStore();
   return {
     clock,
     buildingRepository,
     parkingRepository,
+    photoRepository,
+    photoStore,
     buildings: createBuildingService({ repository: buildingRepository, clock, newId }),
     parking: createParkingService({
       repository: parkingRepository,
       buildings: buildingRepository,
+      photos: photoRepository,
+      photoStore,
+      clock,
+      newId,
+    }),
+    photos: createPhotoService({
+      repository: photoRepository,
+      store: photoStore,
+      gallery: createFakeGallery(),
+      camera: createFakeCamera(),
+      processor: createFakeProcessor(),
+      temp: createFakeTemp(),
       clock,
       newId,
     }),
@@ -103,6 +135,7 @@ export function toServices(app: TestApp, deleteAllData: () => Promise<void> = ()
   return {
     buildings: app.buildings,
     parking: app.parking,
+    photos: app.photos,
     clock: app.clock,
     deleteAllData,
   };

@@ -100,12 +100,15 @@ describe('Android and iOS config', () => {
     expect(JSON.stringify(config.plugins)).toContain('android-security');
   });
 
-  it('T-SEC-024: VIBRATE and WRITE_EXTERNAL_STORAGE are blocked for release and development builds', () => {
+  it('T-SEC-024: VIBRATE is blocked and only CAMERA and WRITE_EXTERNAL_STORAGE are allowed for release and development builds', () => {
     for (const devBuild of [false, true]) {
       const blocked = build(devBuild).android?.blockedPermissions ?? [];
       expect(blocked).toContain('android.permission.VIBRATE');
-      expect(blocked).toContain('android.permission.WRITE_EXTERNAL_STORAGE');
-      expect(build(devBuild).android?.permissions ?? []).toEqual([]);
+      expect(blocked).not.toContain('android.permission.WRITE_EXTERNAL_STORAGE');
+      expect(build(devBuild).android?.permissions ?? []).toEqual([
+        'android.permission.CAMERA',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
+      ]);
     }
   });
 
