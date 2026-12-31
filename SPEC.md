@@ -612,5 +612,6 @@ Backup becomes one small microservice with its own database and file storage. Ea
 - No database encryption of the app's own (see "Not added" in section 6.2). The phone's own storage encryption applies.
 - The neutral cover in the app switcher is best effort and depends on the OS snapshot timing.
 - In Part 1 old records do not expire (section 3).
+- Building and zone names use SQLite NOCASE, which folds ASCII case only. Names that differ only by a non-ASCII capital (for example "É" and "é") count as different (D-16).
 - Release APKs signed with Expo's public debug key before Part 4 are for testing only.
 - Sandbox checks cannot run an emulator, Gradle or Docker. Those checks run in CI.
