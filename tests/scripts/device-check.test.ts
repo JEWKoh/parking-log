@@ -182,12 +182,18 @@ describe('Maestro flow', () => {
     expect(flow.steps[0]).toEqual({ command: 'launchApp', value: { clearState: 'true' } });
 
     // Every selector exists in src.
+    // Text typed earlier in the flow (the building name) is data, so it may also be looked for.
     const missing: string[] = [];
+    const typedBefore = new Set<string>();
     for (const step of flow.steps) {
       for (const target of targetsOf(step)) {
         const text = literalOf(target.value);
-        if (!inSource(text, source)) missing.push(`${step.command} ${target.kind} "${text}"`);
+        const known = typedBefore.has(text.toLowerCase());
+        if (target.kind === 'id' ? !source.exact.has(text.toLowerCase()) : !known && !inSource(text, source)) {
+          missing.push(`${step.command} ${target.kind} "${text}"`);
+        }
       }
+      if (step.command === 'inputText' && typeof step.value === 'string') typedBefore.add(step.value.toLowerCase());
     }
     expect(missing).toEqual([]);
 
