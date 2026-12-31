@@ -19,6 +19,16 @@ export function createBuildingService({ repository, clock, newId }: BuildingServ
   }
 
   return {
+    async addBuildingAsHome(name) {
+      const id = newId();
+      await repository.insertBuildingAsHome({
+        id,
+        name: validateBuildingName(name),
+        createdAt: clock.now().toISOString(),
+      });
+      return requireBuilding(id);
+    },
+
     async addBuilding(name) {
       const id = newId();
       await repository.insertBuilding({

@@ -35,6 +35,8 @@ export interface BuildingRepository {
   listBuildings(): Promise<Building[]>;
   getBuilding(id: string): Promise<Building | null>;
   insertBuilding(building: NewBuilding): Promise<void>;
+  /** Saves the building and makes it Home, clearing the old Home, in one transaction. */
+  insertBuildingAsHome(building: NewBuilding): Promise<void>;
   renameBuilding(id: string, name: string): Promise<void>;
   deleteBuilding(id: string): Promise<void>;
   /** Clears the old Home and sets the new one in one transaction. */
@@ -56,6 +58,8 @@ export interface BuildingSearchResult {
 
 export interface BuildingService {
   addBuilding(name: string): Promise<Building>;
+  /** Saves a new building and makes it Home in one transaction. */
+  addBuildingAsHome(name: string): Promise<Building>;
   renameBuilding(id: string, name: string): Promise<void>;
   deleteBuilding(id: string): Promise<void>;
   setHome(id: string): Promise<void>;

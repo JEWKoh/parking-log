@@ -68,8 +68,10 @@ export function createExpoSqliteOpener(): DatabaseOpener {
         source = await SQLite.openDatabaseAsync(DATABASE_NAME, { useNewConnection: true });
         target = await SQLite.openDatabaseAsync(DAMAGED_COPY_NAME, { useNewConnection: true });
         await SQLite.backupDatabaseAsync({ sourceDatabase: source, destDatabase: target });
+        return true;
       } catch {
         // The copy is best effort. The damaged file stays where it is either way.
+        return false;
       } finally {
         await target?.closeAsync().catch(() => undefined);
         await source?.closeAsync().catch(() => undefined);

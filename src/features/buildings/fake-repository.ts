@@ -59,6 +59,13 @@ export function createFakeBuildingRepository(data: FakeData): BuildingRepository
       data.buildings.push({ ...building, isHome: false });
     },
 
+    async insertBuildingAsHome(building) {
+      checkName(building.name, BUILDING_NAME_MAX);
+      if (nameTaken(building.name, null)) throw new AppError('E_DUPLICATE', { field: 'name' });
+      for (const existing of data.buildings) existing.isHome = false;
+      data.buildings.push({ ...building, isHome: true });
+    },
+
     async renameBuilding(id, name) {
       const record = data.buildings.find((building) => building.id === id);
       if (!record) throw new AppError('E_NOT_FOUND');

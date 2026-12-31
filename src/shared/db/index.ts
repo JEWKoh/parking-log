@@ -1,49 +1,76 @@
-import { AppError } from '@/shared/errors';
+import { AppError, DAMAGED_NO_COPY_MESSAGE } from '@/shared/errors';
 
+import { isCorruption } from './errors';
 import { runMigrations } from './migrations';
 import type { Database, DatabaseOpener, Databases } from './types';
 
 export * from './types';
 export { MIGRATIONS, runMigrations } from './migrations';
 
-/** PRAGMA wal_checkpoint(TRUNCATE) on a write connection. */
+const CHECKPOINT_ATTEMPTS = 5;
+const CHECKPOINT_WAIT_MS = 100;
+
+/**
+ * PRAGMA wal_checkpoint(TRUNCATE) on a write connection. SQLite reports a blocked checkpoint in
+ * the first column (busy = 1) instead of throwing, so the result is read and tried again.
+ * Throws when the log still could not be truncated.
+ */
 export async function checkpoint(db: Database): Promise<void> {
-  await db.getAll('PRAGMA wal_checkpoint(TRUNCATE)');
+  for (let attempt = 1; attempt <= CHECKPOINT_ATTEMPTS; attempt += 1) {
+    const rows = await db.getAll('PRAGMA wal_checkpoint(TRUNCATE)');
+    if (Number(Object.values(rows[0] ?? {})[0]) === 0) return;
+    if (attempt < CHECKPOINT_ATTEMPTS) {
+      await new Promise<void>((resolve) => setTimeout(resolve, CHECKPOINT_WAIT_MS));
+    }
+  }
+  throw new Error('wal_checkpoint stayed busy');
 }
 
 async function openChecked(opener: DatabaseOpener): Promise<Database> {
-  let write: Database | null = null;
+  const write = await opener.open('write');
+  let ok = false;
   try {
-    write = await opener.open('write');
     const rows = await write.getAll('PRAGMA quick_check');
-    const ok = rows.length === 1 && Object.values(rows[0] ?? {})[0] === 'ok';
-    if (!ok) throw new Error('quick_check failed');
-    return write;
-  } catch {
-    // Keep a copy first. The original file is never changed or removed here.
-    if (write) await write.close().catch(() => undefined);
-    await opener.keepCopyOfDamagedFile();
-    throw new AppError('E_DB_DAMAGED');
+    ok = rows.length === 1 && Object.values(rows[0] ?? {})[0] === 'ok';
+  } catch (error) {
+    // quick_check itself can fail on a corrupt file. Any other error (disk full, locked) is not damage.
+    if (!isCorruption(error)) {
+      await write.close().catch(() => undefined);
+      throw error;
+    }
   }
+  if (ok) return write;
+
+  // Only a failed check means damage. Keep a copy first. The original is never changed or removed.
+  await write.close().catch(() => undefined);
+  const copied = await opener.keepCopyOfDamagedFile().catch(() => false);
+  throw copied ? new AppError('E_DB_DAMAGED') : new AppError('E_DB_DAMAGED', { message: DAMAGED_NO_COPY_MESSAGE });
 }
 
 /** Opens the write and read connections, sets PRAGMAs, runs quick_check and migrations. */
 export async function openDatabases(opener: DatabaseOpener): Promise<Databases> {
   const write = await openChecked(opener);
-  await write.execBatch(
-    'PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA trusted_schema = OFF; PRAGMA secure_delete = ON',
-  );
   try {
+    await write.execBatch(
+      'PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA trusted_schema = OFF; PRAGMA secure_delete = ON',
+    );
     await runMigrations(write);
   } catch (error) {
     await write.close().catch(() => undefined);
     throw error;
   }
 
-  const read = await opener.open('read');
-  await read.execBatch(
-    'PRAGMA foreign_keys = ON; PRAGMA trusted_schema = OFF; PRAGMA query_only = ON',
-  );
+  let read: Database | null = null;
+  try {
+    read = await opener.open('read');
+    await read.execBatch(
+      'PRAGMA foreign_keys = ON; PRAGMA trusted_schema = OFF; PRAGMA query_only = ON',
+    );
+  } catch (error) {
+    await read?.close().catch(() => undefined);
+    await write.close().catch(() => undefined);
+    throw error;
+  }
 
   return {
     write,

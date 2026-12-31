@@ -4,6 +4,11 @@ function messageOf(error: unknown): string {
   return typeof error.message === 'string' ? error.message : '';
 }
 
+/** True when SQLite says the file is corrupt or not a database (SQLITE_CORRUPT, SQLITE_NOTADB). */
+export function isCorruption(error: unknown): boolean {
+  return /malformed|not a database|corrupt/i.test(messageOf(error));
+}
+
 /** True when SQLite refused a row because a UNIQUE rule would be broken. */
 export function isUniqueViolation(error: unknown): boolean {
   return /UNIQUE constraint failed/i.test(messageOf(error));

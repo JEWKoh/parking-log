@@ -13,6 +13,10 @@ const MESSAGES: Record<ErrorCode, string> = {
   E_DB_DAMAGED: 'The saved data looks damaged. A copy was kept. Nothing was deleted.',
 };
 
+/** Shown when the damaged file could not be copied. */
+export const DAMAGED_NO_COPY_MESSAGE =
+  'The saved data looks damaged. No copy could be made. Nothing was deleted.';
+
 const UNKNOWN_MESSAGE = 'Something went wrong. Nothing was changed.';
 
 /** An expected failure. The message is plain text and safe to show to the user. */

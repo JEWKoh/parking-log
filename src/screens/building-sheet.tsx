@@ -70,14 +70,13 @@ export function BuildingSheet({ selectedId, onSelect, onClose, onChanged, onData
 
   async function addOffered(name: string) {
     await attempt(async () => {
-      const added = await buildings.addBuilding(name);
       if (pickingHome) {
-        await buildings.setHome(added.id);
+        await buildings.addBuildingAsHome(name);
         setPickingHome(false);
         setFilter('');
         changed();
       } else {
-        onSelect(added);
+        onSelect(await buildings.addBuilding(name));
       }
     });
   }

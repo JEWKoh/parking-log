@@ -24,6 +24,9 @@ export function createParkingService({
     if (input.buildingId === null) {
       throw new AppError('E_VALIDATION', { field: 'building', message: 'Choose a building' });
     }
+    // Shape and length of every field first (SPEC.md 4.2), then the lookups and the zone rules.
+    const level = validateLevel(input.level);
+    const lotNumber = validateLot(input.lotNumber);
     const building = await buildings.getBuilding(input.buildingId);
     if (!building) throw new AppError('E_NOT_FOUND', { field: 'building' });
 
@@ -38,8 +41,8 @@ export function createParkingService({
     return {
       buildingId: building.id,
       zoneId: input.zoneId,
-      level: validateLevel(input.level),
-      lotNumber: validateLot(input.lotNumber),
+      level,
+      lotNumber,
       parkedOn: validateDate(input.parkedOn, today(), storedDate),
     };
   }

@@ -67,6 +67,23 @@ export function createSqliteBuildingRepository({ write, read }: Connections): Bu
       }
     },
 
+    async insertBuildingAsHome(building: NewBuilding) {
+      try {
+        await write.transaction(async () => {
+          await write.run('INSERT INTO building (id, name, is_home, created_at) VALUES (?, ?, 0, ?)', [
+            building.id,
+            building.name,
+            building.createdAt,
+          ]);
+          await write.run('UPDATE building SET is_home = 0 WHERE is_home = 1');
+          await write.run('UPDATE building SET is_home = 1 WHERE id = ?', [building.id]);
+        });
+      } catch (error) {
+        if (isUniqueViolation(error)) throw new AppError('E_DUPLICATE', { field: 'name' });
+        throw error;
+      }
+    },
+
     async renameBuilding(id, name) {
       let changes = 0;
       try {

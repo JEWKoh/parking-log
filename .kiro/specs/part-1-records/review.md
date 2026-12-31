@@ -33,3 +33,8 @@ Written and parsed with `yaml.safe_load`. They have not run. Actions are pinned 
 - Several exported types in `src/shared` are used only in their own file.
 - `README.md` says records are not deleted automatically yet; that arrives later.
 - Maestro `${MODE}` in the flow name is untested against Maestro 2.14.0.
+## Second review
+- Fixed: busy checkpoint is retried then reported (T-DATA-005/006); only a failed or corrupt quick_check is E_DB_DAMAGED and the message says when no copy was made (T-DB-012/013); failed opens close the write connection (T-DB-014/015); add as Home is one transaction (T-HOME-008); shape checks run first (T-PARK-021).
+- Not fixed, copy replaced each launch and no reset from the failed screen: needs a file check or a new reset screen, which is new behaviour. The gap stays in SECURITY.md section 5.
+- Not fixed, date shape still checks with the date window: one field, only the first message differs.
+- Not fixed, left for a later Part: sheet load errors, form state after delete all, `exported` on non-activities, mobsfscan on the generated project, Maestro checksum, `eslint .` on root JS files, `globalThis.fetch`, computed `db['run']`, plain `run` inside an open transaction (no caller does it).

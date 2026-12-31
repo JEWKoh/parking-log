@@ -22,8 +22,8 @@ export type ConnectionRole = 'write' | 'read';
 
 export interface DatabaseOpener {
   open(role: ConnectionRole): Promise<Database>;
-  /** Keeps a copy of a damaged database file beside the original. Never removes the original. */
-  keepCopyOfDamagedFile(): Promise<void>;
+  /** Keeps a copy of a damaged database file beside the original. Never removes the original. Resolves true when the copy exists. */
+  keepCopyOfDamagedFile(): Promise<boolean>;
 }
 
 export interface Databases {

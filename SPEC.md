@@ -85,11 +85,11 @@ Each value is defined here once. Code names each constant in one file (`src/shar
 | E_DUPLICATE | A building or zone name already exists | "That name is already saved." |
 | E_IN_USE | A building or zone is used by a parking | "This is used by a saved parking, so it cannot be deleted." |
 | E_NOT_FOUND | A building, zone or parking does not exist | "That item could not be found." |
-| E_DB_DAMAGED | quick_check failed when opening the database | "The saved data looks damaged. A copy was kept. Nothing was deleted." |
+| E_DB_DAMAGED | quick_check failed when opening the database | "The saved data looks damaged. A copy was kept. Nothing was deleted." When the copy could not be made: "The saved data looks damaged. No copy could be made. Nothing was deleted." Any other open failure is not E_DB_DAMAGED. |
 | E_IMAGE | A picked image cannot be decoded (Part 2) | "That photo could not be used. Please choose another." |
 | E_PHOTO_LIMIT | A fourth photo was added (Part 2) | "A parking can hold up to 3 photos." |
 
-Check order when saving a parking: shape and length of each field, then existence of building and zone, then the zone rules, then the date window, then the write. Fail fast: nothing is written before every check passes.
+Check order when saving a parking: shape and length of each field (building, level, lot number), then existence of building and zone, then the zone rules, then the date window, then the write. Fail fast: nothing is written before every check passes.
 
 ### 4.3 Level options
 
@@ -229,7 +229,7 @@ The reference is the OWASP MASVS 2.1 checklist. SECURITY.md has one line per con
 - Only the database module opens the database. Screens, hooks and services cannot import `expo-sqlite` (lint).
 - Two connections: a write connection (repositories only) and one with `PRAGMA query_only = ON` for trends and lists.
 - Every value is a bound parameter. SQL text is constant. Lint rejects string building, template values and raw `exec` outside migrations. A changed sort order or table name comes from a fixed list.
-- On every connection set `PRAGMA foreign_keys = ON` and `trusted_schema = OFF`. The write connection also sets `secure_delete = ON` and runs `wal_checkpoint(TRUNCATE)` after each clean-up.
+- On every connection set `PRAGMA foreign_keys = ON` and `trusted_schema = OFF`. The write connection also sets `secure_delete = ON` and runs `wal_checkpoint(TRUNCATE)` after each clean-up. A busy result is tried again a few times and then reported as a failure, never as success.
 - Every table is STRICT.
 - Prove deletion: a test checks that the text of an expired or deleted record is no longer in the database file or the -wal file.
 - Check every row and input against a strict type before use. Rules live in both the service and the database constraints.
@@ -543,7 +543,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-ZONE-04 | Delete a zone | T-ZONE-009, T-ZONE-010, T-ZONE-011 |
 | F-ZONE-05 | Zone is required only for buildings with zones | T-ZONE-012, T-ZONE-013, T-ZONE-014, T-ZONE-015 |
 | F-ZONE-06 | Zone controls on the form | T-ZONE-016, T-ZONE-017, T-ZONE-018 |
-| F-HOME-01 | Only one Home building | T-HOME-001, T-HOME-002, T-HOME-003 |
+| F-HOME-01 | Only one Home building | T-HOME-001, T-HOME-002, T-HOME-003, T-HOME-008 |
 | F-HOME-02 | Remove Home | T-HOME-004 |
 | F-HOME-03 | Home row in the building list | T-HOME-005, T-HOME-006, T-HOME-007 |
 | F-LEVEL-01 | Level options | T-LEVEL-001, T-LEVEL-002, T-LEVEL-003 |
@@ -560,19 +560,21 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-PARK-07 | Parking list | T-PARK-015, T-PARK-016, T-PARK-017 |
 | F-PARK-08 | Save once | T-PARK-018 |
 | F-PARK-09 | Unsaved changes | T-PARK-019, T-PARK-020 |
+| F-PARK-10 | Check order | T-PARK-021 |
 | F-DATE-01 | Date defaults to today | T-DATE-001, T-DATE-002 |
 | F-DATE-02 | No future date | T-DATE-003 |
 | F-DATE-03 | Date window of 60 days | T-DATE-004, T-DATE-005 |
 | F-DATE-04 | Day buttons | T-DATE-006, T-DATE-007, T-DATE-008 |
-| F-DATA-01 | Delete all my data | T-DATA-001, T-DATA-002, T-DATA-003, T-DATA-004 |
+| F-DATA-01 | Delete all my data | T-DATA-001, T-DATA-002, T-DATA-003, T-DATA-004, T-DATA-005, T-DATA-006 |
 | F-DB-01 | Migration 1 on a new database | T-DB-001, T-DB-002 |
 | F-DB-02 | Failed migration keeps old data | T-DB-003 |
 | F-DB-03 | Connection settings | T-DB-004, T-DB-005 |
 | F-DB-04 | Read connection cannot write | T-DB-006 |
 | F-DB-05 | Database enforces the rules | T-DB-007, T-DB-008 |
-| F-DB-06 | Damaged database file | T-DB-009 |
+| F-DB-06 | Damaged database file | T-DB-009, T-DB-012, T-DB-013 |
 | F-DB-07 | Multi-row changes are transactions | T-DB-010 |
 | F-DB-08 | Rows are checked before use | T-DB-011 |
+| F-DB-09 | A failed open closes what it opened | T-DB-014, T-DB-015 |
 | NF-SEC-01 | Text is data, not SQL | T-SEC-001 |
 | NF-SEC-02 | Deleted text is gone from the files | T-SEC-002, T-SEC-003, T-SEC-004 |
 | NF-SEC-03 | Logs hold no parking details | T-SEC-005, T-SEC-006 |

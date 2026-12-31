@@ -20,7 +20,7 @@ Please report a vulnerability through GitHub private vulnerability reporting for
 | Malicious text in a field (SQL text) | Bound parameters, constant SQL, lint rules, read connection with `query_only` | T-SEC-001, T-SEC-011, T-DB-006 |
 | Malicious link that opens the app | Links open a tab at most and never change data or fill a form; route parameters are checked | T-SEC-007, T-SEC-008 |
 | Corrupt or hostile database content | Strict row parsers, STRICT tables, CHECK constraints, `quick_check` on open | T-DB-007, T-DB-009, T-DB-011 |
-| Deleted data stays readable in the file | `secure_delete`, checkpoint after clean-up, tests search the file and the -wal file | T-SEC-002, T-SEC-003, T-SEC-004 |
+| Deleted data stays readable in the file | `secure_delete`, checkpoint after clean-up (a busy checkpoint is retried, then reported), tests search the file and the -wal file | T-SEC-002, T-SEC-003, T-SEC-004 |
 | Personal details leak through logs or errors | No logging of fields, lint rule against console in src, plain errors | T-SEC-005, T-SEC-006, T-SEC-022 |
 | Vulnerable or hostile dependency | Exact versions, lockfile, `npm ci`, Dependabot, audit, dependency review, CodeQL, mobsfscan (CI workflow, not yet run) | T-SEC-020, T-SEC-021, T-CI-001, T-CI-004 |
 | Hostile or oversized picked image (Part 2) | Decode and re-encode, size limit, reject on failure | not met yet: Part 2 |
