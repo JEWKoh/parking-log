@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
+import { useAppInactive } from '@/shared/components/app-cover';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { CloseIcon } from '@/shared/components/icons';
@@ -17,6 +18,7 @@ interface SheetProps {
 /** A bottom sheet on the built-in Modal. It is mounted only while open. */
 export function Sheet({ title, onClose, contentTestID, children }: SheetProps) {
   const palette = usePalette();
+  const inactive = useAppInactive();
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView
@@ -62,6 +64,12 @@ export function Sheet({ title, onClose, contentTestID, children }: SheetProps) {
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
+      {inactive ? (
+        <View
+          testID="sheet-privacy-cover"
+          style={[StyleSheet.absoluteFill, { backgroundColor: palette.cover }]}
+        />
+      ) : null}
     </Modal>
   );
 }
