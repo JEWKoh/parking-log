@@ -71,4 +71,5 @@ Depends on: Batch 4.5
 | K-4.6.2 | test | Failing tests: platform choice, signing of the app target only, feature graphic | F-STORE-09, F-STORE-14 | T-STORE-024, 043, 044, 045 |
 | K-4.6.3 | fix | store-release.yml platform choice and scripts/set-ios-signing.mjs | F-STORE-09 | T-STORE-024, 043, 044 |
 | K-4.6.4 | feat | Feature graphic from make-icons.mjs | F-STORE-14 | T-STORE-045 |
-| K-4.6.5 | docs | review.md, PROGRESS.md, results of the first store-check and device-check runs | - | - |
+| K-4.6.5 | fix | The package check prints the measured size in the size rule line | F-STORE-06 | T-STORE-046 |
+| K-4.6.6 | docs | review.md, PROGRESS.md, results of the first store-check and device-check runs | - | - |
