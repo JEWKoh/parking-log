@@ -128,3 +128,8 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Why a package is added: expo-router lists them as peers, so npm installed the newest versions (0.15.0, 4.9.0, 3.5.2). expo-modules-core 58.2.4 does not build against react-native-worklets 0.15.0, and the CI build job failed on it. A direct dependency is the only way to pin a peer version; no other package does the job.
 - Options: pin the three as direct dependencies; set `WORKLETS_STABLE_API_TARGET` or patch node_modules; use npm `overrides`.
 - Why: Expo's own list is the tested set (correctness). A build flag or a patch hides the mismatch, and overrides would not state that the app uses these packages. The versions are still not imported by the app; they are present for expo-router.
+
+### D-26: mobsfscan scans the generated Android project with a small ignore list
+- Decided: the CI mobsfscan job runs `expo prebuild` and scans `src plugins android` with `.mobsf`. The file ignores `android/app/src/debug` and `android/app/src/debugOptimized`, and the rules `android_task_hijacking1` and `android_task_hijacking2`.
+- Options: scan only the source (the old job, which never saw the manifest); scan the generated project with no ignores (the job fails on Expo template defaults); scan with a named ignore list; change MainActivity to singleInstance.
+- Why: the debug variants hold the cleartext flag Metro needs and are not in the release APK, which `scripts/check-apk-permissions.mjs` checks. The task hijacking rules fire on `launchMode singleTask`, which the Expo template uses so a link opens the running app; singleInstance would break that. The risk stays listed in SECURITY.md section 5 (security kept, one rule family accepted with a reason).

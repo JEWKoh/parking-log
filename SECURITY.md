@@ -22,7 +22,7 @@ Please report a vulnerability through GitHub private vulnerability reporting for
 | Corrupt or hostile database content | Strict row parsers, STRICT tables, CHECK constraints, `quick_check` on open | T-DB-007, T-DB-009, T-DB-011 |
 | Deleted data stays readable in the file | `secure_delete`, checkpoint after clean-up (a busy checkpoint is retried, then reported), tests search the file and the -wal file | T-SEC-002, T-SEC-003, T-SEC-004 |
 | Personal details leak through logs or errors | No logging of fields, lint rule against console in src, plain errors | T-SEC-005, T-SEC-006, T-SEC-022 |
-| Vulnerable or hostile dependency | Exact versions, lockfile, `npm ci`, Dependabot, audit, dependency review, CodeQL, mobsfscan (CI workflow, not yet run) | T-SEC-020, T-SEC-021, T-CI-001, T-CI-004 |
+| Vulnerable or hostile dependency | Exact versions, lockfile, `npm ci`, Dependabot, audit, dependency review, CodeQL, mobsfscan on the source and the generated Android project (CI workflow, not yet run) | T-SEC-020, T-SEC-021, T-CI-001, T-CI-004 |
 | Hostile or oversized picked image (Part 2) | Decode and re-encode, size limit, reject on failure | not met yet: Part 2 |
 | The phone's own backup holds an old copy | Backup is limited to the database folder; Delete all my data says the next backup replaces the copy | T-SEC-015, T-SEC-016, T-DATA-001 |
 | Debug or test builds used as a store build | Test APK is named `parking-log-test.apk` and published only as a CI artifact until Part 4 | SPEC.md section 12 |
@@ -92,7 +92,7 @@ No location, contact, identifier, usage statistics or crash data is collected.
 - The neutral cover for the app switcher is best effort (T-SEC-023).
 - NOCASE name matching treats non-ASCII capitals as different letters (D-16).
 - The copy of a damaged database file (best effort, see README) stays in app storage and "Delete all my data" does not remove it. Risk: low, it is in private storage and appears only after damage.
-- The mobsfscan job scans the source only, not the generated Android project.
+- MainActivity uses launchMode singleTask (Expo's default), which mobsfscan reports as task hijacking (StrandHogg). The rules `android_task_hijacking1` and `android_task_hijacking2` are ignored in `.mobsf` (D-26). Risk: low, another app could place a screen over this app's task, and the app holds no account or secret. Setting an empty taskAffinity is a possible later fix.
 - The Maestro flow in `.maestro/` has not been run on an emulator.
 - Checks that need an emulator, Gradle or GitHub Actions run in CI and are not run in the sandbox.
 - Moderate dependency findings, when they appear, are recorded here with a reason and a review date.
