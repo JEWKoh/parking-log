@@ -60,7 +60,7 @@ On Android the pack and the background are separate layers, and a one-colour ver
 
 ## Files
 
-The drawing is code. `node scripts/make-icons.mjs` creates every image in `assets`.
+The drawing is code. `node scripts/make-icons.mjs` creates every image in `assets`. It also writes the store icons from the same art (`icon.png`: nothing is redrawn or recoloured): `store/icons/play-512.png` (Google Play, 512 by 512) and `store/icons/appstore-1024.png` (App Store, 1024 by 1024, RGB with no alpha channel). The Play feature graphic (1024 by 500) is not made: it would need a new drawing.
 
 ## Sources
 

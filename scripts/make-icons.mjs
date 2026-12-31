@@ -2,7 +2,8 @@
 // down to "chope" (reserve) a parking lot.
 // The design story is in docs/app-icon.md.
 // Usage: node scripts/make-icons.mjs
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { PNG } from 'pngjs';
 import { Resvg } from '@resvg/resvg-js';
 
 const SIZE = 1024;
@@ -66,12 +67,16 @@ function cutOutPacket(colour) {
   );
 }
 
-function draw(file, art, { background, scale = 1 } = {}) {
-  const svg =
+function iconSvg(art, { background, scale = 1 } = {}) {
+  return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}">` +
     (background ? `<rect width="${SIZE}" height="${SIZE}" fill="${background}"/>` : '') +
-    `<g transform="translate(512 512) scale(${scale}) rotate(-8) translate(-516 -540)">${art}</g></svg>`;
-  writeFileSync(`assets/${file}`, new Resvg(svg).render().asPng());
+    `<g transform="translate(512 512) scale(${scale}) rotate(-8) translate(-516 -540)">${art}</g></svg>`
+  );
+}
+
+function draw(file, art, options) {
+  writeFileSync(`assets/${file}`, new Resvg(iconSvg(art, options)).render().asPng());
 }
 
 const COLOUR = { packet: '#FFC233', line: '#E29A0B', tissue: '#FFFFFF', fold: '#A9C1F5', car: NAVY };
@@ -85,3 +90,11 @@ draw('icon-tinted.png', colourPacket(GREY), { background: '#000000' });
 draw('adaptive-icon-foreground.png', colourPacket(COLOUR), { scale: SAFE });
 draw('adaptive-icon-monochrome.png', cutOutPacket('#000000'), { scale: SAFE });
 draw('splash-icon.png', colourPacket(COLOUR));
+
+// Store icons: the same art as icon.png, not redrawn or recoloured (F-STORE-14).
+// Play takes a 512 px PNG. The App Store takes 1024 px with no alpha channel, so it is written as RGB.
+mkdirSync('store/icons', { recursive: true });
+const storeIcon = iconSvg(colourPacket(COLOUR), { background: BLUE });
+writeFileSync('store/icons/play-512.png', new Resvg(storeIcon, { fitTo: { mode: 'width', value: 512 } }).render().asPng());
+const full = PNG.sync.read(Buffer.from(new Resvg(storeIcon).render().asPng()));
+writeFileSync('store/icons/appstore-1024.png', PNG.sync.write(full, { colorType: 2, inputColorType: 6, inputHasAlpha: true }));

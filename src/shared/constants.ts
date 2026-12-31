@@ -24,3 +24,5 @@ export const TREND_DAYS = 28;
 export const MEMORY_DAYS = 180;
 /** Content of a screen is at most this wide (dp) and centred, so a tablet shows the phone layout (F-STORE-03). */
 export const MAX_CONTENT_WIDTH = 640;
+/** The privacy policy page (docs/privacy, published by .github/workflows/pages.yml). The only place the address is written (F-STORE-13). */
+export const POLICY_URL = 'https://jewkoh.github.io/parking-log/privacy/';
