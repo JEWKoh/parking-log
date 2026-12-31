@@ -14,9 +14,16 @@ Whole `git diff main` (79 files), read with the code review and security skills.
 - Clean-up timer: set up in an effect, cleared on unmount, runs once per mounted list, no background task. No test covers the unmount clear; checked by reading only.
 
 ## Not fixed
-- Low: clean-up deletes files no row names. A save that writes its files in the same milliseconds could lose them. Needs a first list plus a form save inside the 250 ms window; not reproduced.
+- Fixed in K-2.7.2 (D-37): the orphan sweep skips files made in this session, and a failed removal no longer stops the sweep.
 - Low: `isPhotoExpired` is used only by T-PHOTO-003. The real boundary is in the SQL and service and is tested (T-PHOTO-014, T-PHOTO-060).
-- Risk, needs a device: clean-up clears the picker cache at start, and the pending camera result is read only when the form opens. If Android restarts the app on the list, the held photo may be gone.
+- Superseded by K-2.7.2 (D-37): clean-up now reads the pending camera result before the cache wipe and skips the wipe when one exists. Still needs a device run.
 
 ## Not verified
 - Gradle, merged APK manifest, GitHub Actions, Maestro, camera, picker, gallery save, real re-encode on a device.
+
+## Second review (2026-12-31-113019-review.md), K-2.7
+- Issue 1 (pending result wiped): test K-2.7.1, fix K-2.7.2 (D-37).
+- Issue 2 (sweep vs concurrent save): same commits; files named in this session are never swept.
+- Issue 3 (sweep stops at first failed removal): same commits; removal is caught per file.
+- Issue 4 (device paths): not fixable here, needs `device-check` and the APK permission check on CI or a device.
+- Reviewer's note on ESLint: it runs with `HOME=/tmp/h npm run lint` after `npm ci`.

@@ -239,7 +239,8 @@ describe('photo retention and clean-up', () => {
     moveTo('2026-07-01');
     await app.photos.cleanUp();
     expect(app.gallery.calls).toEqual([]);
-    expect(app.camera.calls).toEqual([]);
+    // Clean-up reads the pending camera result once (K-2.7.2) and never opens the camera.
+    expect(app.camera.calls).toEqual(['recoverPending']);
   });
 
   it('T-PHOTO-064: files that no record uses are removed, files that a record uses stay', async () => {

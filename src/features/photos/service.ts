@@ -24,6 +24,11 @@ export function createPhotoService({
   clock,
   newId,
 }: PhotoServiceDeps): PhotoService {
+  /** Pending camera results found by the start-up clean-up, kept until the form asks for them. */
+  let held: PickedImage[] = [];
+  /** Names of the photos made in this session. The orphan sweep never removes them: their save may not have committed yet. */
+  const minted = new Set<string>();
+
   function requireSlot(freeSlots: number): void {
     if (freeSlots < 1) throw new AppError('E_PHOTO_LIMIT');
   }
@@ -49,7 +54,9 @@ export function createPhotoService({
     } catch {
       throw new AppError('E_IMAGE');
     }
-    return { fileName: `${newId()}.jpg`, bytes: stripMetadata(bytes) };
+    const fileName = `${newId()}.jpg`;
+    minted.add(fileName);
+    return { fileName, bytes: stripMetadata(bytes) };
   }
 
   /** Makes the photos for the first freeSlots images. Every temporary file is discarded at the end. */
@@ -91,7 +98,9 @@ export function createPhotoService({
     },
 
     async recoverPending(freeSlots) {
-      const pending = await camera.recoverPending();
+      const fresh = await camera.recoverPending();
+      const pending = [...held, ...fresh];
+      held = [];
       if (pending.length === 0) return { ...EMPTY };
       return fromCamera(pending, Math.max(freeSlots, 0));
     },
@@ -110,7 +119,17 @@ export function createPhotoService({
 
     async cleanUp(): Promise<CleanUpResult> {
       const result: CleanUpResult = { expired: 0, orphans: 0 };
-      await temp.clearLeftovers().catch(() => undefined);
+      // A photo that Android returned after it closed the app lives in the cache. Read it first and keep the cache.
+      // When the check itself fails the cache is left alone too: a photo kept is better than a photo lost.
+      let keepCache = false;
+      try {
+        const found = await camera.recoverPending();
+        held = [...held, ...found];
+        keepCache = held.length > 0;
+      } catch {
+        keepCache = true;
+      }
+      if (!keepCache) await temp.clearLeftovers().catch(() => undefined);
       try {
         const expired = await repository.listExpired(addDays(toLocalDate(clock.now()), -PHOTO_DAYS));
         if (expired.length > 0) {
@@ -124,9 +143,13 @@ export function createPhotoService({
       try {
         const used = new Set(await repository.fileNames());
         for (const fileName of await store.list()) {
-          if (used.has(fileName)) continue;
-          await store.remove(fileName);
-          result.orphans += 1;
+          if (used.has(fileName) || minted.has(fileName)) continue;
+          try {
+            await store.remove(fileName);
+            result.orphans += 1;
+          } catch {
+            // One file that cannot be removed does not stop the others.
+          }
         }
       } catch {
         // Same as above.
