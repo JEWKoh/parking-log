@@ -95,3 +95,14 @@ Depends on: Batch 1.6
 | K-1.7.1 | docs | Requirements, scenarios, design tables, SPEC.md, UIUX.md section 5.1, README and SECURITY.md (the damaged-copy gap is removed) | F-DATA-02, F-DB-10..12 | - |
 | K-1.7.2 | test | Failing tests: delete all removes the copy, an existing copy is kept, Start again, Try again deletes nothing | F-DATA-02, F-DB-10..12 | T-DATA-007..009, T-DB-016..023 |
 | K-1.7.3 | fix | Opener file removal, keep an existing copy, startAgain, open-failed screen, delete all removes the copy | F-DATA-02, F-DB-10..12 | T-DATA-007..009, T-DB-016..023 |
+
+## Batch 1.8: Review fixes, app switcher      Services touched: docs, tests, shared components, config plugin
+
+Covers: NF-SEC-12, NF-SEC-13
+Depends on: Batch 1.7
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.8.1 | docs | Requirements, scenarios, design tables, SPEC.md, SECURITY.md and D-28 | NF-SEC-12, NF-SEC-13 | - |
+| K-1.8.2 | test | Failing tests: cover over an open sheet, MainActivity recents call and no FLAG_SECURE, empty taskAffinity | NF-SEC-12, NF-SEC-13 | T-SEC-025..027 |
+| K-1.8.3 | fix | Shared inactive state for the sheet cover, MainActivity mod and taskAffinity in the config plugin | NF-SEC-12, NF-SEC-13 | T-SEC-025..027 |

@@ -138,3 +138,10 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Decided: `removeDatabase` and `removeDamagedCopy` on the database opener call `deleteDatabaseAsync` from expo-sqlite. It removes the file and its -journal, -wal and -shm files. A "not found" error counts as already removed. Whether a copy already exists is checked by opening it and reading its schema: an unreadable or non-empty file counts as existing.
 - Options: expo-file-system (new dependency); deleteDatabaseAsync; do nothing and keep the gap.
 - Why: no new package (FRAMEWORK 3.8) and the same call covers all three files. The native code ignores a failure to remove -wal or -shm, so that part is best effort and not checked on a device (smaller change, security).
+
+### D-28: The cover goes inside each list, recents screenshots are off on Android 13+, mobsfscan ignores stay
+- Decided: AppCover shares its inactive state through a hook, and Sheet draws the same neutral cover inside its Modal. The config plugin adds `setRecentsScreenshotEnabled(false)` to MainActivity.onCreate (guarded by SDK_INT >= TIRAMISU, added once) and sets an empty taskAffinity on the launcher activity. FLAG_SECURE is not used.
+- Options: cover inside each Modal; replace Modal with in-tree views; FLAG_SECURE; do nothing for lists.
+- Why: Modal opens a separate window above the app cover, so the root cover cannot hide it. Replacing Modal changes focus and back handling on both platforms (smaller change). FLAG_SECURE blocks the user's own screenshots. setRecentsScreenshotEnabled covers the Android 13+ snapshot that the JS cover cannot beat in time.
+- mobsfscan: an empty taskAffinity was tried. mobsfscan 1.2.0 still reports android_task_hijacking1 and android_task_hijacking2, because it reads the target SDK from `uses-sdk` in the source manifest, which Expo leaves to Gradle, and falls back to SDK 26. Rule 2 also needs singleInstance, which breaks links into the running app. So the two rules and the debug folders stay ignored in `.mobsf`, with these reasons (verified by running mobsfscan 1.2.0 on the prebuilt project).
+

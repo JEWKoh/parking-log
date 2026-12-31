@@ -248,7 +248,7 @@ The reference is the OWASP MASVS 2.1 checklist. SECURITY.md has one line per con
 - Never log building names, zones, levels, lot numbers, photo names or file paths, in any build.
 - Delete camera and image-tool temporary files as soon as the app copy is saved, and delete leftovers when the app opens.
 - Error messages are plain with no technical detail.
-- Hide the app's content in the app switcher. The user's own screenshots still work (so no screenshot blocking). Part 1 uses a neutral cover shown when the app is not active (NF-SEC-10). SECURITY.md records that the OS snapshot timing is best effort.
+- Hide the app's content in the app switcher. The user's own screenshots still work (so no screenshot blocking). Part 1 uses a neutral cover shown when the app is not active, also above open lists (NF-SEC-10, NF-SEC-12), and on Android 13 and later switches off the recents screenshot (NF-SEC-13). SECURITY.md records that the OS snapshot timing is best effort.
 - "Delete all my data" sits at the bottom of the building list with a clear confirmation. It removes records, photos, buildings, zones and scores, and overwrites database content. It leaves the gallery alone. It says that an older copy in the phone's own backup is replaced by the phone's next backup.
 - No analytics, advertising or crash-reporting library.
 
@@ -590,6 +590,8 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | NF-SEC-09 | Dependencies | T-SEC-020, T-SEC-021 |
 | NF-SEC-10 | Plain errors and neutral app switcher | T-SEC-022, T-SEC-023 |
 | NF-SEC-11 | No unused permissions | T-SEC-024 |
+| NF-SEC-12 | Open lists are covered in the app switcher | T-SEC-025 |
+| NF-SEC-13 | Android recents screenshot is off | T-SEC-026, T-SEC-027 |
 | F-UI-01 | Empty state | T-UI-001 |
 | F-UI-02 | Validation messages | T-UI-002, T-UI-003 |
 | NF-UI-03 | Touch targets and labels | T-UI-004 |

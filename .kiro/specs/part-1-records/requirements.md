@@ -507,6 +507,23 @@ Tests: T-SEC-022, T-SEC-023
 Scenarios: SC-SEC-11a
 Tests: T-SEC-024
 
+### NF-SEC-12: Open lists are covered in the app switcher   (Part 1)
+
+- R1. WHILE the app is not active THE app SHALL cover the building, zone and level lists with the neutral screen, because each list opens in its own window above the app cover.
+- R2. WHEN the app becomes active again THE app SHALL remove the cover from the open list.
+
+Scenarios: SC-SEC-12a
+Tests: T-SEC-025
+
+### NF-SEC-13: Android recents screenshot is off   (Part 1)
+
+- R1. THE Android config SHALL add a call to setRecentsScreenshotEnabled(false) to MainActivity.onCreate, guarded by SDK_INT >= TIRAMISU (Android 13), and add it only once when the plugin runs again.
+- R2. THE Android config SHALL NOT use FLAG_SECURE, so the user's own screenshots still work.
+- R3. THE Android config SHALL set an empty android:taskAffinity on the launcher activity.
+
+Scenarios: SC-SEC-13a, SC-SEC-13b
+Tests: T-SEC-026, T-SEC-027
+
 
 ## Screens
 

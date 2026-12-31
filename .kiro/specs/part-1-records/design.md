@@ -108,6 +108,8 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | NF-SEC-09 | Dependencies | features/sec.feature | 1 |
 | NF-SEC-10 | Plain errors and neutral app switcher | features/sec.feature | 1 |
 | NF-SEC-11 | No unused permissions | features/sec.feature | 1 |
+| NF-SEC-12 | Open lists are covered in the app switcher | features/sec.feature | 1 |
+| NF-SEC-13 | Android recents screenshot is off | features/sec.feature | 1 |
 | F-UI-01 | Empty state | features/ui.feature | 1 |
 | F-UI-02 | Validation messages | features/ui.feature | 1 |
 | NF-UI-03 | Touch targets and labels | features/ui.feature | 1 |
@@ -266,6 +268,9 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-SEC-022 | NF-SEC-10 | SC-SEC-10a | component | Error messages for each error code contain no technical detail |
 | T-SEC-023 | NF-SEC-10 | SC-SEC-10b | component | The cover shows when the app state is inactive or background |
 | T-SEC-024 | NF-SEC-11 | SC-SEC-11a | config | VIBRATE and WRITE_EXTERNAL_STORAGE are blocked for release and development builds |
+| T-SEC-025 | NF-SEC-12 | SC-SEC-12a | component | An open sheet shows the cover while the app is inactive and loses it when active |
+| T-SEC-026 | NF-SEC-13 | SC-SEC-13a | config | MainActivity gets one guarded setRecentsScreenshotEnabled(false) call and no FLAG_SECURE |
+| T-SEC-027 | NF-SEC-13 | SC-SEC-13b | config | The launcher activity has an empty taskAffinity |
 | T-UI-001 | F-UI-01 | SC-UI-01a | component | An empty database shows the sentence and the button |
 | T-UI-002 | F-UI-02 | SC-UI-02a | component | An empty lot shows "Enter the lot number" beside the field |
 | T-UI-003 | F-UI-02 | SC-UI-02b | component | Validation messages are announced as alerts |

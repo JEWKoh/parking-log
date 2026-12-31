@@ -133,3 +133,22 @@ Feature: Security basics
   Scenario: Unused default permissions are removed
     When the Android config is built for a release and for a development build
     Then VIBRATE and WRITE_EXTERNAL_STORAGE are blocked in both
+
+  @NF-SEC-12 @SC-SEC-12a
+  Scenario: An open list is covered in the app switcher
+    Given the building list is open
+    When the app state becomes inactive or background
+    Then the neutral cover is shown above the list
+    When the app state becomes active
+    Then the cover over the list is gone
+
+  @NF-SEC-13 @SC-SEC-13a
+  Scenario: The Android recents screenshot is switched off without blocking screenshots
+    When the config plugin changes MainActivity, once or twice
+    Then onCreate calls setRecentsScreenshotEnabled(false) once, only when SDK_INT is TIRAMISU or higher
+    And FLAG_SECURE appears nowhere in the plugin output
+
+  @NF-SEC-13 @SC-SEC-13b
+  Scenario: The launcher activity has an empty task affinity
+    When the manifest is hardened
+    Then the launcher activity has android:taskAffinity set to an empty string

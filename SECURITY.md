@@ -46,7 +46,7 @@ Status words: met (with proof), not applicable (with reason), not met (with risk
 | MASVS-NETWORK-2 Identity pinning | not applicable | The app makes no network connection |
 | MASVS-PLATFORM-1 Secure IPC | met | Only the launcher is exported (T-SEC-018). Links open a tab and change nothing (T-SEC-007). Bad route values show not-found (T-SEC-008) |
 | MASVS-PLATFORM-2 Secure WebView use | not applicable | No WebView; none may be added |
-| MASVS-PLATFORM-3 Secure UI | partly | Plain errors (T-SEC-022). A neutral cover shows when the app state is inactive or background (T-SEC-023), but the OS decides when it takes the app-switcher snapshot, so this is not proven on a device |
+| MASVS-PLATFORM-3 Secure UI | partly | Plain errors (T-SEC-022). A neutral cover shows when the app state is inactive or background, also above open lists (T-SEC-023, T-SEC-025). On Android 13 and later the recents screenshot is switched off (T-SEC-026) and FLAG_SECURE is not used, so the user's own screenshots work. The OS decides when it takes the app-switcher snapshot, so none of this is proven on a device |
 | MASVS-CODE-1 Up-to-date platform version | not met yet: Part 4 | Target API and minimum versions are checked by store-check in Part 4; the SDK 58 defaults apply until then |
 | MASVS-CODE-2 Enforced updates | not applicable | No server to enforce from; updates come through the store |
 | MASVS-CODE-3 Components without known vulnerabilities | partly | Exact versions and lockfile (T-SEC-020), no analytics or crash packages (T-SEC-021), workflows pinned (T-CI-001), Dependabot configured (T-CI-004). Audit, dependency review, CodeQL and mobsfscan are in the CI workflow and have not run. No SBOM yet: Part 4 (release) |
@@ -89,9 +89,9 @@ No location, contact, identifier, usage statistics or crash data is collected.
 
 ## 5. Known gaps
 
-- The neutral cover for the app switcher is best effort (T-SEC-023).
+- The neutral cover for the app switcher is best effort (T-SEC-023, T-SEC-025). Needs a real device: open the building list, press Home or open the app switcher, and check that Android 13+, Android 12 and older, and iOS show no building names (the cover on Android 12 and older and on iOS, setRecentsScreenshotEnabled on Android 13+). Check also that a normal screenshot still works.
 - NOCASE name matching treats non-ASCII capitals as different letters (D-16).
-- MainActivity uses launchMode singleTask (Expo's default), which mobsfscan reports as task hijacking (StrandHogg). The rules `android_task_hijacking1` and `android_task_hijacking2` are ignored in `.mobsf` (D-26). Risk: low, another app could place a screen over this app's task, and the app holds no account or secret. Setting an empty taskAffinity is a possible later fix.
+- MainActivity uses launchMode singleTask (Expo's default), which mobsfscan reports as task hijacking (StrandHogg). The rules `android_task_hijacking1` and `android_task_hijacking2` are ignored in `.mobsf` (D-26). MainActivity now also has an empty taskAffinity (T-SEC-027), but mobsfscan still reports both rules because the source manifest has no uses-sdk, so the scanner assumes target SDK 26. The app targets a much higher SDK, where the platform fixes both issues (D-28). The ignore of `android/app/src/debug` and `debugOptimized` stays for the dev-only cleartext flag.
 - The Maestro flow in `.maestro/` has not been run on an emulator.
 - Checks that need an emulator, Gradle or GitHub Actions run in CI and are not run in the sandbox.
 - Moderate dependency findings, when they appear, are recorded here with a reason and a review date.
