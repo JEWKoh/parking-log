@@ -25,3 +25,44 @@ Feature: Continuous integration checks
   Scenario: Dependabot
     When .github/dependabot.yml is read
     Then it lists the npm and github-actions ecosystems
+
+  @NF-CI-05 @SC-CI-05a
+  Scenario: Native module versions match Expo
+    When package-lock.json is compared with Expo's bundledNativeModules.json at every depth
+    Then every shared package is inside Expo's range
+    And react-native-worklets, react-native-reanimated and react-native-gesture-handler are direct exact dependencies
+
+  @NF-CI-05 @SC-CI-05b
+  Scenario: Range check
+    When versions are compared with exact, tilde and caret ranges
+    Then matches pass and versions outside the range fail
+
+  @NF-CI-06 @SC-CI-06a
+  Scenario: APK permission allow list
+    When the script reads a manifest with a permission that is not on the allow list
+    Then it fails and names the permission
+    When the manifest only has removed entries and the package's own dynamic receiver permission
+    Then it passes
+
+  @NF-CI-07 @SC-CI-07a
+  Scenario: APK application flags
+    When the manifest is debuggable, allows cleartext traffic or lacks a backup rule reference
+    Then the script fails
+
+  @NF-CI-07 @SC-CI-07b
+  Scenario: APK exported components
+    When a service, receiver, provider or activity is exported and not on the allow list
+    Then the script fails and names it
+    When only the launcher activity is exported
+    Then the script passes
+
+  @NF-CI-08 @SC-CI-08a
+  Scenario: Gradle failure is reported and kept
+    When the build job runs Gradle
+    Then the full log is uploaded as an artifact
+    And a failure prints the "What went wrong" block as an error and keeps Gradle's exit code
+
+  @NF-CI-09 @SC-CI-09a
+  Scenario: mobsfscan on the generated project
+    When the mobsfscan job runs
+    Then it generates the Android project and scans it with a pinned mobsfscan

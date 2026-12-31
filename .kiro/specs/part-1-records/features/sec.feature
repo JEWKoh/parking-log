@@ -73,7 +73,7 @@ Feature: Security basics
   Scenario: Blocked permissions
     When the Android config is built for a release
     Then blockedPermissions holds the 12 listed permissions with the android.permission. prefix
-    And allowed permissions are only camera and write storage up to SDK 32
+    And no permission is allowed in Part 1
 
   @NF-SEC-06 @SC-SEC-06b
   Scenario: INTERNET follows the build type
@@ -128,3 +128,8 @@ Feature: Security basics
     Then a neutral cover hides the content
     When the app state becomes active
     Then the cover is gone
+
+  @NF-SEC-11 @SC-SEC-11a
+  Scenario: Unused default permissions are removed
+    When the Android config is built for a release and for a development build
+    Then VIBRATE and WRITE_EXTERNAL_STORAGE are blocked in both

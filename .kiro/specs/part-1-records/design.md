@@ -103,6 +103,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | NF-SEC-08 | Manifest hardening | features/sec.feature | 1 |
 | NF-SEC-09 | Dependencies | features/sec.feature | 1 |
 | NF-SEC-10 | Plain errors and neutral app switcher | features/sec.feature | 1 |
+| NF-SEC-11 | No unused permissions | features/sec.feature | 1 |
 | F-UI-01 | Empty state | features/ui.feature | 1 |
 | F-UI-02 | Validation messages | features/ui.feature | 1 |
 | NF-UI-03 | Touch targets and labels | features/ui.feature | 1 |
@@ -115,6 +116,11 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | NF-CI-02 | Traceability check | features/ci.feature | 1 |
 | NF-CI-03 | APK permission check | features/ci.feature | 1 |
 | NF-CI-04 | Dependabot | features/ci.feature | 1 |
+| NF-CI-05 | Native module versions match Expo | features/ci.feature | 1 |
+| NF-CI-06 | APK permission allow list | features/ci.feature | 1 |
+| NF-CI-07 | APK manifest flags and exported components | features/ci.feature | 1 |
+| NF-CI-08 | Build job keeps the Gradle result and its log | features/ci.feature | 1 |
+| NF-CI-09 | mobsfscan covers the generated Android project | features/ci.feature | 1 |
 
 ## 7. T table
 
@@ -244,6 +250,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-SEC-021 | NF-SEC-09 | SC-SEC-09b | script | No dependency name matches the analytics, ads or crash-reporting deny list |
 | T-SEC-022 | NF-SEC-10 | SC-SEC-10a | component | Error messages for each error code contain no technical detail |
 | T-SEC-023 | NF-SEC-10 | SC-SEC-10b | component | The cover shows when the app state is inactive or background |
+| T-SEC-024 | NF-SEC-11 | SC-SEC-11a | config | VIBRATE and WRITE_EXTERNAL_STORAGE are blocked for release and development builds |
 | T-UI-001 | F-UI-01 | SC-UI-01a | component | An empty database shows the sentence and the button |
 | T-UI-002 | F-UI-02 | SC-UI-02a | component | An empty lot shows "Enter the lot number" beside the field |
 | T-UI-003 | F-UI-02 | SC-UI-02b | component | Validation messages are announced as alerts |
@@ -259,5 +266,12 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-CI-002 | NF-CI-02 | SC-CI-02a | script | The script passes on this repository and fails on a sample with a missing test |
 | T-CI-003 | NF-CI-03 | SC-CI-03a | script | The script fails on a sample manifest with a blocked permission and passes on a clean one |
 | T-CI-004 | NF-CI-04 | SC-CI-04a | script | dependabot.yml lists the npm and github-actions ecosystems |
+| T-CI-005 | NF-CI-05 | SC-CI-05a | script | Every locked package named by Expo's bundledNativeModules.json, at any depth, is inside Expo's range, and the three native packages are direct exact dependencies |
+| T-CI-006 | NF-CI-05 | SC-CI-05b | script | The range check accepts exact, tilde and caret matches and rejects versions outside them |
+| T-CI-007 | NF-CI-06 | SC-CI-06a | script | The APK check fails on a permission off the allow list, ignores tools:node="remove" entries and accepts the package's own dynamic receiver permission |
+| T-CI-008 | NF-CI-07 | SC-CI-07a | script | The APK check fails on debuggable, cleartext, or a missing backup rule reference |
+| T-CI-009 | NF-CI-07 | SC-CI-07b | script | The APK check fails on an exported component that is not on the allow list and passes on the launcher |
+| T-CI-010 | NF-CI-08 | SC-CI-08a | script | The build job's Gradle step keeps the exit code, emits an error annotation and uploads the log |
+| T-CI-011 | NF-CI-09 | SC-CI-09a | script | The mobsfscan job runs prebuild and scans the generated project with a pinned mobsfscan |
 
 Levels: unit (pure function), contract (SQL on node:sqlite and the fake, same suite), service (injected repository, clock and ID generator), component (screen or hook with Testing Library), lint (ESLint rule on a bad example), config (app config and plugin output), script (repository check script).

@@ -427,7 +427,7 @@ Tests: T-SEC-009, T-SEC-010, T-SEC-011, T-SEC-012
 
 ### NF-SEC-06: Permissions   (Part 1)
 
-- R1. THE Android config SHALL allow only camera and WRITE_EXTERNAL_STORAGE with maxSdkVersion 32 and block every permission listed in SPEC.md, each with the android.permission. prefix.
+- R1. THE Android config SHALL allow no permission in Part 1 (camera arrives in Part 2) and block every permission listed in SPEC.md, each with the android.permission. prefix.
 - R2. THE config SHALL also block INTERNET whenever the build is not a local development build.
 
 Scenarios: SC-SEC-06a, SC-SEC-06b
@@ -463,6 +463,14 @@ Tests: T-SEC-020, T-SEC-021
 
 Scenarios: SC-SEC-10a, SC-SEC-10b
 Tests: T-SEC-022, T-SEC-023
+
+### NF-SEC-11: No unused permissions   (Part 1)
+
+- R1. THE Android config SHALL block VIBRATE and WRITE_EXTERNAL_STORAGE, which the Expo template adds by default and Part 1 does not use, so the generated manifest marks both with tools:node="remove".
+- R2. THE VIBRATE and WRITE_EXTERNAL_STORAGE blocks SHALL apply to release and development builds.
+
+Scenarios: SC-SEC-11a
+Tests: T-SEC-024
 
 
 ## Screens
@@ -558,5 +566,48 @@ Tests: T-CI-003
 
 Scenarios: SC-CI-04a
 Tests: T-CI-004
+
+### NF-CI-05: Native module versions match Expo   (Part 1)
+
+- R1. EVERY package in package-lock.json, at any depth, that is named in Expo's bundledNativeModules.json SHALL have a version inside the range Expo lists for it.
+- R2. THE range check SHALL accept the exact, tilde and caret forms and SHALL reject a version outside the range.
+- R3. THE project SHALL pin react-native-worklets, react-native-reanimated and react-native-gesture-handler as direct dependencies, so a newer transitive version cannot be installed.
+
+Scenarios: SC-CI-05a, SC-CI-05b
+Tests: T-CI-005, T-CI-006
+
+### NF-CI-06: APK permission allow list   (Part 1)
+
+- R1. THE APK check script SHALL fail on any uses-permission that is not on its named allow list, naming the permission.
+- R2. THE allow list SHALL hold only the package's own DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION, and INTERNET for a build that is not a release.
+- R3. THE script SHALL ignore a permission entry marked tools:node="remove", because it is not part of the built app.
+
+Scenarios: SC-CI-06a
+Tests: T-CI-007
+
+### NF-CI-07: APK manifest flags and exported components   (Part 1)
+
+- R1. THE APK check script SHALL fail when the application is debuggable or allows cleartext traffic.
+- R2. THE APK check script SHALL fail when the application has no dataExtractionRules or no fullBackupContent attribute.
+- R3. THE APK check script SHALL fail when an activity, activity-alias, service, receiver or provider is exported (exported true, or no exported attribute and an intent filter) and is not on a named allow list that gives a reason.
+
+Scenarios: SC-CI-07a, SC-CI-07b
+Tests: T-CI-008, T-CI-009
+
+### NF-CI-08: Build job keeps the Gradle result and its log   (Part 1)
+
+- R1. THE build job's Gradle step SHALL write the full output to a log file and keep Gradle's exit code.
+- R2. WHEN Gradle fails THE step SHALL print the "What went wrong" block as an error annotation, without printing the environment or secrets.
+- R3. THE build job SHALL upload the Gradle log as an artifact when the step fails or succeeds.
+
+Scenarios: SC-CI-08a
+Tests: T-CI-010
+
+### NF-CI-09: mobsfscan covers the generated Android project   (Part 1)
+
+- R1. THE mobsfscan job SHALL generate the Android project with expo prebuild and scan it as well as the source, with mobsfscan pinned to an exact version.
+
+Scenarios: SC-CI-09a
+Tests: T-CI-011
 
 Out of scope for Part 1: photos, record expiry, trends, chips and the Trends tab (Parts 2 and 3); store release (Part 4).

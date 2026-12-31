@@ -207,7 +207,7 @@ The app is a real product. Security beats convenience. No text in the app, the R
 There is no server and no login. Trust no input. Give each part the least access it needs.
 
 - A lint rule fails on `fetch`, `XMLHttpRequest` and `WebSocket` in `src`.
-- Android permissions: allow only camera, plus `WRITE_EXTERNAL_STORAGE` with `maxSdkVersion 32`.
+- Android permissions: Part 1 allows none. The unused defaults `VIBRATE` and `WRITE_EXTERNAL_STORAGE` are removed from the manifest (NF-SEC-11). Part 2 adds camera only. The APK check is an allow list (NF-CI-06): any permission not on the named list fails, and so does a debuggable or cleartext build, a missing backup rule reference, or an exported component that is not on the named list with a reason (NF-CI-07).
 - `android.blockedPermissions` (each with the `android.permission.` prefix): RECORD_AUDIO, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_MEDIA_LOCATION, READ_EXTERNAL_STORAGE, READ_MEDIA_IMAGES, READ_MEDIA_VIDEO, READ_MEDIA_AUDIO, READ_MEDIA_VISUAL_USER_SELECTED, MANAGE_EXTERNAL_STORAGE, MANAGE_MEDIA, SYSTEM_ALERT_WINDOW.
 - CI inspects the built APK and fails if any blocked permission is present.
 - Gallery access has two one-way paths only: choose (the system photo picker gives only the selected photos) and save (a photo taken in the app is added to the gallery; iOS uses add-only access). The app never lists, edits, moves or deletes gallery photos.
@@ -255,7 +255,7 @@ The reference is the OWASP MASVS 2.1 checklist. SECURITY.md has one line per con
 **Supply chain**
 
 - Exact versions and a lockfile. Install with `npm ci` only. A new dependency needs a reason in DECISIONS.md.
-- CI adds mobsfscan on the source and the generated Android project, CodeQL, dependency review on pull requests, and an SBOM per release.
+- CI adds mobsfscan on the source and the generated Android project (NF-CI-09), CodeQL, dependency review on pull requests, and an SBOM per release.
 - Turn on Dependabot security updates.
 - Fail on high or critical findings in shipped code. Record moderate findings with a reason and a review date.
 
@@ -585,6 +585,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | NF-SEC-08 | Manifest hardening | T-SEC-018, T-SEC-019 |
 | NF-SEC-09 | Dependencies | T-SEC-020, T-SEC-021 |
 | NF-SEC-10 | Plain errors and neutral app switcher | T-SEC-022, T-SEC-023 |
+| NF-SEC-11 | No unused permissions | T-SEC-024 |
 | F-UI-01 | Empty state | T-UI-001 |
 | F-UI-02 | Validation messages | T-UI-002, T-UI-003 |
 | NF-UI-03 | Touch targets and labels | T-UI-004 |
@@ -597,6 +598,11 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | NF-CI-02 | Traceability check | T-CI-002 |
 | NF-CI-03 | APK permission check | T-CI-003 |
 | NF-CI-04 | Dependabot | T-CI-004 |
+| NF-CI-05 | Native module versions match Expo | T-CI-005, T-CI-006 |
+| NF-CI-06 | APK permission allow list | T-CI-007 |
+| NF-CI-07 | APK manifest flags and exported components | T-CI-008, T-CI-009 |
+| NF-CI-08 | Build job keeps the Gradle result and its log | T-CI-010 |
+| NF-CI-09 | mobsfscan covers the generated Android project | T-CI-011 |
 
 ### 16.2 Later Parts (areas only; IDs are written at the start of each Part)
 

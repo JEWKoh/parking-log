@@ -70,3 +70,17 @@ Depends on: Batch 1.4
 | K-1.5.3 | ci | Dependabot config | NF-CI-04 | T-CI-004 |
 | K-1.5.4 | docs | README.md, PROGRESS.md, DECISIONS.md, SECURITY.md final lines | - | - |
 | K-1.5.5 | docs | Review pass and review.md | - | - |
+
+## Batch 1.6: Review fixes, build and permissions      Services touched: docs, tests, build, config, scripts, CI
+
+Covers: NF-SEC-06, NF-SEC-11, NF-CI-05 to NF-CI-09
+Depends on: Batch 1.5
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.6.1 | docs | Requirements, scenarios, design tables and SPEC.md lines for the Expo version match, permissions allow list and CI diagnostics | NF-SEC-06, NF-SEC-11, NF-CI-05..09 | - |
+| K-1.6.2 | test | Failing tests: lock versus Expo range, blocked VIBRATE and WRITE_EXTERNAL_STORAGE, APK allow list and flags, CI file shape | NF-SEC-11, NF-CI-05..09 | T-SEC-024, T-CI-005..011 |
+| K-1.6.3 | fix | Pin react-native-worklets 0.13.3, react-native-reanimated 4.7.1, react-native-gesture-handler 3.3.0 | NF-CI-05 | T-CI-005, T-CI-006 |
+| K-1.6.4 | fix | Block VIBRATE and WRITE_EXTERNAL_STORAGE | NF-SEC-11 | T-SEC-024 |
+| K-1.6.5 | fix | APK check as an allow list with flag and exported component checks | NF-CI-06, NF-CI-07 | T-CI-007..009 |
+| K-1.6.6 | ci | Build job keeps the Gradle exit code and log; mobsfscan scans the generated project | NF-CI-08, NF-CI-09 | T-CI-010, T-CI-011 |
