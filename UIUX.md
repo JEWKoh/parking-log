@@ -4,7 +4,7 @@ Values here move into one theme file, `src/shared/theme`. Components read the th
 
 ## 1. Source and choices
 
-The design-system search (ui-ux-pro-max-skill at commit c5bf3c9, query "parking log utility mobile", then `--stack react-native`) suggested a Minimalism and Swiss style: clean, spacious, high contrast, sans-serif, blue primary. Used from it: the blue primary, the minimal style, the 4.5:1 text contrast rule, `Pressable`, `hitSlop` for small icons and explicit accessibility roles. Not used: its Pattern section (a landing-page funnel), its green and red accents (one accent only), the Inter font (it needs a font package; the system font is used) and web hover states.
+The design-system search (ui-ux-pro-max-skill at commit c5bf3c9, query "parking log utility mobile", then `--stack react-native`) suggested a Minimalism and Swiss style: clean, spacious, high contrast, sans-serif, blue primary. Used from it: the blue primary, the minimal style, the 4.5:1 text contrast rule, `Pressable`, `hitSlop` for small icons and explicit accessibility roles. For Part 2 the same tool was run again (`--design-system -p "Parking Log"` and `--stack react-native`). The query "photo slot viewer image gallery" found no stack rows, so the stack was searched with "images", "list accessibility" and "touch". Used from those rows: give every image a fixed width and height (no layout shift), an explicit resize mode, an accessibility role and label on every image and button, `Pressable` and `hitSlop` for small controls. The skills animate-expo and break-ui were read as advice only: no photo animation is added (section 7), and the worst cases below come from break-ui (0, 1 and 3 photos, a missing file, a very wide and a very tall photo, font scale 2, 320 dp). Not used: its Pattern section (a landing-page funnel), its green and red accents (one accent only), the Inter font (it needs a font package; the system font is used) and web hover states.
 
 One accent colour: blue. Red is used only for errors and destructive actions, as a status colour and not as a second accent.
 
@@ -108,7 +108,7 @@ Every component has the states below. Tests use hard data (an 80-character name,
 | Save button | Enabled | Disabled with "Saving" while the write runs, blocks a second tap | Error message above the button | "Save" | Label wraps |
 | Dialogs | n/a | n/a | n/a | Title, one sentence, two buttons of 48 dp, destructive button uses error colour | Text scrolls |
 
-- Photos and trends states are added in Parts 2 and 3.
+- Photo states are in section 5.2. Trends states are added in Part 3.
 
 ### 5.1 Screen that shows when the database does not open
 
@@ -125,6 +125,29 @@ It replaces the app until the database opens. One heading with the alert role, o
 - Focus: a 2 dp accent ring on every focusable control (keyboard and switch access).
 - Pressed state: surface darkens (light) or lightens (dark) by one step; no scale tricks.
 - Disabled controls keep their label and are announced as disabled.
+
+### 5.2 Photos (Part 2)
+
+Three slots sit under the lot number and date on the add and edit screen, with a heading "Photos". Colours come only from `src/shared/theme/index.ts`; sizes are new theme tokens (`photoSlot` 96 dp, `photoRadius` = radiusSmall). The slots wrap onto a second row at large text or on 320 dp, and nothing has a fixed text height.
+
+| State | What the user sees | Accessibility |
+|---|---|---|
+| Empty slot | A square outlined slot (controlBorder, 1 dp) with two buttons of at least 48 dp: "Take photo" and "Choose photo" | Buttons are labelled "Take photo" and "Choose photo" with the slot number, for example "Take photo, slot 2" |
+| Filled slot | The photo thumbnail (96 dp square, cover) and a small "Remove" button (close icon, hitSlop to 48 dp) | Thumbnail is a button labelled "Open photo 1 of 2"; remove is "Remove photo 1" |
+| All 3 filled | No empty slot, no Take or Choose buttons | The note below still shows |
+| Missing file (restored database, file removed) | The slot shows a plain surface with the word "Photo not available" and the Remove button. No error dialog | Label "Photo 1 not available" |
+| Loading thumbnail | Plain surface of the same size, no motion | none |
+| Camera permission refused | Under the slots: "Camera access is off. You can still choose a photo from your library." The "Choose photo" buttons keep working | Message has the alert role |
+| Photo cannot be used (E_IMAGE) | "That photo could not be used. Please choose another." beside the slots, nothing is attached | Alert role |
+| Fourth photo (E_PHOTO_LIMIT) | "A parking can hold up to 3 photos." When choosing several, only the free slots are filled and this message tells the rest was left out | Alert role |
+| Gallery save refused or failed | The photo is attached and the message "Added here, but not saved to your gallery" shows once beside the slots | Status role, polite |
+| Saving | Save is disabled with "Saving"; photo buttons are disabled while photos are processed | Disabled state announced |
+| Note | One caption under the slots: "Kept in the app for 30 days. Photos you take are also saved to your gallery." | Plain text, textMuted |
+
+- Viewer: a full-screen view opened from a filled slot. Background is `background`, the photo is shown whole (contain) with fixed size from the window, a "Close" button of 48 dp in the top corner inside the safe area, and the text "Photo 1 of 3". No zoom, no swiping and no sharing (nothing can leave the app). The Android back button closes it. Like every sheet it is covered by the app cover while the app is inactive (`useAppInactive`), because it is a modal window above `AppCover`.
+- Remove confirmation: title "Remove this photo?", text "It is deleted from this app. Your gallery copy stays.", buttons "Cancel" and "Remove" (destructive, error colour). Removal in the form is shown at once but is final only after Save (see design).
+- List row: the first photo thumbnail (56 dp) at the end of the row. With more than one photo a small count such as "3" sits on the thumbnail, with the spoken label "3 photos". A missing file shows no thumbnail and no count for that photo. Rows without photos look as in Part 1.
+- Worst cases checked by tests: 0, 1, 3 photos; a missing file; a photo that cannot be decoded; font scale 2; 320 dp.
 
 ## 6. Icons and imagery
 
