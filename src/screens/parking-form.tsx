@@ -20,6 +20,7 @@ import { CloseIcon } from '@/shared/components/icons';
 import { FieldTrigger } from '@/shared/components/field-trigger';
 import { ScreenContainer } from '@/shared/components/screen-container';
 import { FieldError, TextField } from '@/shared/components/text-field';
+import { usePhotoDraft } from '@/features/photos';
 import { AppError, messageForError } from '@/shared/errors';
 import { useServices } from '@/shared/services';
 import { STACK_FONT_SCALE, STACK_WIDTH, space, usePalette } from '@/shared/theme';
@@ -29,6 +30,7 @@ import { DateRow } from './date-row';
 import { LevelSheet } from './level-sheet';
 import { ZoneSheet } from './zone-sheet';
 import { LevelSuffixChoice } from './level-suffix-choice';
+import { PhotoSection } from './photo-section';
 
 type FieldName = 'building' | 'zone' | 'level' | 'lot' | 'date';
 type FieldErrors = Partial<Record<FieldName, string>>;
@@ -76,6 +78,7 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
     date: parking?.parkedOn ?? today,
   }));
   const [values, setValues] = useState<FormValues>(initial);
+  const draft = usePhotoDraft(services.photos, parking?.id ?? null);
   const [building, setBuilding] = useState<Building | null>(initialBuilding);
   const [fetchedOptions, setFetchedOptions] = useState<{ buildingId: string; options: LevelOption[] } | null>(null);
   const [open, setOpen] = useState<Open>('none');
@@ -87,7 +90,7 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
   const [leaving, setLeaving] = useState<'no' | 'back' | 'repeat'>('no');
   const wentBack = useRef(false);
 
-  const dirty = JSON.stringify(values) !== JSON.stringify(initial);
+  const dirty = JSON.stringify(values) !== JSON.stringify(initial) || draft.dirty;
 
   usePreventRemove(dirty && leaving === 'no', ({ repeat }) => {
     askToDiscard(() => {
@@ -190,8 +193,8 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
       parkedOn: values.date,
     };
     try {
-      if (parking) await services.parking.updateParking(parking.id, input);
-      else await services.parking.createParking(input);
+      if (parking) await services.parking.updateParking(parking.id, input, draft.changes());
+      else await services.parking.createParking(input, draft.changes());
       setLeaving('back');
     } catch (error) {
       const problems = error instanceof AppError ? fieldProblems(error) : [];
@@ -358,6 +361,8 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
           silentError
           onChange={(date) => patch({ date }, ['date'])}
         />
+
+        <PhotoSection draft={draft} disabled={saving} onOpen={() => undefined} />
 
         <FieldError message={formError} />
       </ScrollView>

@@ -72,6 +72,8 @@ export const shape = {
   minTouch: 48,
   iconSize: 24,
   thumbnail: 56,
+  /** Side of a photo slot on the form. */
+  photoSlot: 96,
 } as const;
 
 interface TextStyleToken {

@@ -74,3 +74,14 @@ export function stripMetadata(bytes: Uint8Array): Uint8Array {
   }
   throw notAnImage();
 }
+
+const CHUNK = 0x8000;
+
+/** A data address that shows JPEG bytes in an Image, so a photo not yet saved has a preview without a file. */
+export function toJpegDataUri(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
+  return `data:image/jpeg;base64,${btoa(binary)}`;
+}
