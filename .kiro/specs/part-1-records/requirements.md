@@ -756,4 +756,24 @@ Tests: T-CI-013, T-CI-015
 Scenarios: SC-CI-12a
 Tests: T-CI-016
 
+### F-ICON-01: The app icon is a car on a tissue pack   (Part 1)
+
+- R1. THE icon set SHALL be six PNG files of 1024 by 1024 px in `assets`: `icon.png`, `icon-dark.png`, `icon-tinted.png`, `adaptive-icon-foreground.png`, `adaptive-icon-monochrome.png` and `splash-icon.png`, drawn by `scripts/make-icons.mjs`, with no text.
+- R2. THE three iPhone icons (`icon.png`, `icon-dark.png`, `icon-tinted.png`) SHALL be fully opaque, and `icon-tinted.png` SHALL be greyscale (red, green and blue equal in every pixel).
+- R3. THE visible pixels of the two Android foreground layers SHALL lie inside the 313 px radius safe circle around the centre, and the monochrome layer SHALL use one colour with the car cut out of the pack.
+- R4. `app.json` SHALL point to these files for the icon, the iPhone light, dark and tinted icons, the adaptive foreground and monochrome layers and the splash, and SHALL use #2563EB as the adaptive and splash background.
+- R5. `docs/app-icon.md` SHALL explain the design, README.md SHALL link to it, and every image they reference SHALL exist.
+
+Scenarios: SC-ICON-01a, SC-ICON-01b, SC-ICON-01c, SC-ICON-01d, SC-ICON-01e
+Tests: T-ICON-001, T-ICON-002, T-ICON-003, T-ICON-004, T-ICON-005
+
+### NF-CI-13: The device check updates the Android command-line tools   (Part 1)
+
+- R1. THE device-check workflow SHALL update the Android command-line tools in a step named "Update the Android command-line tools" before the emulator step, so the emulator packages install completely.
+- R2. THE workflow SHALL stay out of every required check list and SHALL NOT use `continue-on-error`.
+- R3. THE flow SHALL pass in light and in dark mode, and the workflow SHALL upload the screenshots as an artifact.
+
+Scenarios: SC-CI-13a, SC-CI-13b
+Tests: T-CI-017, T-CI-018
+
 Out of scope for Part 1: photos, record expiry, trends, chips and the Trends tab (Parts 2 and 3); store release (Part 4).

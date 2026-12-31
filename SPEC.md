@@ -456,7 +456,7 @@ Two tabs, "Parking" and "Trends", plus one add/edit screen. Until Part 3 there i
 
 ### 10.5 Look and feel
 
-Clean, calm and consistent. One accent colour. Light and dark follow the phone. Touch targets are at least 48 dp. Accessibility labels on every button, image and chart bar. The layout survives large system text. Respect safe areas. The focused field and Save stay reachable with the keyboard open. Replace the template icon and splash with a simple original parking design. Values are in UIUX.md.
+Clean, calm and consistent. One accent colour. Light and dark follow the phone. Touch targets are at least 48 dp. Accessibility labels on every button, image and chart bar. The layout survives large system text. Respect safe areas. The focused field and Save stay reachable with the keyboard open. Replace the template icon and splash with a car on a tissue pack (in Singapore a tissue pack on a seat means "chope", this seat is taken), with no text. The iPhone icon has light, dark and tinted versions. Android has separate foreground, background and monochrome layers. `docs/app-icon.md` explains the design. Values are in UIUX.md.
 
 ## 11. Technology (P5)
 

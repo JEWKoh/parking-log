@@ -95,3 +95,15 @@ Feature: Continuous integration checks
   Scenario: The generated MainActivity keeps the recents privacy call
     When .github/workflows/ci.yml is read
     Then the build job greps the generated MainActivity.kt for setRecentsScreenshotEnabled(false) after prebuild
+
+  @NF-CI-13 @SC-CI-13a
+  Scenario: The device check updates the Android command-line tools first
+    When .github/workflows/device-check.yml is read
+    Then the step "Update the Android command-line tools" installs cmdline-tools 19.0 and latest and puts avdmanager on the path
+    And it comes before the emulator step
+
+  @NF-CI-13 @SC-CI-13b
+  Scenario: The device check stays optional and keeps its screenshots
+    When .github/workflows/device-check.yml is read
+    Then no step uses continue-on-error and the job runs on pull_request
+    And the screenshots are uploaded as an artifact

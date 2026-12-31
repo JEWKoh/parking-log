@@ -138,6 +138,8 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | NF-CI-10 | The Maestro flow matches the screens | features/ci.feature | 1 |
 | NF-CI-11 | The device check runs on pull requests | features/ci.feature | 1 |
 | NF-CI-12 | The generated MainActivity keeps the recents privacy call | features/ci.feature | 1 |
+| NF-CI-13 | The device check updates the Android command-line tools | features/ci.feature | 1 |
+| F-ICON-01 | The app icon is a car on a tissue pack | features/icon.feature | 1 |
 
 ## 7. T table
 
@@ -327,5 +329,12 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-CI-015 | NF-CI-11 | SC-CI-11b | script | The device check's Gradle step pipes through tee and keeps the exit code |
 | T-CI-016 | NF-CI-12 | SC-CI-12a | script | The build job greps the generated MainActivity.kt for setRecentsScreenshotEnabled(false) |
 | T-CI-013 | NF-CI-11 | SC-CI-11a | script | The device check runs on pull_request and workflow_dispatch, uploads screenshots with if: always() and keeps the Gradle exit code, error annotation and log |
+| T-CI-017 | NF-CI-13 | SC-CI-13a | script | The device check has the step "Update the Android command-line tools" before the emulator step, installing cmdline-tools 19.0 and latest, testing avdmanager and extending the path |
+| T-CI-018 | NF-CI-13 | SC-CI-13b | script | The device check has no continue-on-error, runs on pull_request and uploads the screenshots |
+| T-ICON-001 | F-ICON-01 | SC-ICON-01a | config | The six icon files are 1024 by 1024 px |
+| T-ICON-002 | F-ICON-01 | SC-ICON-01b | config | The three iPhone icons have no transparent pixel |
+| T-ICON-003 | F-ICON-01 | SC-ICON-01c | config | The tinted icon is greyscale |
+| T-ICON-004 | F-ICON-01 | SC-ICON-01d | config | The Android layers are inside the 313 px safe circle and the monochrome layer is one colour with the car cut out |
+| T-ICON-005 | F-ICON-01 | SC-ICON-01e | config | app.json, docs/app-icon.md and README.md match the images |
 
 Levels: unit (pure function), contract (SQL on node:sqlite and the fake, same suite), service (injected repository, clock and ID generator), component (screen or hook with Testing Library), lint (ESLint rule on a bad example), config (app config and plugin output), script (repository check script).

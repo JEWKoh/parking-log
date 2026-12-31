@@ -150,3 +150,17 @@ Depends on: Batch 1.11
 | K-1.12.2 | test | Failing tests: Start again after a copy failure, adapter with mocked expo-sqlite, workflow tee and MainActivity grep | F-DB-10, F-DB-11, NF-CI-08, NF-CI-11, NF-CI-12 | T-DB-024..029, T-CI-014..016 |
 | K-1.12.3 | fix | startAgain keeps E_DB_DAMAGED when the copy stays, adapter removes sidecars and partial copies | F-DB-10, F-DB-11 | T-DB-024..029 |
 | K-1.12.4 | ci | tee for the Gradle log in both workflows, MainActivity grep in the build job | NF-CI-08, NF-CI-11, NF-CI-12 | T-CI-014..016 |
+
+## Batch 1.13: App icon and device-check emulator tools      Services touched: docs, tests, build, icon, CI
+
+Covers: F-ICON-01, NF-CI-13
+Depends on: Batch 1.12
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.13.1 | docs | SPEC.md, UIUX.md, requirements, scenarios, design and D-31 for the tissue pack icon and the emulator tools step | F-ICON-01, NF-CI-13 | - |
+| K-1.13.2 | test | Failing tests for the icon files, app.json, documents and the device-check step | F-ICON-01, NF-CI-13 | T-ICON-001..005, T-CI-017..018 |
+| K-1.13.3 | build | Exact dev dependencies @resvg/resvg-js 2.6.2 and pngjs 7.0.0 for the icon script and its tests | F-ICON-01 | - |
+| K-1.13.4 | feat | New generator script, six images, app.json, docs/app-icon.md and README | F-ICON-01 | T-ICON-001..005 |
+| K-1.13.5 | ci | Device check updates the Android command-line tools before the emulator step | NF-CI-13 | T-CI-017..018 |
+| K-1.13.6 | docs | review.md and PROGRESS.md | - | - |
