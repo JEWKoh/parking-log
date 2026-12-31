@@ -326,11 +326,12 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-CI-009 | NF-CI-07 | SC-CI-07b | script | The APK check fails on an exported component that is not on the allow list and passes on the launcher |
 | T-CI-010 | NF-CI-08 | SC-CI-08a | script | The build job's Gradle step keeps the exit code, emits an error annotation and uploads the log |
 | T-CI-011 | NF-CI-09 | SC-CI-09a | script | The mobsfscan job runs prebuild and scans the generated project with a pinned mobsfscan |
-| T-CI-012 | NF-CI-10 | SC-CI-10a | script | Every tapOn, assertVisible and id in the Maestro flow exists in src, it starts with a clean launch, runs the seven actions in order and names screenshots with MODE |
+| T-CI-012 | NF-CI-10 | SC-CI-10a | script | Every tapOn, assertVisible and id in the Maestro flow exists in src, it starts with a clean launch, runs the seven actions in order and names screenshots with MODE; it asserts "Open air", scrolls to "3" with centerElement before tapping it, and confirms the delete dialog with android:id/button1 (the only id allowed that is not in src) |
 | T-CI-014 | NF-CI-08 | SC-CI-08b | script | The build job's Gradle step pipes through tee and keeps the exit code |
 | T-CI-015 | NF-CI-11 | SC-CI-11b | script | The device check's Gradle step pipes through tee and keeps the exit code |
 | T-CI-016 | NF-CI-12 | SC-CI-12a | script | The build job greps the generated MainActivity.kt for setRecentsScreenshotEnabled(false) |
 | T-CI-013 | NF-CI-11 | SC-CI-11a | script | The device check runs on pull_request and workflow_dispatch, uploads screenshots with if: always() and keeps the Gradle exit code, error annotation and log |
+| T-CI-019 | NF-CI-11 | SC-CI-11c | script | The emulator step has `profile: pixel_6`, the job sets `MAESTRO_CLI_NO_ANALYTICS: "1"`, and the workflow has no continue-on-error and no retry action |
 | T-CI-017 | NF-CI-13 | SC-CI-13a | script | The device check has the step "Update the Android command-line tools" before the emulator step, installing cmdline-tools 19.0 and latest, testing avdmanager, extending the path, and not comparing any sdkmanager version (the new latest is the Android CLI and reports 1.1.x; the emulator starting is the proof) |
 | T-CI-018 | NF-CI-13 | SC-CI-13b | script | The device check has no continue-on-error, runs on pull_request and uploads the screenshots |
 | T-ICON-001 | F-ICON-01 | SC-ICON-01a | config | The six icon files are 1024 by 1024 px |

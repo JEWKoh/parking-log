@@ -153,7 +153,7 @@ Depends on: Batch 1.11
 
 ## Batch 1.13: App icon and device-check emulator tools      Services touched: docs, tests, build, icon, CI
 
-Covers: F-ICON-01, NF-CI-13
+Covers: F-ICON-01, NF-CI-10, NF-CI-11, NF-CI-13
 Depends on: Batch 1.12
 
 | Task | Commit type | Description | F-IDs | T-IDs |
@@ -173,3 +173,10 @@ Depends on: Batch 1.12
 | K-1.13.13 | test | Failing header colour tests, T-CI-017 without comparison, T-ICON-005 without README status wording, one PNG decode per file | F-UI-10, NF-CI-13, F-ICON-01 | T-UI-012..013, T-CI-017, T-ICON-005 |
 | K-1.13.14 | fix | Header colours in tabs layout, jest testTimeout 20000, tools step without version comparison | F-UI-10, NF-CI-13 | T-UI-012..013, T-CI-017 |
 | K-1.13.15 | docs | UIUX.md header colours, D-31, review.md, PROGRESS.md | - | - |
+| K-1.13.16 | test | Flow name is plain text, level 3 is scrolled to in the level sheet | NF-CI-10 | T-CI-012 |
+| K-1.13.17 | fix | Scroll to level 3 in the level sheet, plain flow name | NF-CI-10 | T-CI-012 |
+| K-1.13.18 | docs | Device check run 52929904298, flow fix and what is unverified | - | - |
+| K-1.13.19 | docs | Spec: flow asserts "Open air", centers "3", confirms delete with android:id/button1; workflow profile pixel_6 and MAESTRO_CLI_NO_ANALYTICS | NF-CI-10, NF-CI-11 | - |
+| K-1.13.20 | test | Failing tests for the flow steps and the workflow profile, analytics variable and no retry | NF-CI-10, NF-CI-11 | T-CI-012, T-CI-019 |
+| K-1.13.21 | fix | Flow and workflow changes | NF-CI-10, NF-CI-11 | T-CI-012, T-CI-019 |
+| K-1.13.22 | docs | README, D-29, SECURITY.md, review.md and PROGRESS.md say what is verified and what is not | - | - |

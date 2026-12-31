@@ -73,6 +73,7 @@ Feature: Continuous integration checks
     Then it starts with a clean launch and every tapped or asserted text or id exists in src
     And it adds a building, chooses a level and a lot, saves, edits, deletes, sets Home and deletes all data, in that order
     And its screenshots are named with MODE
+    And it asserts "Open air", scrolls to "3" with centerElement before tapping it, and confirms the delete dialog with the id android:id/button1
 
   @NF-CI-11 @SC-CI-11a
   Scenario: The device check runs on pull requests
@@ -80,6 +81,13 @@ Feature: Continuous integration checks
     Then it runs on pull_request and workflow_dispatch with read-only permissions
     And it uploads the screenshots with if: always()
     And its Gradle step keeps the exit code, prints the error annotation and uploads the log
+
+  @NF-CI-11 @SC-CI-11c
+  Scenario: The device check uses the pixel_6 profile and turns off Maestro analytics
+    When .github/workflows/device-check.yml is read
+    Then the emulator step has the profile pixel_6
+    And the job device-check sets MAESTRO_CLI_NO_ANALYTICS to "1"
+    And the workflow has no continue-on-error and no retry action
 
   @NF-CI-08 @SC-CI-08b
   Scenario: The build job shows the Gradle output live

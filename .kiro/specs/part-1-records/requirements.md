@@ -743,6 +743,8 @@ Tests: T-CI-011
 - R2. THE flow SHALL tap, assert and look for only text or ids that exist in `src` (a testID, an accessibility label or a visible string).
 - R3. THE flow SHALL add a building by typing its name in "Filter buildings" and tapping the "Add <name>" action, then choose a level and a lot number, save, edit, delete, set Home and delete all data, in that order.
 - R4. THE flow SHALL take screenshots named with the `MODE` variable at key steps, so light and dark runs do not overwrite each other.
+- R5. WHEN the flow has opened the level sheet THE flow SHALL assert the text "Open air" (the first row of the sheet), scroll to the level "3" with `centerElement: true` and only then tap "3".
+- R6. WHEN the flow confirms the delete dialog THE flow SHALL tap the id `android:id/button1` (the confirm button of an Android dialog) after asserting "Delete this parking?", because the form behind the dialog also has a "Delete" button. This is the only id the flow may use that is not in `src`.
 
 Scenarios: SC-CI-10a
 Tests: T-CI-012
@@ -753,9 +755,11 @@ Tests: T-CI-012
 - R2. THE workflow SHALL run the flow once in light mode and once in dark mode and upload the screenshots whether the run passes or fails.
 - R3. THE workflow's Gradle step SHALL keep Gradle's exit code, print the "What went wrong" block as an error annotation and upload the log, as the build job does (NF-CI-08).
 - R4. THE workflow's Gradle step SHALL also show the output live, as the build job does.
+- R5. THE emulator step SHALL use the device profile `pixel_6`.
+- R6. THE job `device-check` SHALL set `MAESTRO_CLI_NO_ANALYTICS` to "1", and the workflow SHALL stay optional, with no `continue-on-error` and no retry action.
 
-Scenarios: SC-CI-11a, SC-CI-11b
-Tests: T-CI-013, T-CI-015
+Scenarios: SC-CI-11a, SC-CI-11b, SC-CI-11c
+Tests: T-CI-013, T-CI-015, T-CI-019
 
 ### NF-CI-12: The generated MainActivity keeps the recents privacy call   (Part 1)
 
