@@ -47,7 +47,7 @@ Part 5 (backup service) is built only on request. See section 3.
 | 4 | Store | Store builds, signing, listing, privacy policy, store checks |
 | 5 | Backup | On request only. One line: backup becomes one small microservice with its own database and file storage; each request carries a short-lived signed token that the service checks itself; the app works fully without it. Nothing is built for it. |
 
-One branch and one pull request per Part (`part-<n>-<name>`). Inside a Part, work is split into batches `K-<part>.<batch>.<n>`. Part 1 batches: 1.1 project set-up, 1.2 spec documents and failing tests, 1.3 storage, rules and configuration, 1.4 screens, 1.5 CI and wrap-up (see `.kiro/specs/part-1-records/tasks.md`).
+One branch and one pull request per Part (`part-<n>-<name>`). Inside a Part, work is split into batches `K-<part>.<batch>.<n>`. Part 1 batches: 1.1 project set-up, 1.2 spec documents and failing tests, 1.3 storage, rules and configuration, 1.4 screens, 1.5 CI and wrap-up (see `.kiro/specs/part-1-records/tasks.md`). Part 2 batches: 2.1 spec documents, 2.2 feature files and failing tests, 2.3 storage, rules and configuration, 2.4 screens, 2.5 CI and wrap-up (see `.kiro/specs/part-2-photos/tasks.md`).
 
 Part 1 builds no photo, trend or expiry code. The 60-day record expiry runs together with the memory update, so it ships in Part 3. Until then Part 1 keeps records, enforces the 60-day date window on new and changed dates, and does not show the line "Records are kept for 60 days." (D-12).
 
@@ -66,6 +66,8 @@ Each value is defined here once. Code names each constant in one file (`src/shar
 | RECORD_DAYS | 60 | A date more than 60 days before today is refused; records expire after 60 days (Part 3) |
 | MAX_PHOTOS | 3 | Photos per parking (Part 2) |
 | PHOTO_DAYS | 30 | Photos are deleted 30 days after they were added (Part 2) |
+| PHOTO_MAX_SIDE | 1600 | Longest side of a stored photo in pixels, never enlarged (Part 2) |
+| PHOTO_QUALITY | 0.7 | JPEG quality of a stored photo (Part 2) |
 | RECENT_LEVELS | 5 | Recently used levels at the top of the level dropdown |
 | DECAY | 0.8 | Score multiplier per visit (Part 3) |
 | FORGET_BELOW | 0.5 | A level whose score falls below this is forgotten (Part 3) |
@@ -623,11 +625,19 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | NF-CI-10 | The Maestro flow matches the screens | T-CI-012, T-CI-021 |
 | NF-CI-11 | The device check runs on pull requests | T-CI-013, T-CI-015, T-CI-019, T-CI-020, T-CI-022..024 |
 
-### 16.2 Later Parts (areas only; IDs are written at the start of each Part)
+### 16.2 Part 2 (planned scenarios and tests are in `.kiro/specs/part-2-photos/requirements.md`)
+
+| Area | IDs |
+|---|---|
+| PHOTO | F-PHOTO-01 to F-PHOTO-16 (slots, limit, camera, library, gallery save, removal, image processing, deleting and missing files, safe save, retention, clean-up, pending result, store and repository contracts, viewer and list) |
+| DB | F-DB-13 to F-DB-15 (migration 2, failed migration, photo table rules) |
+| SEC | NF-SEC-14 to NF-SEC-20 (no metadata, temporary files, permissions, write-only gallery port, media library lint rule, file names, viewer cover) |
+| DATA, ARC, CI | F-DATA-03, NF-ARC-03, NF-CI-14 |
+
+### 16.3 Later Parts (areas only; IDs are written at the start of each Part)
 
 | Part | Areas |
 |---|---|
-| 2 | PHOTO (slots, limits, capture, gallery port, retention, clean-up), DB (migration 2), SEC (image handling, temporary files, permissions) |
 | 3 | TREND (ranges, bars, buildings, usual levels, scoring), EXP (expiry and memory), CHIP (form chips), DATA (delete all with photos and scores) |
 | 4 | STORE (builds, signing, listing, policy, checks) |
 
