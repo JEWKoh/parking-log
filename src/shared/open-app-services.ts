@@ -3,7 +3,9 @@ import {
   createSqliteBuildingRepository,
 } from '@/features/buildings';
 import {
+  createExpiryService,
   createParkingService,
+  createSqliteExpiryRepository,
   createSqliteParkingRepository,
   deleteAllData,
 } from '@/features/parking';
@@ -18,6 +20,7 @@ import {
   createTempFiles,
   photoDirectory,
 } from '@/features/photos';
+import { applyVisit, createSqliteTrendsReader, createTrendsService } from '@/features/trends';
 import { systemClock } from '@/shared/clock';
 import { checkpoint, openDatabases, startAgain } from '@/shared/db';
 import { createExpoSqliteOpener } from '@/shared/db/expo-sqlite-adapter';
@@ -42,8 +45,17 @@ export async function openAppServices(opener: DatabaseOpener = createExpoSqliteO
     clock: systemClock,
     newId,
   });
+  // The trends read through the query-only connection. Only repositories use the write connection.
+  const trendsReader = createSqliteTrendsReader(databases);
   return {
     clock: systemClock,
+    trends: createTrendsService({ parkings: trendsReader, memory: trendsReader, clock: systemClock }),
+    expiry: createExpiryService({
+      repository: createSqliteExpiryRepository(databases),
+      photoStore,
+      clock: systemClock,
+      apply: applyVisit,
+    }),
     buildings: createBuildingService({ repository: buildingRepository, clock: systemClock, newId }),
     parking: createParkingService({
       repository: parkingRepository,
