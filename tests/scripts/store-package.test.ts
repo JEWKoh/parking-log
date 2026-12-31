@@ -7,7 +7,8 @@ import { makeElf, makeManifest, makeZip, type ManifestOptions, type ZipEntry } f
 
 const root = join(__dirname, '..', '..');
 const PAGE = 16384;
-const MAX_PACKAGE_MB = 60;
+const MAX_APK_MB = 112;
+const MAX_AAB_MB = 76;
 
 let dir: string;
 
@@ -104,15 +105,24 @@ describe('scripts/check-store-package.mjs', () => {
     expect(target.output).toContain(`${target.file}: target SDK is missing`);
   });
 
-  it('T-STORE-017: a good sample passes, one above 60 MB fails, and a missing argument is a usage error', () => {
+  it('T-STORE-017: a good sample passes, an apk of 100 MB passes, an apk above 112 MB and an aab above 76 MB fail, and a missing argument is a usage error', () => {
     const good = check([dex, goodLibrary]);
     expect(good.status).toBe(0);
     expect(good.output).toContain(`${good.file}: ok`);
 
-    const big = check([dex, goodLibrary, { name: 'assets/big.bin', data: Buffer.alloc((MAX_PACKAGE_MB + 1) * 1024 * 1024) }]);
-    expect(big.status).toBe(1);
-    expect(big.output).toContain(`${big.file}: size is `);
-    expect(big.output).toContain(`above the ${MAX_PACKAGE_MB} MB limit`);
+    const hundred = check([dex, goodLibrary, { name: 'assets/big.bin', data: Buffer.alloc(100 * 1024 * 1024) }]);
+    expect(hundred.status).toBe(0);
+    expect(hundred.output).toContain(`${hundred.file}: ok`);
+
+    const bigApk = check([dex, goodLibrary, { name: 'assets/big.bin', data: Buffer.alloc((MAX_APK_MB + 1) * 1024 * 1024) }]);
+    expect(bigApk.status).toBe(1);
+    expect(bigApk.output).toContain(`${bigApk.file}: size is `);
+    expect(bigApk.output).toContain(`above the ${MAX_APK_MB} MB limit`);
+
+    const bigAab = check([dex, goodLibrary, { name: 'assets/big.bin', data: Buffer.alloc((MAX_AAB_MB + 1) * 1024 * 1024) }], {}, 'sample.aab');
+    expect(bigAab.status).toBe(1);
+    expect(bigAab.output).toContain(`${bigAab.file}: size is `);
+    expect(bigAab.output).toContain(`above the ${MAX_AAB_MB} MB limit`);
 
     const usage = spawnSync(process.execPath, [join(root, 'scripts', 'check-store-package.mjs')], { encoding: 'utf8' });
     expect(usage.status).toBe(2);
@@ -123,8 +133,12 @@ describe('scripts/check-store-package.mjs', () => {
     const good = check([dex, goodLibrary]);
     expect(good.output).toMatch(/: ok, \d+\.\d MB/);
 
-    const big = check([dex, goodLibrary, { name: 'assets/big.bin', data: Buffer.alloc((MAX_PACKAGE_MB + 1) * 1024 * 1024) }]);
-    expect(big.status).toBe(1);
-    expect(big.output).toMatch(new RegExp(`: size is 6[1-9]\\.\\d MB, above the ${MAX_PACKAGE_MB} MB limit`));
+    const bigApk = check([dex, goodLibrary, { name: 'assets/big.bin', data: Buffer.alloc((MAX_APK_MB + 1) * 1024 * 1024) }]);
+    expect(bigApk.status).toBe(1);
+    expect(bigApk.output).toMatch(new RegExp(`: size is 11[3-9]\\.\\d MB, above the ${MAX_APK_MB} MB limit`));
+
+    const bigAab = check([dex, goodLibrary, { name: 'assets/big.bin', data: Buffer.alloc((MAX_AAB_MB + 1) * 1024 * 1024) }], {}, 'sample.aab');
+    expect(bigAab.status).toBe(1);
+    expect(bigAab.output).toMatch(new RegExp(`: size is 7[7-9]\\.\\d MB, above the ${MAX_AAB_MB} MB limit`));
   });
 });
