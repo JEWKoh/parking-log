@@ -82,14 +82,17 @@ jobs:
         run: |
           unset PARKING_LOG_DEV_BUILD
           npx expo prebuild --platform android --no-install
+      - name: Check the generated MainActivity keeps the recents privacy call
+        run: grep -rqF 'setRecentsScreenshotEnabled(false)' --include=MainActivity.kt android/app/src/main/java
       - name: Build the release APK
         working-directory: android
         run: |
           # Keep Gradle's exit code. On failure, show the "What went wrong" block as an error
           # annotation. The full log is uploaded by the next step. Nothing prints the environment.
           LOG="$GITHUB_WORKSPACE/gradle-build.log"
+          set -o pipefail
           set +e
-          ./gradlew assembleRelease --console=plain > "$LOG" 2>&1
+          ./gradlew assembleRelease --console=plain 2>&1 | tee "$LOG"
           code=$?
           set -e
           if [ "$code" -ne 0 ]; then
