@@ -128,23 +128,23 @@ It replaces the app until the database opens. One heading with the alert role, o
 
 ### 5.2 Photos (Part 2)
 
-Three slots sit under the lot number and date on the add and edit screen, with a heading "Photos". Colours come only from `src/shared/theme/index.ts`; sizes are new theme tokens (`photoSlot` 96 dp, `photoRadius` = radiusSmall). Filled slots wrap onto a second row at large text or on 320 dp. Empty slots stack, one per row. Nothing has a fixed text height.
+The photos sit in one row under the lot number and date on the add and edit screen, with a heading "Photos". The row wraps at large text or on 320 dp. One pair of buttons sits under the photos. Colours come only from `src/shared/theme/index.ts`; sizes are new theme tokens (`photoSlot` 96 dp, `photoRadius` = radiusSmall). Nothing has a fixed text height.
 
 | State | What the user sees | Accessibility |
 |---|---|---|
-| Empty slot | An outlined slot (controlBorder, 1 dp) as wide as the form, with two buttons of at least 48 dp that read "Take photo" and "Choose photo". The buttons sit side by side and stack when the width or the text size needs it; the words wrap, nothing has a fixed height | Buttons are labelled "Take photo" and "Choose photo" with the slot number, for example "Take photo, slot 2" |
-| Filled slot | The photo thumbnail (96 dp square, cover) and below it a "Remove" button (close icon, 48 dp target) | Thumbnail is a button labelled "Open photo 1 of 2"; remove is "Remove photo 1" |
-| All 3 filled | No empty slot, no Take or Choose buttons | The note below still shows |
-| Missing file (restored database, file removed) | The slot shows a plain surface with the word "Photo not available" and the Remove button. No error dialog | Label "Photo 1 not available" |
+| Fewer than 3 photos | One "Take photo" button and one "Choose photo" button of at least 48 dp, once each under the photos. They sit side by side and stack when the width or the text size needs it; the words wrap, nothing has a fixed height | Buttons are labelled "Take photo" and "Choose photo", with no slot number |
+| A photo | The photo thumbnail (96 dp square, cover) and below it a "Remove" word button (48 dp target) | Thumbnail is a button labelled "Open photo 1 of 2"; remove is "Remove photo 1" |
+| 3 photos | No Take or Choose buttons | The note below still shows |
+| Missing file (restored database, file removed) | The photo shows a plain surface with the word "Photo not available" and the Remove button. No error dialog | Label "Photo 1 not available" |
 | Loading thumbnail | Plain surface of the same size, no motion | none |
-| Camera permission refused | Under the slots: "Camera access is off. You can still choose a photo from your library." The "Choose photo" buttons keep working | Message has the alert role |
-| Photo cannot be used (E_IMAGE) | "That photo could not be used. Please choose another." beside the slots, nothing is attached | Alert role |
+| Camera permission refused | Under the buttons: "Camera access is off. You can still choose a photo from your library." The "Choose photo" button keeps working | Message has the alert role |
+| Photo cannot be used (E_IMAGE) | "That photo could not be used. Please choose another." under the buttons, nothing is attached | Alert role |
 | Fourth photo (E_PHOTO_LIMIT) | "A parking can hold up to 3 photos." When choosing several, only the free slots are filled and this message tells the rest was left out | Alert role |
-| Gallery save refused or failed | The photo is attached and the message "Added here, but not saved to your gallery" shows once beside the slots | Status role, polite |
+| Gallery save refused or failed | The photo is attached and the message "Added here, but not saved to your gallery" shows once under the buttons | Status role, polite |
 | Saving | Save is disabled with "Saving"; photo buttons are disabled while photos are processed | Disabled state announced |
-| Note | One caption under the slots: "Kept in the app for 30 days. Photos you take are also saved to your gallery." | Plain text, textMuted |
+| Note | One caption at the end of the section: "Kept in the app for 30 days. Photos you take are also saved to your gallery." | Plain text, textMuted |
 
-- Viewer: a full-screen view opened from a filled slot. Background is `background`, the photo is shown whole (contain) with fixed size from the window, a "Close" button of 48 dp in the top corner inside the safe area, and the text "Photo 1 of 3". No zoom, no swiping and no sharing (nothing can leave the app). The Android back button closes it. Like every sheet it is covered by the app cover while the app is inactive (`useAppInactive`), because it is a modal window above `AppCover`.
+- Viewer: a full-screen view opened from a photo. Background is `background`, the photo is shown whole (contain) with fixed size from the window, a "Close" button of 48 dp in the top corner inside the safe area, and the text "Photo 1 of 3". No zoom, no swiping and no sharing (nothing can leave the app). The Android back button closes it. Like every sheet it is covered by the app cover while the app is inactive (`useAppInactive`), because it is a modal window above `AppCover`.
 - Remove confirmation: title "Remove this photo?", text "It is deleted from this app. Your gallery copy stays.", buttons "Cancel" and "Remove" (destructive, error colour). Removal in the form is shown at once but is final only after Save (see design).
 - List row: the first photo thumbnail (56 dp) at the end of the row. With more than one photo a small count such as "3" sits on the thumbnail, with the spoken label "3 photos". A missing file shows no thumbnail and no count for that photo. Rows without photos look as in Part 1.
 - Worst cases checked by tests: 0, 1, 3 photos; a missing file; a photo that cannot be decoded; font scale 2; 320 dp.

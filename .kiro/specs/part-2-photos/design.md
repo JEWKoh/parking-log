@@ -119,7 +119,7 @@ Migration 2 in SPEC.md section 5.2. Files owned: photo files in the app document
 
 ## 10. Screens
 
-UIUX.md section 5.2 holds the states and texts. The test contract is written at the top of `tests/screens/photos.test.tsx`: slot buttons "Take photo, slot n" and "Choose photo, slot n", "Open photo n of m", "Remove photo n", viewer component `PhotoViewer({ uri, position, total, onClose })` in `src/screens/photo-viewer.tsx` with testID `photo-viewer` and text "Photo n of m" and a "Close" button, cover testID `viewer-privacy-cover`, list thumbnail testID `row-thumbnail` and count label "n photos". The form keeps photo changes in a draft (`usePhotoDraft`) and sends them with Save; removing a saved photo takes effect on Save. When the form opens, `recoverPending` runs once.
+UIUX.md section 5.2 holds the states and texts. The test contract is written at the top of `tests/screens/photos.test.tsx`: one button "Take photo" and one "Choose photo" (no slot buttons), "Open photo n of m", "Remove photo n", viewer component `PhotoViewer({ uri, position, total, onClose })` in `src/screens/photo-viewer.tsx` with testID `photo-viewer` and text "Photo n of m" and a "Close" button, cover testID `viewer-privacy-cover`, list thumbnail testID `row-thumbnail` and count label "n photos". The form keeps photo changes in a draft (`usePhotoDraft`) and sends them with Save; removing a saved photo takes effect on Save. When the form opens, `recoverPending` runs once.
 
 ## 11. Configuration
 
@@ -129,7 +129,7 @@ UIUX.md section 5.2 holds the states and texts. The test contract is written at 
 
 | F-ID | Requirement | Scenario file | Part |
 |---|---|---|---|
-| F-PHOTO-01 | Photo slots on the form | features/photo.feature | 2 |
+| F-PHOTO-01 | Photos on the form | features/photo.feature | 2 |
 | F-PHOTO-02 | A parking holds at most three photos | features/photo.feature | 2 |
 | F-PHOTO-03 | Take a photo with the camera | features/photo.feature | 2 |
 | F-PHOTO-04 | Choose photos from the library | features/photo.feature | 2 |

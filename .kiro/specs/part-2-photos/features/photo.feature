@@ -2,17 +2,17 @@ Feature: Photos
   Up to three photos per parking, from the camera or the library, kept 30 days.
 
   @F-PHOTO-01 @SC-PHOTO-01a
-  Scenario: Three empty slots and the note
+  Scenario: One pair of buttons and the note
     Given the add parking screen is open
-    Then three slots offer "Take photo" and "Choose photo"
+    Then "Take photo" and "Choose photo" show once each
     And the note about 30 days and the gallery is shown
 
   @F-PHOTO-01 @SC-PHOTO-01b
-  Scenario: Taking a photo fills the first slot
+  Scenario: Taking a photo shows it on the form
     Given the add parking screen is open
-    When the user takes a photo in slot 1
-    Then slot 1 shows the photo with open and remove buttons
-    And two empty slots remain
+    When the user takes a photo
+    Then the photo shows with open and remove buttons
+    And "Take photo" and "Choose photo" still show once each
 
   @F-PHOTO-01 @SC-PHOTO-01c
   Scenario: Photo buttons have labels and 48 dp targets

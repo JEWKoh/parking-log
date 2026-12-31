@@ -19,12 +19,12 @@ Part 1 tests that Part 2 changes on purpose (the code batch updates them togethe
 
 ## Photos
 
-### F-PHOTO-01: Photo slots on the form   (Part 2)
+### F-PHOTO-01: Photos on the form   (Part 2)
 
-- R1. THE add and edit screen SHALL show a "Photos" heading and three slots.
-- R2. WHILE a slot is empty THE slot SHALL offer "Take photo" and "Choose photo".
-- R3. WHILE a slot is filled THE slot SHALL offer opening the photo full screen and removing it.
-- R4. THE screen SHALL show "Kept in the app for 30 days. Photos you take are also saved to your gallery." under the slots.
+- R1. THE add and edit screen SHALL show a "Photos" heading and the photos in one row.
+- R2. WHILE there are fewer than 3 photos THE screen SHALL offer "Take photo" and "Choose photo" once each, and WHILE there are 3 photos both SHALL be gone.
+- R3. EACH photo SHALL offer opening it full screen and removing it.
+- R4. THE screen SHALL show "Kept in the app for 30 days. Photos you take are also saved to your gallery." at the end of the section.
 - R5. EVERY photo button SHALL have an accessibility label and a target of at least 48 dp.
 
 Scenarios: SC-PHOTO-01a, SC-PHOTO-01b, SC-PHOTO-01c
@@ -139,6 +139,7 @@ Tests: T-PHOTO-015, T-PHOTO-064, T-PHOTO-067, T-PHOTO-096
 - R1. WHEN the form opens THE system SHALL read ImagePicker.getPendingResultAsync and attach every photo it returns, up to the free slots.
 - R2. A recovered camera photo SHALL be saved to the gallery once like any taken photo.
 - R3. Cancelled and failed entries SHALL be ignored.
+- R4. A recovered photo that came from the photo picker SHALL NOT be saved to the gallery again. WHEN the camera opens THE app SHALL mark it as open with an empty file in its cache folder, because Android does not say where a held-back result came from. A held-back result without that file came from the picker.
 
 Scenarios: SC-PHOTO-13a, SC-PHOTO-13b, SC-PHOTO-13c
 Tests: T-PHOTO-031, T-PHOTO-071, T-PHOTO-089

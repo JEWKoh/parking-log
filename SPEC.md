@@ -165,7 +165,7 @@ Photo retention and handling:
 
 - Delete a photo 30 days after it was added (PHOTO_DAYS). Never delete the photos of the most recent parking.
 - Clean up when the app opens, after the first screen is shown. Also remove files that no record uses. Nothing runs in the background.
-- Under the photo slots say: "Kept in the app for 30 days. Photos you take are also saved to your gallery."
+- At the end of the photos section say: "Kept in the app for 30 days. Photos you take are also saved to your gallery."
 - Deleting the app's copy never touches the gallery. The confirmation for removing a photo says: "Your gallery copy stays."
 - Saving to the gallery: when the user takes a photo and accepts it in the camera, save the full-quality original to the gallery at once, then make the smaller app copy. Cancelling the form later leaves the gallery photo. A photo chosen from the gallery is not saved again. Ask for save permission only at the first photo taken and only where needed. If refused or it fails, still attach the photo and show "Added here, but not saved to your gallery". In expo-media-library SDK 58, `saveToLibraryAsync` is in `expo-media-library/legacy`. Do not use `createAssetAsync` or albums.
 - Photos: resize so the longest side is at most 1600 px without enlarging, re-encode as JPEG at about 0.7, store in the app document folder under a generated name, and save only the file name in the database. Re-encoding drops metadata including GPS.
@@ -426,7 +426,7 @@ Two tabs, "Parking" and "Trends", plus one add/edit screen. Until Part 3 there i
 - The app ships with no buildings and no zones. There is no ready-made list.
 - There is no separate settings screen. Home and buildings are managed in this list.
 - **Date row** with previous-day and next-day buttons around the date. Next-day is disabled on today. No date picker library.
-- **Photos** (Part 2): three slots. An empty slot offers "Take photo" and "Choose photo". A filled slot can be opened full screen or removed. Choosing from the library allows several at once but never more than the free slots.
+- **Photos** (Part 2): photos sit in one row. Each photo can be opened full screen or removed. While there are fewer than 3 photos, one pair of buttons offers "Take photo" and "Choose photo". Choosing from the library allows several at once but never more than the free slots.
 - "Save" button. The validation message sits next to the field. A double tap must not save twice.
 - When editing, "Delete" with a confirmation.
 - Leaving with unsaved changes asks for confirmation.
