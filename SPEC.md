@@ -620,7 +620,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-UI-09 | Empty state is centred | T-UI-011 |
 | NF-UI-03 | Touch targets and labels | T-UI-004 |
 | NF-UI-04 | Theme in one file | T-UI-005 |
-| NF-UI-05 | Two-tab shell without Trends | T-UI-006 |
+| NF-UI-05 | Two-tab shell | T-UI-006 |
 | NF-UI-06 | Large text | T-UI-007 |
 | NF-ARC-01 | Module borders | T-ARC-001, T-ARC-002 |
 | NF-ARC-02 | One contract, two implementations | T-ARC-003, T-ARC-004 |

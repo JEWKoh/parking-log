@@ -122,7 +122,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | F-UI-09 | Empty state is centred | features/ui.feature | 1 |
 | NF-UI-03 | Touch targets and labels | features/ui.feature | 1 |
 | NF-UI-04 | Theme in one file | features/ui.feature | 1 |
-| NF-UI-05 | Two-tab shell without Trends | features/ui.feature | 1 |
+| NF-UI-05 | Two-tab shell | features/ui.feature | 1 |
 | NF-UI-06 | Large text | features/ui.feature | 1 |
 | NF-ARC-01 | Module borders | features/arc.feature | 1 |
 | NF-ARC-02 | One contract, two implementations | features/arc.feature | 1 |
@@ -309,7 +309,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-UI-013 | F-UI-10 | SC-UI-10b | component | In light mode the header uses the light surface, divider and text colours |
 | T-UI-004 | NF-UI-03 | SC-UI-03a | component | All buttons on the screens have a label and a minimum 48 dp target |
 | T-UI-005 | NF-UI-04 | SC-UI-04a | script | No raw colour literal exists outside src/shared/theme |
-| T-UI-006 | NF-UI-05 | SC-UI-05a | component | The tab bar shows no Trends tab |
+| T-UI-006 | NF-UI-05 | SC-UI-05a | component | The tab bar shows the Parking and Trends tabs |
 | T-UI-007 | NF-UI-06 | SC-UI-06a | component | At font scale 2 the lot field stacks below the level |
 | T-ARC-001 | NF-ARC-01 | SC-ARC-01a | lint | A bad example importing another module's internals fails |
 | T-ARC-002 | NF-ARC-01 | SC-ARC-01b | lint | A bad example with a service importing expo or a screen importing a repository fails |

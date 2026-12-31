@@ -630,9 +630,9 @@ Tests: T-UI-004
 Scenarios: SC-UI-04a
 Tests: T-UI-005
 
-### NF-UI-05: Two-tab shell without Trends   (Part 1)
+### NF-UI-05: Two-tab shell   (Part 1, changed in Part 3)
 
-- R1. UNTIL Part 3 THE app SHALL show no Trends tab.
+- R1. THE app SHALL show a tab bar with the tabs Parking and Trends, in that order. Part 1 and Part 2 showed only Parking; the Trends tab arrived in Part 3.
 
 Scenarios: SC-UI-05a
 Tests: T-UI-006
