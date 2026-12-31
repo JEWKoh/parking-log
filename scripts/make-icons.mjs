@@ -97,4 +97,11 @@ mkdirSync('store/icons', { recursive: true });
 const storeIcon = iconSvg(colourPacket(COLOUR), { background: BLUE });
 writeFileSync('store/icons/play-512.png', new Resvg(storeIcon, { fitTo: { mode: 'width', value: 512 } }).render().asPng());
 const full = PNG.sync.read(Buffer.from(new Resvg(storeIcon).render().asPng()));
-writeFileSync('store/icons/appstore-1024.png', PNG.sync.write(full, { colorType: 2, inputColorType: 6, inputHasAlpha: true }));
+const RGB = { colorType: 2, inputColorType: 6, inputHasAlpha: true };
+writeFileSync('store/icons/appstore-1024.png', PNG.sync.write(full, RGB));
+
+// Play feature graphic, 1024 x 500 with no alpha: the same packet on the same blue, with no text.
+const feature =
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500"><rect width="1024" height="500" fill="${BLUE}"/>` +
+  `<g transform="translate(512 250) scale(0.52) rotate(-8) translate(-516 -540)">${colourPacket(COLOUR)}</g></svg>`;
+writeFileSync('store/icons/play-feature-1024x500.png', PNG.sync.write(PNG.sync.read(Buffer.from(new Resvg(feature).render().asPng())), RGB));
