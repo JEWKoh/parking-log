@@ -4,7 +4,6 @@ import type { PhotoDraft, PhotoDraftItem } from '@/features/photos';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { confirmAction } from '@/shared/components/confirm';
-import { CloseIcon } from '@/shared/components/icons';
 import { FieldError } from '@/shared/components/text-field';
 import { MAX_PHOTOS } from '@/shared/constants';
 import { shape, space, usePalette } from '@/shared/theme';
@@ -18,11 +17,8 @@ interface PhotoSectionProps {
   onOpen: (item: PhotoDraftItem, position: number, total: number) => void;
 }
 
-const SLOTS = Array.from({ length: MAX_PHOTOS }, (_, index) => index);
-
-/** The "Photos" heading, three slots, the messages beside them and the note under them. */
+/** The "Photos" heading, the photos in one row, one pair of buttons, the messages and the note. */
 export function PhotoSection({ draft, disabled, onOpen }: PhotoSectionProps) {
-  const palette = usePalette();
   const total = draft.items.length;
   const stopped = disabled || draft.busy;
 
@@ -40,54 +36,30 @@ export function PhotoSection({ draft, disabled, onOpen }: PhotoSectionProps) {
       <AppText variant="heading" accessibilityRole="header">
         Photos
       </AppText>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s3 }}>
-        {SLOTS.map((index) => {
-          const item = draft.items[index];
-          const slot = index + 1;
-          return item ? (
+      {total > 0 ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s3 }}>
+          {draft.items.map((item, index) => (
             <FilledSlot
               key={item.key}
               item={item}
-              position={slot}
+              position={index + 1}
               total={total}
-              onOpen={() => onOpen(item, slot, total)}
+              onOpen={() => onOpen(item, index + 1, total)}
               onRemove={() => askToRemove(item)}
             />
-          ) : (
-            <View
-              key={`empty-${slot}`}
-              style={{
-                width: '100%',
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                gap: space.s2,
-                borderWidth: shape.borderWidth,
-                borderColor: palette.controlBorder,
-                borderRadius: shape.radiusSmall,
-                padding: space.s1,
-              }}
-            >
-              <View style={{ flexGrow: 1, flexBasis: shape.photoSlot }}>
-                <Button
-                  label="Take photo"
-                  accessibilityLabel={`Take photo, slot ${slot}`}
-                  disabled={stopped}
-                  onPress={draft.take}
-                />
-              </View>
-              <View style={{ flexGrow: 1, flexBasis: shape.photoSlot }}>
-                <Button
-                  label="Choose photo"
-                  accessibilityLabel={`Choose photo, slot ${slot}`}
-                  disabled={stopped}
-                  onPress={draft.choose}
-                />
-              </View>
-            </View>
-          );
-        })}
-      </View>
+          ))}
+        </View>
+      ) : null}
+      {total < MAX_PHOTOS ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s2 }}>
+          <View style={{ flexGrow: 1, flexBasis: shape.photoSlot }}>
+            <Button label="Take photo" disabled={stopped} onPress={draft.take} />
+          </View>
+          <View style={{ flexGrow: 1, flexBasis: shape.photoSlot }}>
+            <Button label="Choose photo" disabled={stopped} onPress={draft.choose} />
+          </View>
+        </View>
+      ) : null}
       {draft.notices.map((notice) =>
         notice.kind === 'gallery-not-saved' ? (
           <View key={notice.kind} accessible accessibilityLiveRegion="polite" accessibilityRole="text">
@@ -147,8 +119,8 @@ function FilledSlot({ item, position, total, onOpen, onRemove }: FilledSlotProps
       )}
       <Button
         variant="plain"
+        label="Remove"
         accessibilityLabel={`Remove photo ${position}`}
-        icon={<CloseIcon />}
         onPress={onRemove}
       />
     </View>

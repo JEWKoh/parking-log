@@ -1,6 +1,8 @@
 /** A temporary file made by the camera or the picker. */
 export interface PickedImage {
   uri: string;
+  /** False for a recovered result that did not come from the camera, so it is already in the gallery. */
+  taken?: boolean;
 }
 
 /** Exactly two functions (NF-SEC-17). The app can add a photo to the gallery and nothing more. */
@@ -19,7 +21,7 @@ export type CameraResult =
 export interface CameraPort {
   /** Asks for the camera permission and opens the camera only after it was granted. */
   takePhoto(): Promise<CameraResult>;
-  /** Photos that Android returned after it closed the app while the camera was open. */
+  /** Photos that Android returned after it closed the app while the camera or the photo picker was open. */
   recoverPending(): Promise<PickedImage[]>;
 }
 

@@ -71,10 +71,11 @@ export function createPhotoService({
     }
   }
 
-  /** A photo the user took: the original goes to the gallery first, then the app copy is made. */
+  /** A photo the user took: the original goes to the gallery first, then the app copy is made. A recovered picker photo (taken false) is already in the gallery. */
   async function fromCamera(images: readonly PickedImage[], freeSlots: number): Promise<PhotoPickResult> {
     let galleryNotSaved = false;
     for (const image of images) {
+      if (image.taken === false) continue;
       if (!(await saveToGallery(image.uri))) galleryNotSaved = true;
     }
     const { photos, leftOut } = await makePhotos(images, freeSlots);

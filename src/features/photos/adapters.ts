@@ -58,21 +58,61 @@ export function createGalleryPort(): GalleryPort {
   };
 }
 
-export function createCameraPort(): CameraPort {
+/**
+ * An empty file in the cache folder that exists only while the camera is open. Android returns one
+ * held-back result for the camera and the picker without saying which, so the mark tells them apart.
+ */
+export interface CameraMark {
+  set(): void;
+  clear(): void;
+  isSet(): boolean;
+}
+
+export function createCameraMark(): CameraMark {
+  const file = () => new File(Paths.cache, 'camera-open');
+  return {
+    set() {
+      try {
+        file().create({ overwrite: true });
+      } catch {
+        // Without the mark a recovered photo is treated as chosen, so it is not saved twice.
+      }
+    },
+    clear() {
+      removeQuietly(file());
+    },
+    isSet() {
+      try {
+        return file().exists;
+      } catch {
+        return false;
+      }
+    },
+  };
+}
+
+export function createCameraPort(mark: CameraMark = createCameraMark()): CameraPort {
   return {
     async takePhoto() {
       const permission = await ImagePicker.requestCameraPermissionsAsync();
       if (!permission.granted) return { status: 'denied' };
-      const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], exif: false, quality: 1 });
-      const [image] = urisOf(result);
-      return image ? { status: 'taken', image } : { status: 'cancelled' };
+      mark.set();
+      try {
+        const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], exif: false, quality: 1 });
+        const [image] = urisOf(result);
+        return image ? { status: 'taken', image } : { status: 'cancelled' };
+      } finally {
+        mark.clear();
+      }
     },
 
     async recoverPending() {
       try {
         const pending = await ImagePicker.getPendingResultAsync();
+        const taken = mark.isSet();
+        mark.clear();
         const results = Array.isArray(pending) ? pending : pending ? [pending] : [];
-        return results.flatMap((result) => ('assets' in result ? urisOf(result) : []));
+        return results.flatMap((result) => ('assets' in result ? urisOf(result) : [])).map((image) => ({ ...image, taken }));
       } catch {
         return [];
       }
