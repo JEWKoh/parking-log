@@ -26,6 +26,11 @@ Feature: Store listing
     When the icon script has run
     Then the Play icon is 512 by 512 and the App Store icon is 1024 by 1024 with no transparent pixel
 
+  @F-STORE-14 @SC-STORE-14c
+  Scenario: Feature graphic
+    When the icon script has run
+    Then the Play feature graphic is 1024 by 500 with no alpha
+
   @F-STORE-14 @SC-STORE-14b
   Scenario: Screenshots are real and sized
     When store/screenshots is read

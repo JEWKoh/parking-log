@@ -8,7 +8,7 @@ Source of truth for contracts, limits and constants is SPEC.md (section 13 for t
 - Each requirement block holds exactly one line `Scenarios: <SC-ids, comma separated>` and one line `Tests: <T-ids, comma separated>`.
 - Scenario ID: `SC-<AREA>-<nn><letter>`, for example `SC-STORE-04a`. Its Gherkin scenario in `.kiro/specs/part-4-store/features/<name>.feature` carries the tags `@F-<AREA>-<nn>` (or `@NF-...`) and `@SC-<AREA>-<nn><letter>`. A scenario ID uses the number of its requirement, so `F-STORE-nn` and `NF-STORE-nn` never share a number.
 - Test ID: `T-<AREA>-<nnn>`. The test name starts with the ID, for example `it('T-STORE-012: ...')`, written as a plain `it(` or `test(` call. Each T-ID covers exactly one requirement and one scenario. design.md section 6 maps files to tests.
-- Every requirement has at least one scenario and one test. Numbers are never reused. Part 4 adds one area, STORE: F-STORE-01 to F-STORE-15, NF-STORE-16 and NF-STORE-17, T-STORE-001 to T-STORE-042. It also adds F-UI-14 (Part 1 file, T-UI-029 to T-UI-031). Test numbers inside an area may skip.
+- Every requirement has at least one scenario and one test. Numbers are never reused. Part 4 adds one area, STORE: F-STORE-01 to F-STORE-15, NF-STORE-16 and NF-STORE-17, T-STORE-001 to T-STORE-045. It also adds F-UI-14 (Part 1 file, T-UI-029 to T-UI-031). Test numbers inside an area may skip.
 - The traceability script reads every folder in `.kiro/specs` together. The Part 4 tests are written in batches 4.2 and 4.3, so until they exist `npm run traceability` reports each missing test as "test T-STORE-nnn not found" and nothing else. This is expected between the spec commit and the end of batch 4.3.
 - No new error code is added. No new runtime package is added (NF-STORE-16).
 
@@ -96,15 +96,17 @@ Tests: T-STORE-021, T-STORE-022, T-STORE-023
 ### F-STORE-09: The store-release workflow   (Part 4)
 
 - R1. `.github/workflows/store-release.yml` SHALL start only from `workflow_dispatch`, run in the environment `store`, and be the only workflow that names a secret.
-- R2. ITS first step SHALL check every secret and stop with the name of the first missing one. No step SHALL print a secret.
+- R2. ITS first step SHALL check every secret of the chosen platform and stop with the name of the first missing one. No step SHALL print a secret.
 - R3. IT SHALL build and sign the `.aab` and `.apk` with the upload key, sign the `.ipa`, upload the three files as artifacts, publish the signed `.apk` and an SBOM to a GitHub Release tagged `v<version>` that stays a draft until the owner publishes it after the manual checks, and never submit to a store.
 - R4. AN `if: always()` step SHALL delete the key and profile files. The keystore path SHALL come from the environment only, and no key file is in the repository.
 - R5. THE job `check-secrets` SHALL also stop the run when a release `v<version>` already exists, before any build starts.
 - R6. THE release notes SHALL say the apk is signed with the upload key and is for sideloading only, because it does not update a copy installed from Play.
 - R7. THE build number of a run SHALL be `run_number * 100 + run_attempt`, so a re-run of the jobs gets a new, larger code.
+- R8. THE run SHALL ask for the platform: android (default), ios or both. Only the secrets of that platform SHALL be needed. A run for ios alone SHALL create no GitHub Release.
+- R9. THE provisioning profile SHALL be set on the app target only (`scripts/set-ios-signing.mjs`), never on the `xcodebuild` command line, because Xcode refuses a profile on a Pods target.
 
-Scenarios: SC-STORE-09a, SC-STORE-09b, SC-STORE-09c, SC-STORE-09d, SC-STORE-09e, SC-STORE-09f
-Tests: T-STORE-024, T-STORE-025, T-STORE-026, T-STORE-027
+Scenarios: SC-STORE-09a, SC-STORE-09b, SC-STORE-09c, SC-STORE-09d, SC-STORE-09e, SC-STORE-09f, SC-STORE-09g, SC-STORE-09h
+Tests: T-STORE-024, T-STORE-025, T-STORE-026, T-STORE-027, T-STORE-043, T-STORE-044
 
 ## Listing, policy and checklist
 
@@ -144,9 +146,10 @@ Tests: T-STORE-034, T-STORE-035
 
 - R1. `scripts/make-icons.mjs` SHALL also write the Play icon (512 by 512, PNG) and the App Store icon (1024 by 1024, no transparent pixel) from the existing art, with no new drawing and no new colour. Real screenshots only, in `store/screenshots/`, never mock-ups.
 - R2. EVERY PNG in `store/screenshots/` SHALL be a phone size accepted by Play (each side 320 to 3840 px, long side at most 2.3 times the short side) with no alpha. `store/screenshots/README.md` SHALL list what is missing.
+- R3. `scripts/make-icons.mjs` SHALL also write the feature graphic that Play requires (1024 by 500, PNG with no alpha) from the same art, with no text.
 
-Scenarios: SC-STORE-14a, SC-STORE-14b
-Tests: T-STORE-036, T-STORE-037
+Scenarios: SC-STORE-14a, SC-STORE-14b, SC-STORE-14c
+Tests: T-STORE-036, T-STORE-037, T-STORE-045
 
 ### F-STORE-15: Owner checklist and release runbook   (Part 4)
 

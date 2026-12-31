@@ -59,3 +59,16 @@ Depends on: Batch 4.4
 | K-4.5.1 | docs | Requirements, features, D-51, review.md, checklist and SPEC wording | all above | - |
 | K-4.5.2 | test | Failing tests: scoped network claim, None known, backup note, maxSdkVersion rule, draft release, early version check, build number | all above | T-STORE-015, 024 to 026, 028 to 032 |
 | K-4.5.3 | fix | Texts, store-release.yml and check-store-package.mjs | all above | T-STORE-015, 024 to 026, 028 to 032 |
+
+## Batch 4.6: Review fixes      Services touched: docs, CI, scripts, store files
+
+Covers: F-STORE-09, F-STORE-14, F-STORE-15
+Depends on: Batch 4.5
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-4.6.1 | docs | Requirements, features, design, SPEC 13, D-45 and D-52, checklist and runbook | F-STORE-09, 14, 15 | - |
+| K-4.6.2 | test | Failing tests: platform choice, signing of the app target only, feature graphic | F-STORE-09, F-STORE-14 | T-STORE-024, 043, 044, 045 |
+| K-4.6.3 | fix | store-release.yml platform choice and scripts/set-ios-signing.mjs | F-STORE-09 | T-STORE-024, 043, 044 |
+| K-4.6.4 | feat | Feature graphic from make-icons.mjs | F-STORE-14 | T-STORE-045 |
+| K-4.6.5 | docs | review.md, PROGRESS.md, results of the first store-check and device-check runs | - | - |

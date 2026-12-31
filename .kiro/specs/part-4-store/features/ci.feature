@@ -43,6 +43,17 @@ Feature: Store workflows
     When store-release.yml is read
     Then the build number is the run number times 100 plus the run attempt
 
+  @F-STORE-09 @SC-STORE-09g
+  Scenario: Android can be released without an Apple account
+    Given only the four Android secrets are set
+    When store-release starts for android
+    Then the secret check passes and the iOS job is skipped
+
+  @F-STORE-09 @SC-STORE-09h
+  Scenario: The profile is for the app target only
+    When the iOS projects are prepared for signing
+    Then the app target has the profile and the Pods targets are not signed on their own
+
   @F-STORE-09 @SC-STORE-09d
   Scenario: Keys are removed
     When store-release.yml is read

@@ -23,7 +23,8 @@ Contracts, limits and constants live in SPEC.md (sections 4.1, 12 and 13). This 
 | src/shared/components/sheet.tsx, src/screens/photo-viewer.tsx | Bottom inset (F-UI-14) |
 | src/screens/building-sheet.tsx | The "Privacy policy" line at the end of the list |
 | scripts/check-store-package.mjs | Package check, a `--manifest` and `--files` input for tests, a command line `node scripts/check-store-package.mjs <file>...` |
-| scripts/make-icons.mjs | Also writes `store/icons/play-512.png` and `store/icons/appstore-1024.png` |
+| scripts/make-icons.mjs | Also writes `store/icons/play-512.png`, `store/icons/appstore-1024.png` and `store/icons/play-feature-1024x500.png` |
+| scripts/set-ios-signing.mjs | Manual signing of the app target only |
 | .github/workflows/store-check.yml, store-release.yml, pages.yml | See section 4 |
 | store/listing.md, data-safety.md, app-privacy.md, screenshots/README.md, icons/ | Listing material |
 | docs/privacy/index.html | The policy page |
@@ -42,10 +43,10 @@ Contracts, limits and constants live in SPEC.md (sections 4.1, 12 and 13). This 
 | Workflow | Trigger | Jobs | Secrets |
 |---|---|---|---|
 | store-check | pull_request | `android` (prebuild, `bundleRelease`, `assembleRelease` with the public debug key, package check), `ios` (macOS, Xcode version gate, simulator build, unsigned archive) | none |
-| store-release | workflow_dispatch, environment `store` | `check-secrets`, `android`, `ios`, `release` | the eight names in STORE-CHECKLIST.md |
+| store-release | workflow_dispatch with a platform choice, environment `store` | `check-secrets`, `android`, `ios`, `release` | the eight names in STORE-CHECKLIST.md |
 | pages | push to main on `docs/privacy`, workflow_dispatch | `deploy` | none (GitHub Pages permissions only) |
 
-Every `uses:` is a full SHA. Gradle builds the `.aab` and `.apk` with the debug key (the generated project signs with it by default, and the Expo template is not in the repository to patch safely). The release workflow then replaces that signature: `apksigner` for the `.apk`, `jarsigner` for the `.aab` after the debug signature files are removed. Passwords reach these tools only as `env:` references of the step that needs them. The keystore is written from a secret into `$RUNNER_TEMP`, its path comes from the environment, and an `if: always()` step deletes it. A secret is never echoed. The key alias is the one value that appears on a command line (the log masks it). The `.ipa` is signed by `xcodebuild` with a temporary keychain that the same step creates and the `always()` step deletes. The `release` job downloads the three artifacts, adds a CycloneDX SBOM from `npm sbom`, and creates the GitHub Release (the only job with `contents: write`).
+Every `uses:` is a full SHA. Gradle builds the `.aab` and `.apk` with the debug key (the generated project signs with it by default, and the Expo template is not in the repository to patch safely). The release workflow then replaces that signature: `apksigner` for the `.apk`, `jarsigner` for the `.aab` after the debug signature files are removed. Passwords reach these tools only as `env:` references of the step that needs them. The keystore is written from a secret into `$RUNNER_TEMP`, its path comes from the environment, and an `if: always()` step deletes it. A secret is never echoed. The key alias is the one value that appears on a command line (the log masks it). `scripts/set-ios-signing.mjs` writes the team and profile into the app target of the generated project and turns off separate signing of the Pods targets. The `.ipa` is signed by `xcodebuild` with a temporary keychain that the same step creates and the `always()` step deletes. The `release` job downloads the three artifacts, adds a CycloneDX SBOM from `npm sbom`, and creates the GitHub Release (the only job with `contents: write`).
 
 ## 5. Package check
 
@@ -61,8 +62,8 @@ Input: files. For an `.apk` or `.aab` the script lists the zip entries, reads th
 | tests/screens/policy-link.test.tsx | T-STORE-034, 035 |
 | tests/screens/sheet-inset.test.tsx | T-UI-029 to T-UI-031 |
 | tests/scripts/store-package.test.ts | T-STORE-013 to 017 |
-| tests/scripts/store-workflows.test.ts | T-STORE-021 to 027, 041, 042 |
-| tests/scripts/store-listing.test.ts | T-STORE-028 to 033, 036 to 039 |
+| tests/scripts/store-workflows.test.ts | T-STORE-021 to 027, 041 to 044 |
+| tests/scripts/store-listing.test.ts | T-STORE-028 to 033, 036 to 039, 045 |
 
 ## 7. Not run in the sandbox
 

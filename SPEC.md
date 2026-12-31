@@ -514,13 +514,13 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 
 **iOS**
 
-- A signed `.ipa` built on macOS. Xcode 26 or newer and the iOS 26 SDK. From April 2027, the iOS 27 SDK and a minimum of iOS 15.
+- A signed `.ipa` built on macOS. Xcode 26 or newer and the iOS 26 SDK, and a deployment target of iOS 13 or later (Apple's page, D-45). Our target is 16.4.
 - Privacy manifests, clear camera and photo text, and `ITSAppUsesNonExemptEncryption` false if it is still true that the app has no encryption of its own. iPhone only (`supportsTablet` false).
 
 **CI**
 
 - `store-check` on pull requests: build the `.aab` and `.apk` without a real key; check target level, page size, permissions, version and size; a macOS runner builds the iOS simulator app and an unsigned archive; fail if Xcode is older than 26.
-- `store-release` is started by hand only, in the protected GitHub environment "store". It builds and signs the `.aab` and `.apk` with the upload key, signs the `.ipa`, uploads them as artifacts, and publishes the signed `.apk` to a draft GitHub Release tagged with the version (sideload only; the owner publishes it after the manual checks). It never submits to a store automatically.
+- `store-release` is started by hand only, in the protected GitHub environment "store". It builds and signs the `.aab` and `.apk` with the upload key, signs the `.ipa`, uploads them as artifacts, and publishes the signed `.apk` to a draft GitHub Release tagged with the version (sideload only; the owner publishes it after the manual checks). It asks for the platform (android, ios or both; android is the default) and needs only the secrets of that platform. It never submits to a store automatically.
 - Secrets come only from that environment and only in `store-release`. Delete temporary files. If a secret is missing, stop and name it. Never create, print or commit a key. Missing secrets do not block the Part.
 - Version name is semver. The Android version code and the iOS build number rise with every store build.
 
@@ -529,7 +529,7 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 - Name, short and full description within limits, category, keywords, release notes and age rating answers.
 - Data safety and App Privacy answers that match the code (expected: the developer collects and shares no data; explain that the phone's own backup may copy records to the user's Google or Apple account; check every dependency).
 - A privacy policy page on GitHub Pages: what is stored; that it stays on the phone apart from the phone's own backup; that photos are deleted after 30 days and records after 60; that a strength score for levels per building is remembered; how to delete everything; camera use; saving to and choosing from the gallery; that the app cannot browse or delete gallery photos; the GitHub issues page as contact. It is linked from the app's building list or Trends footer in one small line.
-- Icons in every required size. Real screenshots, no mock-ups. `STORE-CHECKLIST.md`.
+- Icons in every required size and the Play feature graphic (1024 by 500). Real screenshots, no mock-ups. `STORE-CHECKLIST.md`.
 
 **Quality before release**
 
@@ -697,12 +697,12 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-STORE-06 | The package check | T-STORE-013 to T-STORE-017 |
 | F-STORE-07 | iOS configuration | T-STORE-018, T-STORE-019, T-STORE-020 |
 | F-STORE-08 | The store-check workflow | T-STORE-021, T-STORE-022, T-STORE-023 |
-| F-STORE-09 | The store-release workflow | T-STORE-024 to T-STORE-027 |
+| F-STORE-09 | The store-release workflow | T-STORE-024 to T-STORE-027, T-STORE-043, T-STORE-044 |
 | F-STORE-10 | Listing text within limits | T-STORE-028, T-STORE-029 |
 | F-STORE-11 | Data safety and App Privacy answers | T-STORE-030, T-STORE-031 |
 | F-STORE-12 | The privacy policy page | T-STORE-032, T-STORE-033 |
 | F-STORE-13 | The policy link in the app | T-STORE-034, T-STORE-035 |
-| F-STORE-14 | Icons and screenshots | T-STORE-036, T-STORE-037 |
+| F-STORE-14 | Icons and screenshots | T-STORE-036, T-STORE-037, T-STORE-045 |
 | F-STORE-15 | Owner checklist and release runbook | T-STORE-038, T-STORE-039 |
 | NF-STORE-16 | No new permission, package or network use | T-STORE-040, T-STORE-041 |
 | NF-STORE-17 | Earlier CI stays as it was | T-STORE-042 |
