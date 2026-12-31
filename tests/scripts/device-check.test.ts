@@ -1,4 +1,6 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { buildLevelOptions } from '@/features/parking';
@@ -157,11 +159,11 @@ function readFlow(text: string): { header: Record<string, string>; steps: Step[]
 
 /** The texts and ids a step looks for on screen. */
 function targetsOf(step: Step): { kind: 'text' | 'id'; value: string }[] {
-  if (!['tapOn', 'assertVisible', 'scrollUntilVisible'].includes(step.command)) return [];
+  if (!['tapOn', 'assertVisible', 'scrollUntilVisible', 'extendedWaitUntil'].includes(step.command)) return [];
   if (typeof step.value === 'string') return [{ kind: 'text', value: step.value }];
   const out: { kind: 'text' | 'id'; value: string }[] = [];
   for (const [key, value] of Object.entries(step.value)) {
-    if (key === 'text' || key === 'element') out.push({ kind: 'text', value });
+    if (key === 'text' || key === 'element' || (key === 'visible' && step.command === 'extendedWaitUntil')) out.push({ kind: 'text', value });
     if (key === 'id') out.push({ kind: 'id', value });
   }
   return out;
@@ -284,6 +286,15 @@ describe('Maestro flow', () => {
   });
 });
 
+describe('Maestro flow first wait', () => {
+  it('T-CI-021: waits up to 90 seconds for the empty list right after launchApp, then asserts both texts', () => {
+    expect(flow.steps[0]?.command).toBe('launchApp');
+    expect(flow.steps[1]).toEqual({ command: 'extendedWaitUntil', value: { visible: 'No parking saved yet.', timeout: '90000' } });
+    expect(flow.steps[2]).toEqual({ command: 'assertVisible', value: 'Parking' });
+    expect(flow.steps[3]).toEqual({ command: 'assertVisible', value: 'No parking saved yet.' });
+  });
+});
+
 function lastTapBefore(target: Step): string | null {
   let last: string | null = null;
   for (const step of flow.steps) {
@@ -310,6 +321,8 @@ function inputAfterTap(field: string): number {
 
 describe('device-check workflow', () => {
   const workflow = readFileSync(join(root, '.github', 'workflows', 'device-check.yml'), 'utf8');
+  const scriptPath = join(root, 'scripts', 'device-check.sh');
+  const deviceScript = existsSync(scriptPath) ? readFileSync(scriptPath, 'utf8') : '';
 
   it('T-CI-013: runs on pull_request and workflow_dispatch, uploads screenshots always and keeps the Gradle result', () => {
     expect(workflow).toMatch(/^on:\n\s+pull_request:/m);
@@ -324,8 +337,10 @@ describe('device-check workflow', () => {
     expect(existsSync(join(root, '.github', 'rulesets'))).toBe(false);
 
     // Light and dark runs, then screenshots uploaded even after a failure.
-    expect(workflow).toMatch(/uimode night no[\s\S]*-e MODE=light/);
-    expect(workflow).toMatch(/uimode night yes[\s\S]*-e MODE=dark/);
+    // The modes are run by scripts/device-check.sh, which the emulator step starts.
+    expect(deviceScript).toMatch(/uimode night no[\s\S]*-e MODE="\$mode"/);
+    expect(deviceScript).toMatch(/uimode night yes[\s\S]*-e MODE="\$mode"/);
+    expect(deviceScript).toMatch(/for mode in light dark/);
     expect(workflow).toMatch(/if: always\(\)[^\n]*\n\s+with:\n\s+name: device-check-screenshots\n\s+path: screenshots/);
 
     // The Gradle step keeps its exit code, shows the error and uploads the log.
@@ -365,9 +380,15 @@ describe('device-check workflow', () => {
     expect(step).not.toMatch(/\[ "[^\]]*" (?:!=|-lt|-ge|-gt|-le) [^\]]*\]/);
   });
 
-  it('T-CI-019: the emulator uses the pixel_6 profile, Maestro analytics are off for the job, and there is no retry', () => {
+  it('T-CI-019: the emulator uses the Nexus 4 profile and scripts/device-check.sh, Maestro analytics are off for the job, and there is no retry', () => {
     const emulator = workflow.slice(workflow.indexOf('reactivecircus/android-emulator-runner'));
-    expect(emulator).toMatch(/with:\n(?:\s+[\w-]+: [^\n]*\n)*?\s+profile: pixel_6\n/);
+    expect(emulator).toMatch(/with:\n(?:\s+[\w-]+: [^\n]*\n)*?\s+profile: Nexus 4\n/);
+    expect(emulator).toMatch(/\n\s+cores: 4\n/);
+    expect(emulator).toMatch(/\n\s+ram-size: 4096M\n/);
+    expect(emulator).toMatch(/\n\s+disable-animations: true\n/);
+    expect(emulator).toMatch(/\n\s+script: bash scripts\/device-check\.sh\n/);
+    // No adb or maestro command stays inline in the workflow.
+    expect(emulator).not.toMatch(/^\s+(?:adb|maestro) /m);
     const job = workflow.slice(workflow.indexOf('\n  device-check:'));
     const header = job.slice(0, job.indexOf('    steps:'));
     expect(header).toMatch(/\n    env:\n(?:\s+\w+: [^\n]*\n)*?\s+MAESTRO_CLI_NO_ANALYTICS: "1"\n/);
@@ -375,16 +396,23 @@ describe('device-check workflow', () => {
     expect(workflow).not.toMatch(/nick-fields\/retry|wretry|retry-action|max_attempts/i);
   });
 
-  it('T-CI-020: the emulator script waits for boot and hides system error dialogs before the first maestro test', () => {
-    const script = workflow.slice(workflow.indexOf('reactivecircus/android-emulator-runner'));
-    const first = script.indexOf('maestro test');
+  it('T-CI-020: the script hides system error dialogs before the first maestro test and checks the first start', () => {
+    // The inline waits for sys.boot_completed, the package manager and the home key no longer exist.
+    // The emulator action waits for boot itself before it runs the script, so the script is checked
+    // for what it does now: the dialog setting, the first start and a log that is cleared per run.
+    expect(deviceScript).not.toBe('');
+    const first = deviceScript.indexOf('maestro test');
     expect(first).toBeGreaterThan(-1);
-    const before = script.slice(0, first);
-    expect(before).toMatch(/sys\.boot_completed/);
-    expect(before).toMatch(/cmd package list packages/);
+    const before = deviceScript.slice(0, first);
     expect(before).toMatch(/settings put global hide_error_dialogs 1/);
-    expect(before).toMatch(/input keyevent (?:KEYCODE_HOME|3)\b/);
+    expect(before).toMatch(/adb shell am start -W /);
+    expect(before).toMatch(/pidof/);
+    expect(deviceScript).toMatch(/adb logcat -c\n(?:[^\n]*\n)*?\s+maestro test/);
+    expect(deviceScript).toMatch(/adb logcat -c\nadb shell am start -W/);
+    expect(workflow).toContain('reactivecircus/android-emulator-runner');
     expect(workflow).not.toContain('continue-on-error');
+    expect(deviceScript).not.toContain('continue-on-error');
+    expect(deviceScript).not.toMatch(/\|\| true\b/);
   });
 
   it('T-CI-018: the device check stays optional, has no continue-on-error and keeps its screenshots', () => {
@@ -395,5 +423,100 @@ describe('device-check workflow', () => {
       expect(readFileSync(join(root, file), 'utf8')).not.toMatch(/device-check/i);
     }
     expect(existsSync(join(root, '.github', 'rulesets'))).toBe(false);
+  });
+
+  it('T-CI-022: the script runs light and dark in a loop, keeps going after a failure and ends with the failure flag', () => {
+    expect(deviceScript).not.toBe('');
+    const loop = /for mode in light dark; do\n([\s\S]*?)\ndone\n/.exec(deviceScript);
+    expect(loop).not.toBeNull();
+    const body = loop![1]!;
+    expect(body).toContain('maestro test');
+    expect(body).toMatch(/\|\| \{[\s\S]*failed=1[\s\S]*\}/);
+    expect(body).not.toMatch(/\bexit\b|\bbreak\b|\breturn\b/);
+    expect(deviceScript).not.toMatch(/^\s*set -[a-z]*e/m);
+    expect(deviceScript.trimEnd().split('\n').pop()).toBe('exit "$failed"');
+  });
+
+  it('T-CI-023: the script is strict about unset names, saves three device logs and stops when the install fails', () => {
+    expect(deviceScript).toMatch(/^set -uo pipefail$/m);
+    expect(deviceScript).toContain('adb install parking-log-test.apk || exit 1');
+    expect(deviceScript).toContain('first-start-logcat.txt');
+    expect(deviceScript).toMatch(/adb logcat -d > "\$OUT\/first-start-logcat\.txt"/);
+    expect(deviceScript).toMatch(/adb logcat -d > "\$OUT\/\$mode-logcat\.txt"/);
+    expect(deviceScript).toMatch(/OUT="screenshots"/);
+    expect(statSync(scriptPath).mode & 0o111).not.toBe(0);
+    expect(spawnSync('bash', ['-n', scriptPath]).status).toBe(0);
+  });
+
+  describe('the script with stand-in adb and maestro', () => {
+    let dir = '';
+    beforeEach(() => {
+      dir = mkdtempSync(join(tmpdir(), 'device-check-'));
+      const bin = join(dir, 'bin');
+      mkdirSync(bin);
+      const tool = (name: string, body: string) => {
+        writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`);
+        chmodSync(join(bin, name), 0o755);
+      };
+      tool('sleep', 'exit 0');
+      tool(
+        'adb',
+        [
+          'echo "adb $*" >> "$FAKE_CALLS"',
+          'case "$1" in',
+          '  install) [ -n "${FAKE_INSTALL_FAIL:-}" ] && exit 1 ;;',
+          '  logcat) [ "$2" = "-d" ] && echo "device log" ;;',
+          '  shell) [ "$2" = "pidof" ] && [ -z "${FAKE_NO_APP:-}" ] && echo "1234" ;;',
+          'esac',
+          'exit 0',
+        ].join('\n'),
+      );
+      tool(
+        'maestro',
+        ['echo "maestro $*" >> "$FAKE_CALLS"', 'case "$*" in *"MODE=${FAKE_FAIL_MODE:-none}"*) exit 1 ;; esac', 'exit 0'].join('\n'),
+      );
+    });
+    afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+    function run(env: Record<string, string>) {
+      const result = spawnSync('bash', [scriptPath], {
+        cwd: dir,
+        encoding: 'utf8',
+        env: { NODE_ENV: 'test', PATH: `${join(dir, 'bin')}:/usr/bin:/bin`, FAKE_CALLS: join(dir, 'calls.txt'), ...env },
+      });
+      const calls = existsSync(join(dir, 'calls.txt')) ? readFileSync(join(dir, 'calls.txt'), 'utf8') : '';
+      return { status: result.status, stdout: result.stdout, calls };
+    }
+
+    it('T-CI-024: exits 0 when everything passes, runs both modes and saves three logs', () => {
+      const result = run({});
+      expect(result.status).toBe(0);
+      expect(result.calls).toContain('MODE=light');
+      expect(result.calls).toContain('MODE=dark');
+      for (const name of ['first-start', 'light', 'dark']) {
+        expect(existsSync(join(dir, 'screenshots', `${name}-logcat.txt`))).toBe(true);
+      }
+    });
+
+    it('T-CI-024: still runs dark and exits 1 when light fails', () => {
+      const result = run({ FAKE_FAIL_MODE: 'light' });
+      expect(result.status).toBe(1);
+      expect(result.calls).toContain('MODE=light');
+      expect(result.calls).toContain('MODE=dark');
+      expect(result.stdout).toContain('::error::The flow failed in light mode.');
+    });
+
+    it('T-CI-024: exits 1 and prints an error annotation when the app is not running after the first start', () => {
+      const result = run({ FAKE_NO_APP: '1' });
+      expect(result.status).toBe(1);
+      expect(result.stdout).toContain('::error::The app is not running after its first start');
+      expect(existsSync(join(dir, 'screenshots', 'first-start-logcat.txt'))).toBe(true);
+    });
+
+    it('T-CI-024: exits 1 without running a flow when the install fails', () => {
+      const result = run({ FAKE_INSTALL_FAIL: '1' });
+      expect(result.status).toBe(1);
+      expect(result.calls).not.toContain('maestro');
+    });
   });
 });
