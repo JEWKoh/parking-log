@@ -59,6 +59,11 @@ export function createFakeExpiryRepository(data: FakeData): ExpiryRepository {
         const seen = newest.get(row.buildingId);
         if (seen === undefined || row.lastOn > seen) newest.set(row.buildingId, row.lastOn);
       }
+      // A saved record is a visit too: a building visited since the cutoff keeps its memory.
+      for (const parking of data.parkings) {
+        const seen = newest.get(parking.buildingId);
+        if (seen !== undefined && parking.parkedOn > seen) newest.set(parking.buildingId, parking.parkedOn);
+      }
       const kept = data.memory.filter((row) => (newest.get(row.buildingId) ?? '') >= cutoff);
       const removed = data.memory.length - kept.length;
       data.memory = kept;

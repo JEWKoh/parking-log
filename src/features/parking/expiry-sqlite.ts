@@ -74,8 +74,9 @@ export function createSqliteExpiryRepository({ write }: Pick<Databases, 'write'>
     async forgetMemoryBefore(cutoff) {
       const { changes } = await write.run(
         `DELETE FROM building_memory
-          WHERE building_id IN (SELECT building_id FROM building_memory GROUP BY building_id HAVING MAX(last_on) < ?)`,
-        [cutoff],
+          WHERE building_id IN (SELECT building_id FROM building_memory GROUP BY building_id HAVING MAX(last_on) < ?)
+            AND building_id NOT IN (SELECT building_id FROM parking WHERE parked_on >= ?)`,
+        [cutoff, cutoff],
       );
       if (changes > 0) await checkpoint(write);
       return changes;
