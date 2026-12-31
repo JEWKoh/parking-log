@@ -17,7 +17,7 @@ Contracts, limits and constants live in SPEC.md (sections 4.1, 12 and 13). This 
 | File | Content |
 |---|---|
 | app.json | `orientation` default, `predictiveBackGestureEnabled` true, iOS `infoPlist`, `privacyManifests` |
-| app.config.ts | `versionCode`, `buildNumber` from STORE_BUILD_NUMBER (default 1, invalid stops), `targetSdkVersion` and `compileSdkVersion` 36, `deploymentTarget` 15.1 |
+| app.config.ts | `versionCode`, `buildNumber` from STORE_BUILD_NUMBER (default 1, invalid stops), `targetSdkVersion` 36, `compileSdkVersion` 37, iOS `deploymentTarget` 16.4 (D-50) |
 | src/shared/constants.ts | `MAX_CONTENT_WIDTH` (640), `POLICY_URL` |
 | src/shared/components/screen-container.tsx | Centres its children and limits the width to MAX_CONTENT_WIDTH |
 | src/shared/components/sheet.tsx, src/screens/photo-viewer.tsx | Bottom inset (F-UI-14) |
@@ -31,7 +31,11 @@ Contracts, limits and constants live in SPEC.md (sections 4.1, 12 and 13). This 
 
 ## 3. Version and target
 
-`package.json` `version` is the only version name. `app.config.ts` reads STORE_BUILD_NUMBER, accepts a whole number from 1 to 2100000000 (Play limit, D-45), and sets `android.versionCode` to it and `ios.buildNumber` to its text. CI sets it from `github.run_number`. A local build without it gets 1. `expo-build-properties` gets `targetSdkVersion` and `compileSdkVersion` 36 next to the shrink flags.
+`package.json` `version` is the only version name. `app.config.ts` reads STORE_BUILD_NUMBER, accepts a whole number from 1 to 2100000000 (Play limit, D-45), and sets `android.versionCode` to it and `ios.buildNumber` to its text. CI sets it from `github.run_number`. A local build without it gets 1. `expo-build-properties` gets `targetSdkVersion` 36 and `compileSdkVersion` 37 (the React Native default) next to the shrink flags.
+
+### 3.1 iOS keys
+
+`ios.infoPlist.ITSAppUsesNonExemptEncryption` is false. `ios.deploymentTarget` is 16.4: the Expo modules in the dependency tree declare 16.4 in their podspecs, so 15.1 would not build (the rule in F-STORE-07 is 15.1 or higher). `ios.privacyManifests` has `NSPrivacyTracking` false, an empty `NSPrivacyTrackingDomains`, an empty `NSPrivacyCollectedDataTypes`, and one `NSPrivacyAccessedAPITypes` entry per category with the union of the reasons in the manifests of the installed packages (D-50): FileTimestamp (C617.1, 0A2A.1, 3B52.1), UserDefaults (CA92.1), DiskSpace (E174.1, 85F4.1), SystemBootTime (35F9.1).
 
 ## 4. Workflows
 
