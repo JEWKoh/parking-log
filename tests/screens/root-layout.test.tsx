@@ -80,6 +80,21 @@ describe('opening the database at launch', () => {
     expect(screen.queryByRole('button', { name: 'Start again' })).toBeNull();
   });
 
+  it('T-DB-025: when only the copy could not be removed Start again is offered again and the app stays closed', async () => {
+    openMock.mockRejectedValue(new AppError('E_DB_DAMAGED'));
+    startAgainMock.mockRejectedValue(
+      new AppError('E_DB_DAMAGED', { message: 'The damaged data could not be removed. Try again.' }),
+    );
+    await render(<RootLayout />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Start again' }));
+    await act(async () => lastAlert(alertSpy).buttons.find((b) => b.style === 'destructive')?.onPress?.());
+
+    expect(await screen.findByText(/could not be removed/i)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start again' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect(openMock).toHaveBeenCalledTimes(1);
+  });
+
   it('T-DB-021: any other open failure shows Try again and no Start again', async () => {
     openMock.mockRejectedValue(new Error('disk full'));
     await render(<RootLayout />);

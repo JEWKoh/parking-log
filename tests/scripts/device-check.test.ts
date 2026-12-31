@@ -299,4 +299,10 @@ describe('device-check workflow', () => {
     expect(workflow).toMatch(/if: always\(\)[^\n]*\n\s+with:\n\s+name: [\w-]*gradle-log\n\s+path: gradle-build\.log/);
     expect(workflow).not.toMatch(/\benv\b\s*(\||$)|\bprintenv\b|\bset -x\b/m);
   });
+
+  it('T-CI-015: the Gradle output is shown live through tee and the exit code still comes from Gradle', () => {
+    expect(workflow).toMatch(/set -o pipefail/);
+    expect(workflow).toMatch(/\.\/gradlew assembleRelease[^\n]*2>&1 \| tee "\$LOG"/);
+    expect(workflow).not.toMatch(/\.\/gradlew assembleRelease[^\n]*> "\$LOG"/);
+  });
 });

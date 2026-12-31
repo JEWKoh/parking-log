@@ -406,6 +406,43 @@ describe('opening failures', () => {
     }
   });
 
+  it('T-DB-024: when the copy cannot be removed after the database was, Start again reports E_DB_DAMAGED so the app does not open', async () => {
+    const temp = makeTempDatabasePath();
+    try {
+      const inner = createNodeSqliteOpener(temp.path);
+      await damagedFile(temp.path, inner);
+      await expect(openDatabases(inner)).rejects.toMatchObject({ code: 'E_DB_DAMAGED' });
+      const opener: DatabaseOpener = { ...inner, removeDamagedCopy: () => Promise.reject(new Error('read-only')) };
+
+      await expect(startAgain(opener)).rejects.toMatchObject({
+        name: 'AppError',
+        code: 'E_DB_DAMAGED',
+        message: expect.stringMatching(/could not be removed/i),
+      });
+      // The database file is gone and the copy is still on disk. Nothing may open a new database over it
+      // without the user seeing this message, so the error must not be a plain failure.
+      expect(existsSync(temp.path)).toBe(false);
+      expect(existsSync(inner.copyPath)).toBe(true);
+    } finally {
+      temp.remove();
+    }
+  });
+
+  it('T-DB-024: when the database cannot be removed the error stays a plain failure and nothing else is removed', async () => {
+    const temp = makeTempDatabasePath();
+    try {
+      const inner = createNodeSqliteOpener(temp.path);
+      await damagedFile(temp.path, inner);
+      await expect(openDatabases(inner)).rejects.toMatchObject({ code: 'E_DB_DAMAGED' });
+      const opener: DatabaseOpener = { ...inner, removeDatabase: () => Promise.reject(new Error('locked')) };
+
+      await expect(startAgain(opener)).rejects.toMatchObject({ code: 'E_VALIDATION' });
+      expect(existsSync(inner.copyPath)).toBe(true);
+    } finally {
+      temp.remove();
+    }
+  });
+
   it('T-DB-023: opening again after a failure that is not damage removes and changes no file', async () => {
     const temp = makeTempDatabasePath();
     try {

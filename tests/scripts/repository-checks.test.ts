@@ -212,6 +212,22 @@ describe('CI build diagnostics', () => {
     expect(build).toMatch(/if: (always\(\)|failure\(\))[^\n]*\n\s+with:\n\s+name: gradle-log/);
   });
 
+  it('T-CI-014: the Gradle output is shown live through tee and the exit code still comes from Gradle', () => {
+    const step = job(ci, 'build');
+    expect(step).toMatch(/set -o pipefail/);
+    expect(step).toMatch(/\.\/gradlew assembleRelease[^\n]*2>&1 \| tee "\$LOG"/);
+    expect(step).not.toMatch(/\.\/gradlew assembleRelease[^\n]*> "\$LOG"/);
+  });
+
+  it('T-CI-016: the build job checks the generated MainActivity.kt for the recents privacy call', () => {
+    const build = job(ci, 'build');
+    const prebuild = build.indexOf('expo prebuild');
+    const grep = build.search(/grep[^\n]*setRecentsScreenshotEnabled\(false\)[^\n]*MainActivity\.kt|grep[^\n]*MainActivity\.kt[^\n]*setRecentsScreenshotEnabled\(false\)/);
+    expect(prebuild).toBeGreaterThan(-1);
+    expect(grep).toBeGreaterThan(prebuild);
+    expect(build.indexOf('./gradlew assembleRelease')).toBeGreaterThan(grep);
+  });
+
   it('T-CI-011: the mobsfscan job generates the Android project and scans it with a pinned mobsfscan', () => {
     const mobsf = job(ci, 'mobsfscan');
     expect(mobsf).toContain('npx expo prebuild --platform android --no-install');
