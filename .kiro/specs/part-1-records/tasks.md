@@ -117,3 +117,15 @@ Depends on: Batch 1.8
 | K-1.9.1 | docs | Requirements, scenarios, design tables, SPEC.md and UIUX.md | F-LEVEL-06..08, F-PARK-11, F-PARK-12, F-UI-07..09 | - |
 | K-1.9.2 | test | Failing tests: all messages at once, level headings, one-line A and B choice, "Level 3A" wording, capitals, home title, centred empty state | F-LEVEL-06..08, F-PARK-11, F-PARK-12, F-UI-07..09 | T-LEVEL-010..014, T-PARK-022..024, T-UI-008..011 |
 | K-1.9.3 | fix | Problem list on AppError, quiet field errors with one announcement, group headings, level normalisation, one-line suffix choice, list wording, home header, centred empty state | F-LEVEL-06..08, F-PARK-11, F-PARK-12, F-UI-07..09 | T-LEVEL-010..014, T-PARK-022..024, T-UI-008..011 |
+
+## Batch 1.10: Review fixes, device check      Services touched: docs, tests, CI, Maestro flow
+
+Covers: NF-CI-10, NF-CI-11
+Depends on: Batch 1.9
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.10.1 | docs | Requirements, scenarios, design tables, SPEC.md and D-29 | NF-CI-10, NF-CI-11 | - |
+| K-1.10.2 | test | Failing tests: flow text and ids exist in src, clean launch, seven actions in order; device check triggers, screenshots and Gradle handling | NF-CI-10, NF-CI-11 | T-CI-012, T-CI-013 |
+| K-1.10.3 | ci | device-check.yml runs on pull_request, keeps the Gradle exit code and log, uploads screenshots | NF-CI-11 | T-CI-013 |
+| K-1.10.4 | fix | Rewrite .maestro/main-flow.yaml from the real screens | NF-CI-10 | T-CI-012 |

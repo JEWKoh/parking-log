@@ -66,3 +66,17 @@ Feature: Continuous integration checks
   Scenario: mobsfscan on the generated project
     When the mobsfscan job runs
     Then it generates the Android project and scans it with a pinned mobsfscan
+
+  @NF-CI-10 @SC-CI-10a
+  Scenario: The Maestro flow matches the screens
+    When .maestro/main-flow.yaml is read
+    Then it starts with a clean launch and every tapped or asserted text or id exists in src
+    And it adds a building, chooses a level and a lot, saves, edits, deletes, sets Home and deletes all data, in that order
+    And its screenshots are named with MODE
+
+  @NF-CI-11 @SC-CI-11a
+  Scenario: The device check runs on pull requests
+    When .github/workflows/device-check.yml is read
+    Then it runs on pull_request and workflow_dispatch with read-only permissions
+    And it uploads the screenshots with if: always()
+    And its Gradle step keeps the exit code, prints the error annotation and uploads the log

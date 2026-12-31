@@ -723,4 +723,23 @@ Tests: T-CI-010
 Scenarios: SC-CI-09a
 Tests: T-CI-011
 
+### NF-CI-10: The Maestro flow matches the screens   (Part 1)
+
+- R1. THE Maestro flow SHALL start with `launchApp` and `clearState: true`, so every run starts from an empty app.
+- R2. THE flow SHALL tap, assert and look for only text or ids that exist in `src` (a testID, an accessibility label or a visible string).
+- R3. THE flow SHALL add a building by typing its name in "Filter buildings" and tapping the "Add <name>" action, then choose a level and a lot number, save, edit, delete, set Home and delete all data, in that order.
+- R4. THE flow SHALL take screenshots named with the `MODE` variable at key steps, so light and dark runs do not overwrite each other.
+
+Scenarios: SC-CI-10a
+Tests: T-CI-012
+
+### NF-CI-11: The device check runs on pull requests   (Part 1)
+
+- R1. THE device-check workflow SHALL run on `pull_request` and on `workflow_dispatch`, keep read-only permissions and stay out of every required check list.
+- R2. THE workflow SHALL run the flow once in light mode and once in dark mode and upload the screenshots whether the run passes or fails.
+- R3. THE workflow's Gradle step SHALL keep Gradle's exit code, print the "What went wrong" block as an error annotation and upload the log, as the build job does (NF-CI-08).
+
+Scenarios: SC-CI-11a
+Tests: T-CI-013
+
 Out of scope for Part 1: photos, record expiry, trends, chips and the Trends tab (Parts 2 and 3); store release (Part 4).

@@ -135,6 +135,8 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | NF-CI-07 | APK manifest flags and exported components | features/ci.feature | 1 |
 | NF-CI-08 | Build job keeps the Gradle result and its log | features/ci.feature | 1 |
 | NF-CI-09 | mobsfscan covers the generated Android project | features/ci.feature | 1 |
+| NF-CI-10 | The Maestro flow matches the screens | features/ci.feature | 1 |
+| NF-CI-11 | The device check runs on pull requests | features/ci.feature | 1 |
 
 ## 7. T table
 
@@ -313,5 +315,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-CI-009 | NF-CI-07 | SC-CI-07b | script | The APK check fails on an exported component that is not on the allow list and passes on the launcher |
 | T-CI-010 | NF-CI-08 | SC-CI-08a | script | The build job's Gradle step keeps the exit code, emits an error annotation and uploads the log |
 | T-CI-011 | NF-CI-09 | SC-CI-09a | script | The mobsfscan job runs prebuild and scans the generated project with a pinned mobsfscan |
+| T-CI-012 | NF-CI-10 | SC-CI-10a | script | Every tapOn, assertVisible and id in the Maestro flow exists in src, it starts with a clean launch, runs the seven actions in order and names screenshots with MODE |
+| T-CI-013 | NF-CI-11 | SC-CI-11a | script | The device check runs on pull_request and workflow_dispatch, uploads screenshots with if: always() and keeps the Gradle exit code, error annotation and log |
 
 Levels: unit (pure function), contract (SQL on node:sqlite and the fake, same suite), service (injected repository, clock and ID generator), component (screen or hook with Testing Library), lint (ESLint rule on a bad example), config (app config and plugin output), script (repository check script).
