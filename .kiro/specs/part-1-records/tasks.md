@@ -184,3 +184,7 @@ Depends on: Batch 1.12
 | K-1.13.24 | test | Failing test for the boot wait and hidden error dialogs | NF-CI-11 | T-CI-020 |
 | K-1.13.25 | fix | Emulator script waits for boot, hides error dialogs, sends home; emulator options | NF-CI-11 | T-CI-020 |
 | K-1.13.26 | docs | review.md and PROGRESS.md for run 52934755346 | - | - |
+| K-1.13.27 | docs | Spec: Nexus 4 profile, scripts/device-check.sh with logcat, 90 s first wait in the flow (run 52934755346) | NF-CI-10, NF-CI-11 | - |
+| K-1.13.28 | test | Failing tests for the script, the profile, the long first wait and the script run with stand-in commands | NF-CI-10, NF-CI-11 | T-CI-012, T-CI-013, T-CI-019..024 |
+| K-1.13.29 | fix | Flow wait, scripts/device-check.sh, workflow profile and script step | NF-CI-10, NF-CI-11 | T-CI-012, T-CI-013, T-CI-019..024 |
+| K-1.13.30 | docs | README, DECISIONS.md, PROGRESS.md, SECURITY.md and review.md say what is verified and what is not | - | - |

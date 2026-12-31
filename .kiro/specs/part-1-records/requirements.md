@@ -745,9 +745,10 @@ Tests: T-CI-011
 - R4. THE flow SHALL take screenshots named with the `MODE` variable at key steps, so light and dark runs do not overwrite each other.
 - R5. WHEN the flow has opened the level sheet THE flow SHALL assert the text "Open air" (the first row of the sheet), scroll to the level "3" with `centerElement: true` and only then tap "3".
 - R6. WHEN the flow confirms the delete dialog THE flow SHALL tap the id `android:id/button1` (the confirm button of an Android dialog) after asserting "Delete this parking?", because the form behind the dialog also has a "Delete" button. This is the only id the flow may use that is not in `src`.
+- R7. DIRECTLY after `launchApp` THE flow SHALL wait with `extendedWaitUntil` for the text "No parking saved yet." to be visible, with `timeout: 90000`, and keep both `assertVisible` lines ("Parking" and "No parking saved yet.") after it, so a slow first start on a loaded emulator does not fail the flow (run 52934755346).
 
 Scenarios: SC-CI-10a
-Tests: T-CI-012
+Tests: T-CI-012, T-CI-021
 
 ### NF-CI-11: The device check runs on pull requests   (Part 1)
 
@@ -755,12 +756,14 @@ Tests: T-CI-012
 - R2. THE workflow SHALL run the flow once in light mode and once in dark mode and upload the screenshots whether the run passes or fails.
 - R3. THE workflow's Gradle step SHALL keep Gradle's exit code, print the "What went wrong" block as an error annotation and upload the log, as the build job does (NF-CI-08).
 - R4. THE workflow's Gradle step SHALL also show the output live, as the build job does.
-- R5. THE emulator step SHALL use the device profile `pixel_6`.
+- R5. THE emulator step SHALL use the device profile `Nexus 4` (384x640 dp, far fewer pixels than `pixel_6`), `cores: 4`, `ram-size: 4096M`, `disable-animations: true` and `script: bash scripts/device-check.sh`.
 - R6. THE job `device-check` SHALL set `MAESTRO_CLI_NO_ANALYTICS` to "1", and the workflow SHALL stay optional, with no `continue-on-error` and no retry action.
-- R7. BEFORE the first `maestro test` THE emulator script SHALL wait until `sys.boot_completed` is 1 and the package manager answers, set `hide_error_dialogs` to 1 so a system "isn't responding" dialog does not cover the app, and send the home key. Run 52934755346 failed because a Pixel Launcher ANR dialog covered the app. App crashes still fail the flow, because its assertions fail.
+- R7. THE emulator step SHALL run `scripts/device-check.sh`. The script installs the APK, sets `hide_error_dialogs` to 1 before the first `maestro test` so a system "isn't responding" dialog does not cover the app, does a first start with `am start -W` and a `pidof` check, runs the flow in light and in dark mode (both always), exits 1 on any failure, and saves `first-start-logcat.txt`, `light-logcat.txt` and `dark-logcat.txt` into `screenshots/`, which is uploaded with the screenshots. The emulator is empty and holds made-up data only. The app gets no logging. App crashes still fail the flow, because its assertions fail.
+- R8. THE flow SHALL wait directly after `launchApp` for "No parking saved yet." for up to 90 seconds (NF-CI-10 R7).
+- Recorded reason (run 52934755346): a "Pixel Launcher isn't responding" dialog covered the correctly rendered app (screenshot and hierarchy contain only `android:id/aerr_close` and `android:id/aerr_wait`; logcat shows MainActivity displayed after 2 s and no crash). The earlier inline boot wait, sleep and home key (K-1.13.23..25) are replaced, because the emulator action already waits for `boot_completed`, and the dialog is handled by `hide_error_dialogs` and the 90 s wait. T-CI-020 is kept and now checks the script.
 
-Scenarios: SC-CI-11a, SC-CI-11b, SC-CI-11c, SC-CI-11d
-Tests: T-CI-013, T-CI-015, T-CI-019, T-CI-020
+Scenarios: SC-CI-11a, SC-CI-11b, SC-CI-11c, SC-CI-11d, SC-CI-11e
+Tests: T-CI-013, T-CI-015, T-CI-019, T-CI-020, T-CI-022, T-CI-023, T-CI-024
 
 ### NF-CI-12: The generated MainActivity keeps the recents privacy call   (Part 1)
 

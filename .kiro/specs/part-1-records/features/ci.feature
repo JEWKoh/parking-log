@@ -74,6 +74,7 @@ Feature: Continuous integration checks
     And it adds a building, chooses a level and a lot, saves, edits, deletes, sets Home and deletes all data, in that order
     And its screenshots are named with MODE
     And it asserts "Open air", scrolls to "3" with centerElement before tapping it, and confirms the delete dialog with the id android:id/button1
+    And directly after the launch it waits up to 90 seconds for "No parking saved yet." and then asserts "Parking" and "No parking saved yet."
 
   @NF-CI-11 @SC-CI-11a
   Scenario: The device check runs on pull requests
@@ -83,18 +84,24 @@ Feature: Continuous integration checks
     And its Gradle step keeps the exit code, prints the error annotation and uploads the log
 
   @NF-CI-11 @SC-CI-11c
-  Scenario: The device check uses the pixel_6 profile and turns off Maestro analytics
+  Scenario: The device check uses the Nexus 4 profile and turns off Maestro analytics
     When .github/workflows/device-check.yml is read
-    Then the emulator step has the profile pixel_6
+    Then the emulator step has the profile Nexus 4, 4 cores, 4096M RAM, disabled animations and runs bash scripts/device-check.sh
     And the job device-check sets MAESTRO_CLI_NO_ANALYTICS to "1"
     And the workflow has no continue-on-error and no retry action
 
   @NF-CI-11 @SC-CI-11d
-  Scenario: The device check waits for boot and hides system error dialogs
-    When .github/workflows/device-check.yml is read
-    Then the emulator script waits for sys.boot_completed and the package manager before the first maestro test
-    And it sets hide_error_dialogs to 1 and sends the home key before the first maestro test
-    And the workflow has no continue-on-error
+  Scenario: The device check script hides system error dialogs and saves the device log
+    When scripts/device-check.sh is read
+    Then it sets hide_error_dialogs to 1 before the first maestro test
+    And it starts the app with am start -W, checks pidof and clears the log before each flow run
+    And it saves first-start, light and dark logcat files into screenshots
+
+  @NF-CI-11 @SC-CI-11e
+  Scenario: The device check script runs both modes and returns the failure
+    When scripts/device-check.sh runs with stand-in adb and maestro commands
+    Then light and dark both run, even when light fails
+    And the exit code is 1 after any failed install, failed start or failed flow, and 0 when all pass
 
   @NF-CI-08 @SC-CI-08b
   Scenario: The build job shows the Gradle output live

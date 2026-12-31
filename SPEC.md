@@ -473,7 +473,7 @@ Clean, calm and consistent. One accent colour. Light and dark follow the phone. 
 
 - build: `npx expo export` for android and ios, then `npx expo prebuild --platform android --no-install`, then `./gradlew assembleRelease` with Java 17. Upload the APK as an artifact.
 - Until Part 4 release builds use Expo's public debug key. This is for testing only and is published only as a CI artifact named `parking-log-test.apk`. An app signed with a different key cannot update an installed one.
-- device-check (from Part 1, not required): start an Android emulator, install the APK, and run a pinned Maestro flow for the main flow of the finished Parts. Upload light and dark screenshots as an artifact. If the app fails the flow, fix the app. The check runs on pull requests and on demand, never as a required check (NF-CI-11). The flow starts from a clean app state and uses only text and ids that exist in `src`, checked by a script test (NF-CI-10).
+- device-check (from Part 1, not required): start an Android emulator, install the APK, and run a pinned Maestro flow for the main flow of the finished Parts. Upload light and dark screenshots as an artifact. If the app fails the flow, fix the app. The check runs on pull requests and on demand, never as a required check (NF-CI-11). The flow starts from a clean app state and uses only text and ids that exist in `src`, checked by a script test (NF-CI-10). The emulator step runs `scripts/device-check.sh`, which saves the device log next to the screenshots (NF-CI-11).
 - The README says plainly that iOS is bundled in CI but is not released or tested on a device unless that changes.
 - Other jobs: see section 8.5.
 
@@ -620,8 +620,8 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | NF-CI-07 | APK manifest flags and exported components | T-CI-008, T-CI-009 |
 | NF-CI-08 | Build job keeps the Gradle result and its log | T-CI-010 |
 | NF-CI-09 | mobsfscan covers the generated Android project | T-CI-011 |
-| NF-CI-10 | The Maestro flow matches the screens | T-CI-012 |
-| NF-CI-11 | The device check runs on pull requests | T-CI-013 |
+| NF-CI-10 | The Maestro flow matches the screens | T-CI-012, T-CI-021 |
+| NF-CI-11 | The device check runs on pull requests | T-CI-013, T-CI-015, T-CI-019, T-CI-020, T-CI-022..024 |
 
 ### 16.2 Later Parts (areas only; IDs are written at the start of each Part)
 
