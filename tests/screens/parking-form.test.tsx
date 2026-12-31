@@ -412,9 +412,10 @@ describe('add parking form', () => {
 });
 
 describe('add parking form with large text', () => {
-  function setFontScale(fontScale: number): void {
+  // act is async in Testing Library v14, so it has to be awaited or the render that follows is lost
+  async function setFontScale(fontScale: number): Promise<void> {
     jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(fontScale);
-    act(() => {
+    await act(async () => {
       Dimensions.set({
         window: { width: 360, height: 800, scale: 2, fontScale },
         screen: { width: 360, height: 800, scale: 2, fontScale },
@@ -422,21 +423,21 @@ describe('add parking form with large text', () => {
     });
   }
 
-  afterEach(() => {
+  afterEach(async () => {
     jest.restoreAllMocks();
-    setFontScale(2);
+    await setFontScale(2);
   });
 
   it('T-UI-007: at font scale 2 the lot field stacks below the level', async () => {
     const app = createFakeApp();
 
-    setFontScale(1);
+    await setFontScale(1);
     await renderScreen(<NewParkingScreen />, toServices(app));
     await waitForForm();
     expect(StyleSheet.flatten(screen.getByTestId('level-lot-row').props.style)?.flexDirection).toBe('row');
     await cleanup();
 
-    setFontScale(2);
+    await setFontScale(2);
     await renderScreen(<NewParkingScreen />, toServices(app));
     await waitForForm();
     expect(StyleSheet.flatten(screen.getByTestId('level-lot-row').props.style)?.flexDirection).toBe('column');
