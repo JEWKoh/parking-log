@@ -197,3 +197,28 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Decided: (1) The form shows the photos in one row and "Take photo" and "Choose photo" once, while there are fewer than 3 photos. "Remove" is a word button. SPEC 10.2 is changed. (2) The device-transfer part of the Android 12 rules includes the photos, as SPEC 6.4 says. Cloud backup stays limited to the database folder. (3) The app marks the camera as open with an empty file in its cache folder. The file exists only while the camera is open. A held-back result found without it came from the picker, so it is attached and not saved to the gallery again.
 - Options: keep three empty slots; change the spec to leave photos behind; never save a recovered photo; read the picker `assetId`.
 - Why: three equal button pairs push the note off small screens; the rules did not match the spec; Android gives one held-back result for the camera and the picker without saying which, and `assetId` is empty for some pickers. Not checked on a device: the transfer and the recovery after Android closes the app.
+
+### D-39: Memory is applied to the remaining records on read and never saved
+- Decided: A card or a chip starts from the stored memory (scores of expired visits) and applies the building's remaining records in order, in memory, with the one pure scoring function. The result is not written. Only the expiry writes memory, one record at a time, oldest first.
+- Options: save the memory after every parking save, edit and delete; rebuild the memory from all records each time (impossible once records expired).
+- Why: an edit or a delete then corrects the card at once with no repair code, and the answer before and after a record expires is the same by construction (T-EXP-005). A saved running score would need an undo for every edit.
+
+### D-40: Expiry is one transaction in a repository method, with the scoring function passed in
+- Decided: `ExpiryRepository.expire(cutoff, apply)` reads the expired records oldest first, calls `apply` for each, saves the memory row, deletes the record and its photo rows, and then checkpoints the log. All of it is one transaction, so a failure changes nothing. The photo files are removed after it. The expiry service lives in the parking module and receives `applyVisit` from the trends module through the wiring file, so parking and trends never import each other. The 180-day memory removal is a second call.
+- Options: expire in the service with one call per record (not atomic); import trends from parking (a module cycle with trends reading parking).
+- Why: the read, score and delete must share one transaction, and the transaction belongs to the repository that owns the write connection. Passing the function keeps the module borders of SPEC 9.
+
+### D-41: Trends reads through a query_only connection and two small reader interfaces
+- Decided: The trends module defines `ParkingReader.listVisits()` and `MemoryReader.listMemory()`. Their SQLite implementation gets only the `read` connection (`PRAGMA query_only = ON`); the fake reads the shared fake data. The module imports no other feature module and nothing from Expo (lint rule `trends-stay-read-only`). Trends and the lists therefore cannot change data, even by mistake.
+- Options: reuse the parking repository (it can write); one reader per screen.
+- Why: SPEC 6.2 and 8.1 ask for read-only access for read-only code. Two small interfaces are what the service needs and each has two implementations.
+
+### D-42: The photo folder name is one constant in a file with no imports
+- Decided: `PHOTO_FOLDER` ('photos') lives in `src/shared/photo-folder.ts`, which imports nothing. The photos adapter and `plugins/android-security.ts` import it. Tests mock the module with another value and check that the photo directory and the backup rules follow, and that neither file holds the literal.
+- Options: only a test that two literals match; export the folder from the adapter (the plugin would load Expo packages while the config is read).
+- Why: one source cannot drift, and a file with no imports loads under the Expo config loader. The test would still catch a future second copy.
+
+### D-43: Trends screen choices: ranges from one list, cards from memory, no chart library
+- Decided: The 4 and 8 week switch is built from `RANGE_DAYS` (28 and 56). Bars are plain views whose height comes from the count. A range with no records shows one sentence and the usual-level cards stay, because they do not depend on the range. A building with a visit or a memory gets a card, Home first, then the most recent use. A line with no trend (both periods empty) shows no arrow and no word. Chips use the same data as the card, one tap fills zone and level and never the lot number. UIUX.md section 9 has the sizes. The ui-ux-pro-max search could not be run (its repository is unreachable from the sandbox), so the design comes from UIUX.md and the theme.
+- Options: a chart package (a new dependency and an unknown accessibility story); hiding the cards when the range is empty; always showing three lines per card.
+- Why: no package is needed for four to eight bars, and each bar can carry its own spoken label. Cards describe habit and not the range. Fewer lines are honest when the user has fewer levels.
