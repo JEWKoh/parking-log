@@ -1,3 +1,4 @@
+import { parsePhotoRow } from '@/features/photos/rows';
 import { MIGRATIONS, openDatabases, runMigrations } from '@/shared/db';
 import type { Database } from '@/shared/db/types';
 
@@ -119,8 +120,7 @@ describe('migration 2 (photos)', () => {
     }
   });
 
-  it('T-DB-034: a photo row with a file name that is not a generated name is refused before use', async () => {
-    const { parsePhotoRow } = await import('@/features/photos/rows');
+  it('T-DB-034: a photo row with a file name that is not a generated name is refused before use', () => {
     const good = { parking_id: 'p-1', position: 1, file_name: 'id-1.jpg', added_on: '2026-06-10' };
     expect(parsePhotoRow(good)).toEqual({ parkingId: 'p-1', position: 1, fileName: 'id-1.jpg', addedOn: '2026-06-10' });
     for (const bad of [
