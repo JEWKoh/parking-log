@@ -2,13 +2,15 @@ import { createContext, useContext, type ReactElement, type ReactNode } from 're
 
 import type { BuildingService } from '@/features/buildings';
 import type { ParkingService } from '@/features/parking';
+import type { PhotoService } from '@/features/photos';
 import type { Clock } from '@/shared/types';
 
 export interface AppServices {
   buildings: BuildingService;
   parking: ParkingService;
+  photos: PhotoService;
   clock: Clock;
-  /** Removes every parking, building, zone and Home mark. */
+  /** Removes every parking, building, zone, Home mark and photo file. */
   deleteAllData(): Promise<void>;
 }
 
