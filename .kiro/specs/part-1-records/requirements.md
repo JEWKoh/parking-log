@@ -689,6 +689,9 @@ Tests: T-CI-003
 ### NF-CI-04: Dependabot   (Part 1)
 
 - R1. THE repository SHALL configure Dependabot for npm and GitHub Actions.
+- R2. DEPENDABOT SHALL open at most one version update pull request for npm and one for GitHub Actions at a time (one group each).
+- R3. DEPENDABOT SHALL NOT propose version updates for packages whose version the Expo SDK sets.
+- R4. EVERY github/codeql-action step SHALL use the same commit.
 
 Scenarios: SC-CI-04a
 Tests: T-CI-004

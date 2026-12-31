@@ -24,7 +24,9 @@ Feature: Continuous integration checks
   @NF-CI-04 @SC-CI-04a
   Scenario: Dependabot
     When .github/dependabot.yml is read
-    Then it lists the npm and github-actions ecosystems
+    Then it lists the npm and github-actions ecosystems, each with one group
+    And it ignores version updates for packages that Expo manages
+    And every codeql-action step uses the same commit
 
   @NF-CI-05 @SC-CI-05a
   Scenario: Native module versions match Expo

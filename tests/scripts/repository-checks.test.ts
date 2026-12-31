@@ -89,12 +89,43 @@ describe('CI files', () => {
     }
   });
 
-  it('T-CI-004: dependabot.yml lists the npm and github-actions ecosystems', () => {
+  it('T-CI-004: dependabot.yml covers npm and github-actions in one group each and leaves Expo-managed versions alone', () => {
     const file = join(root, '.github', 'dependabot.yml');
     expect(existsSync(file)).toBe(true);
     const text = readFileSync(file, 'utf8');
-    expect(text).toMatch(/package-ecosystem:\s*["']?npm["']?/);
-    expect(text).toMatch(/package-ecosystem:\s*["']?github-actions["']?/);
+    const sections = text.split(/^\s*- package-ecosystem:\s*/m).slice(1);
+    const npm = sections.find((section) => /^["']?npm["']?\s/.test(section)) ?? '';
+    const actions = sections.find((section) => /^["']?github-actions["']?\s/.test(section)) ?? '';
+    for (const section of [npm, actions]) {
+      expect(section).toMatch(/groups:\s+[\w-]+:\s+patterns:\s*\["\*"\]/);
+    }
+
+    const rules = [...npm.matchAll(/- dependency-name:\s*"([^"]+)"\s+update-types:\s*\[([^\]]*)\]/g)].map((m) => ({
+      name: new RegExp(`^${m[1]!.replace(/[.+?^${}()|[\]\\/]/g, '\\$&').replace(/\*/g, '.*')}$`),
+      types: [...m[2]!.matchAll(/version-update:semver-(patch|minor|major)/g)].map((t) => t[1]!),
+    }));
+    const ignored = (name: string) =>
+      [...new Set(rules.filter((rule) => rule.name.test(name)).flatMap((rule) => rule.types))].sort();
+
+    const bundled = JSON.parse(
+      readFileSync(join(root, 'node_modules', 'expo', 'bundledNativeModules.json'), 'utf8'),
+    ) as Record<string, string>;
+    const direct = Object.keys({ ...packageJson.dependencies, ...packageJson.devDependencies });
+    const managed = direct.filter((name) => name === 'expo' || name in bundled);
+    expect(managed).toEqual(expect.arrayContaining(['expo', 'react', 'react-native', 'react-native-worklets']));
+    for (const name of managed) {
+      expect({ name, ignored: ignored(name) }).toEqual({ name, ignored: ['major', 'minor', 'patch'] });
+    }
+    expect(ignored('eslint')).toEqual(['major']);
+    expect(ignored('typescript')).toEqual(['major', 'minor']);
+    expect(ignored('pngjs')).toEqual([]);
+  });
+
+  it('T-CI-004: every codeql-action step uses the same commit', () => {
+    const text = readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8');
+    const refs = [...text.matchAll(/uses:\s*github\/codeql-action\/[\w-]+@(\S+)/g)].map((m) => m[1]!);
+    expect(refs.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(refs).size).toBe(1);
   });
 });
 
