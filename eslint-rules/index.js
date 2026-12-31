@@ -1,5 +1,5 @@
 // Local ESLint plugin "parking-log". The rules enforce the module borders, the SQL rules and
-// the Part 1 limits on dependencies. Each rule has a test in tests/lint/rules.test.ts.
+// the limits on dependencies (Expo packages for photos live in one adapter file). Each rule has a test in tests/lint/rules.test.ts.
 const path = require('node:path');
 
 /** Path of the linted file relative to src, with forward slashes, or null outside src. */
@@ -63,6 +63,9 @@ const moduleBorders = {
 
 const PLATFORM_IMPORT = /^(expo($|[-/])|react-native($|[-/])|@expo\/)/;
 
+/** The one file of the photos module that may import Expo and React Native packages (NF-ARC-03). */
+const PHOTO_ADAPTER = 'features/photos/adapters.ts';
+
 const featuresArePure = {
   meta: {
     type: 'problem',
@@ -73,7 +76,7 @@ const featuresArePure = {
   },
   create(context) {
     const importer = relativeToSrc(context);
-    if (importer === null || !importer.startsWith('features/')) return {};
+    if (importer === null || !importer.startsWith('features/') || importer === PHOTO_ADAPTER) return {};
     return onEverySource((node, source) => {
       const resolved = resolveToSrc(source, importer);
       const toScreen = resolved !== null && /^(app|screens)(\/|$)/.test(resolved);
@@ -101,19 +104,48 @@ const sqliteOnlyInDb = {
   },
 };
 
-const noMediaLibrary = {
+const PHOTO_PACKAGES = /^(expo-media-library|expo-image-picker|expo-image-manipulator|expo-file-system)($|\/)/;
+const MEDIA_LIBRARY_SOURCE = 'expo-media-library/legacy';
+/** The only media library functions the app may import: save one photo, and the write-only permission calls. */
+const MEDIA_LIBRARY_ALLOWED = new Set(['saveToLibraryAsync', 'requestPermissionsAsync', 'getPermissionsAsync']);
+
+const photoPackages = {
   meta: {
     type: 'problem',
     schema: [],
-    messages: { gallery: 'expo-media-library is not used in Part 1. The app has no gallery access.' },
+    messages: {
+      adapter:
+        '{{source}} may only be imported in src/features/photos/adapters.ts. Use the photo ports instead.',
+      legacy: 'Import the media library from expo-media-library/legacy, with named imports only.',
+      function:
+        'Only saveToLibraryAsync, requestPermissionsAsync and getPermissionsAsync may be imported from the media library. The app never deletes, edits, lists or reads the gallery.',
+    },
   },
   create(context) {
-    if (relativeToSrc(context) === null) return {};
-    return onEverySource((node, source) => {
-      if (source === 'expo-media-library' || source.startsWith('expo-media-library/')) {
-        context.report({ node, messageId: 'gallery' });
+    const importer = relativeToSrc(context);
+    if (importer === null) return {};
+    const inAdapter = importer === PHOTO_ADAPTER;
+    const checkSource = (node, source) => {
+      if (!PHOTO_PACKAGES.test(source)) return;
+      if (!inAdapter) {
+        context.report({ node, messageId: 'adapter', data: { source } });
+        return;
       }
-    });
+      if (!source.startsWith('expo-media-library')) return;
+      const namedImport = node.type === 'ImportDeclaration' && node.importKind !== 'type';
+      if (source !== MEDIA_LIBRARY_SOURCE || !namedImport) {
+        context.report({ node, messageId: 'legacy' });
+        return;
+      }
+      for (const specifier of node.specifiers) {
+        if (specifier.type !== 'ImportSpecifier') {
+          context.report({ node: specifier, messageId: 'legacy' });
+        } else if (!MEDIA_LIBRARY_ALLOWED.has(specifier.imported.name ?? specifier.imported.value)) {
+          context.report({ node: specifier, messageId: 'function' });
+        }
+      }
+    };
+    return onEverySource(checkSource);
   },
 };
 
@@ -183,7 +215,7 @@ module.exports = {
     'module-borders': moduleBorders,
     'features-are-pure': featuresArePure,
     'sqlite-only-in-db': sqliteOnlyInDb,
-    'no-media-library': noMediaLibrary,
+    'photo-packages': photoPackages,
     'constant-sql': constantSql,
   },
 };
