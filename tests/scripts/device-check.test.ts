@@ -238,6 +238,20 @@ describe('Maestro flow', () => {
     expect(indexes).toEqual([...indexes].sort((a, b) => a - b));
     expect(new Set(indexes).size).toBe(indexes.length);
 
+    // Maestro 2.14 does not substitute ${MODE} in the flow name (CI run 52929904298 printed it as is).
+    expect(flow.header['name']).toBeTruthy();
+    expect(flow.header['name']).not.toContain('${');
+
+    // The level sheet opens at "Open air" and the basements. Level 3 is below the first screen
+    // (CI screenshot of the failed run), so the flow scrolls to it before tapping, and it does not
+    // wait for the "Levels" heading, which is off screen at that point.
+    const chooseLevel = tapIndex('Choose level');
+    const tapThree = tapIndex('3');
+    expect(tapThree).toBeGreaterThan(chooseLevel);
+    const between = flow.steps.slice(chooseLevel + 1, tapThree);
+    expect(between.some((step) => step.command === 'scrollUntilVisible' && typeof step.value === 'object' && step.value['element'] === '3')).toBe(true);
+    expect(between.some((step) => step.command === 'assertVisible' && step.value === 'Levels')).toBe(false);
+
     // Screenshots carry the mode, so the light and dark runs keep separate files.
     const shots = flow.steps.filter((step) => step.command === 'takeScreenshot');
     expect(shots.length).toBeGreaterThanOrEqual(4);
