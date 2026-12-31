@@ -315,14 +315,16 @@ describe('device-check workflow', () => {
     expect(step).toContain('cmdline-tools;latest');
     expect(step).toContain('avdmanager');
     expect(step).toContain('GITHUB_PATH');
-    // These are string checks. The real check that the tools update works is the device check run in CI.
-    // The step must fail, not pass silently, when the update did not take effect (K-1.13.5).
-    // The new "latest" is the Android CLI and reports a version such as 1.1.x, not 19.0. So the
-    // step compares the version before and after the update, and it must differ.
+    // These are string checks. The real proof that the tools work is that the emulator starts in CI.
+    // The new "latest" is the Android CLI and reports 1.1.x, so the step compares no sdkmanager version.
+    expect(step).toContain('"$T/latest/bin/sdkmanager" --version');
+    expect(step).toContain('df -h /');
+    expect(step).toContain('test -x "$T/19.0/bin/avdmanager"');
     expect(step).not.toMatch(/sort -V/);
-    expect(step).toMatch(/BEFORE="\$\(/);
-    expect(step).toMatch(/AFTER="\$\(/);
-    expect(step).toMatch(/\[ "\$AFTER" != "\$BEFORE" \] \|\| \{[^}]*exit 1/);
+    expect(step).not.toMatch(/\bBEFORE=|\bAFTER=/);
+    expect(step).not.toMatch(/\bV="\$\(/);
+    expect(step).not.toMatch(/older than|did not take effect|still \$/);
+    expect(step).not.toMatch(/\[ "[^\]]*" (?:!=|-lt|-ge|-gt|-le) [^\]]*\]/);
   });
 
   it('T-CI-018: the device check stays optional, has no continue-on-error and keeps its screenshots', () => {

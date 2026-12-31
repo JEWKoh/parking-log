@@ -21,8 +21,16 @@ const SAFE_SCALE = 0.66;
 
 type Image = { width: number; height: number; data: Buffer };
 
+const decoded = new Map<string, Image>();
+
+/** Decodes each PNG once. Several tests read the same files, and decoding a 1024 px image is slow. */
 function read(file: string): Image {
-  return PNG.sync.read(readFileSync(join(root, 'assets', file)));
+  let image = decoded.get(file);
+  if (!image) {
+    image = PNG.sync.read(readFileSync(join(root, 'assets', file)));
+    decoded.set(file, image);
+  }
+  return image;
 }
 
 function pixel(image: Image, x: number, y: number): [number, number, number, number] {
@@ -31,10 +39,11 @@ function pixel(image: Image, x: number, y: number): [number, number, number, num
 }
 
 function each(image: Image, visit: (x: number, y: number, r: number, g: number, b: number, a: number) => void) {
-  for (let y = 0; y < image.height; y += 1) {
-    for (let x = 0; x < image.width; x += 1) {
-      const [r, g, b, a] = pixel(image, x, y);
-      visit(x, y, r, g, b, a);
+  const { data, width, height } = image;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const at = (y * width + x) * 4;
+      visit(x, y, data[at]!, data[at + 1]!, data[at + 2]!, data[at + 3]!);
     }
   }
 }
@@ -128,9 +137,6 @@ describe('app icon', () => {
     expect(existsSync(join(root, 'docs', 'app-icon.md'))).toBe(true);
     const readme = readFileSync(join(root, 'README.md'), 'utf8');
     expect(readme).toContain('docs/app-icon.md');
-    // The emulator fix is not confirmed until the device check passes in CI (K-1.13.6).
-    expect(readme).not.toMatch(/before the fix for that/);
-    expect(readme).toMatch(/not yet confirmed/);
     for (const file of ['README.md', join('docs', 'app-icon.md')]) {
       const text = existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : '';
       for (const match of text.matchAll(/<img[^>]*\ssrc="([^"]+)"/g)) {

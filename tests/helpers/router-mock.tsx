@@ -20,7 +20,11 @@ export const routeParams: { current: Params } = { current: {} };
 
 export const tabScreens = new Map<string, { name: string; title?: string; headerShown?: boolean }>();
 
+/** The screenOptions the last rendered Tabs received. */
+export const tabsScreenOptions: { current: Record<string, any> | undefined } = { current: undefined };
+
 export function resetRouterMock(): void {
+  tabsScreenOptions.current = undefined;
   for (const fn of Object.values(mockRouter)) fn.mockClear();
   routeParams.current = {};
   tabScreens.clear();
@@ -81,6 +85,10 @@ export const Stack = Object.assign(({ children }: { children?: ReactNode }) => <
   Screen,
 });
 
-export const Tabs = Object.assign(({ children }: { children?: ReactNode }) => <>{children}</>, {
-  Screen,
-});
+export const Tabs = Object.assign(
+  ({ children, screenOptions }: { children?: ReactNode; screenOptions?: Record<string, any> }) => {
+    tabsScreenOptions.current = screenOptions;
+    return <>{children}</>;
+  },
+  { Screen },
+);
