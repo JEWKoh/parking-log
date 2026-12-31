@@ -170,6 +170,13 @@ Rare and short. Allowed: a 150 ms fade for sheets and dialogs, a 100 ms press fe
 - The layout survives the largest system text and a 320 dp wide screen.
 - Words stay plain: "Add parking", "Save", "Delete", "Set home", "Add zone", "Enter the lot number". No "demo" wording and no invented names, addresses or testimonials.
 
+### 8.1 Large screens and the policy line (Part 4)
+
+- Every screen keeps its content at most 640 dp wide (`MAX_CONTENT_WIDTH`) and centred, so a tablet and a landscape phone show the phone layout. At 320 dp wide or 360 dp high the content still scrolls to its last element.
+- The back gesture and the Close button of the form ask "Discard changes?" when something was typed. A sheet or the photo viewer closes first.
+- The building list ends with one small "Privacy policy" line: `caption` type, accent colour, link role, a 48 dp touch target, centred below "Delete all my data". It opens the policy page in the browser.
+- The policy page (`docs/privacy/index.html`) is a plain text page in the system font with the light and dark palettes of section 2, no image, script or hero. It was not opened in a browser in the sandbox.
+
 ## 9. Trends and chips (Part 3)
 
 Source: the ui-ux-pro-max search (skill C) could not be run for Part 3 because its repository is unreachable from the sandbox (SPEC 8.2, S4.5). It is skipped and the design below comes from this file, the existing theme and the skills animate-expo and break-ui, read as advice. The tab bar has two tabs, "Parking" and "Trends". Only tokens of `src/shared/theme/index.ts` are used. New size tokens go into the same file: `barMaxHeight` 120 dp, `barMinHeight` 4 dp (a zero week still shows a thin line and the count 0), `dot` 10 dp, `meterHeight` 8 dp. Colours are the existing `accent`, `dotOn`, `dotOff`, `divider`, `surface`, `background`, `text`, `textMuted`, `error`. Contrast is as in section 2: bars and filled dots use `accent` and `dotOn` (at least 3:1 against `surface`), empty dots use `dotOff` outlines (at least 3:1), every number and word uses `text` or `textMuted` (at least 4.5:1). No new colour is added, so light and dark pass as before.
