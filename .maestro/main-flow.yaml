@@ -4,8 +4,8 @@
 # Every text below must exist in src, except the id android:id/button1: tests/scripts/device-check.test.ts
 # checks it. Maestro reads a text as a case-insensitive regular expression, so "?" is written as '\?'.
 # scripts/device-check.sh runs it. The first step after the launch waits up to 90 s for the empty list.
-# This flow has run in CI on GitHub: the emulator starts and the flow got through its first part.
-# The last result is in .kiro/specs/part-1-records/review.md. The flow is not known to pass.
+# This flow passed in CI on GitHub in light and dark mode (device check run 52939199510).
+# Details are in .kiro/specs/part-1-records/review.md.
 # The flow name is plain text: Maestro 2.14 does not substitute MODE in it. MODE is used in the
 # screenshot names, where it is substituted.
 appId: io.github.jewkoh.parkinglog

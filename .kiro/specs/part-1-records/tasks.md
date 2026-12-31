@@ -188,3 +188,4 @@ Depends on: Batch 1.12
 | K-1.13.28 | test | Failing tests for the script, the profile, the long first wait and the script run with stand-in commands | NF-CI-10, NF-CI-11 | T-CI-012, T-CI-013, T-CI-019..024 |
 | K-1.13.29 | fix | Flow wait, scripts/device-check.sh, workflow profile and script step | NF-CI-10, NF-CI-11 | T-CI-012, T-CI-013, T-CI-019..024 |
 | K-1.13.30 | docs | README, DECISIONS.md, PROGRESS.md, SECURITY.md and review.md say what is verified and what is not | - | - |
+| K-1.13.31 | docs | README, DECISIONS.md, PROGRESS.md, SECURITY.md, review.md and flow header record device check run 52939199510 | - | - |

@@ -9,7 +9,7 @@ Last verified: lint, typecheck, npm test (236 tests, 21 suites), traceability (9
 - Part 4 Store: not started.
 - Part 5 Backup: on request only, nothing built.
 
-Device check run 52934755346: a Pixel Launcher ANR dialog covered the app in the light run. The app had started and rendered (no crash in logcat). The emulator commands are now in scripts/device-check.sh (profile Nexus 4, hide_error_dialogs, first start check, device logs uploaded) and the flow waits 90 s for the first screen (K-1.13.27..30, D-32). Not yet confirmed in CI.
+Device check run 52934755346: a Pixel Launcher ANR dialog covered the app in the light run. The app had started and rendered (no crash in logcat). The emulator commands are now in scripts/device-check.sh (profile Nexus 4, hide_error_dialogs, first start check, device logs uploaded) and the flow waits 90 s for the first screen (K-1.13.27..30, D-32). Device check run 52939199510 on 542bdf6 passed: first start 1392 ms, Maestro flow passed in light (1m 24s) and dark (1m 12s), 7 screenshots per mode reviewed (no cut-off text). The splash is in no screenshot, so it is not confirmed on a device (K-1.13.31).
 
 Blockers: none.
-Not run in the sandbox: emulator, Gradle, Docker, GitHub Actions (the device check has run on GitHub, the emulator starts, but the Maestro flow has not been seen to pass to the end; a script test checks the flow text against src). The app has not been run on a device or an emulator.
+Not run in the sandbox: emulator, Gradle, Docker, GitHub Actions (the device check ran on GitHub: emulator and Maestro flow passed, run 52939199510). The app has not been tried on a phone.
