@@ -3,9 +3,10 @@
 # and once in dark mode (MODE is light or dark). Screenshots go to screenshots/ for the artifact.
 # Every text below must exist in src: tests/scripts/device-check.test.ts checks it. Maestro reads
 # a text as a case-insensitive regular expression, so "?" is written as '\?'.
-# Not run in the sandbox: the flow has not been run on an emulator or a device.
+# The flow name is plain text: Maestro 2.14 does not substitute MODE in it. MODE is used in the
+# screenshot names, where it is substituted.
 appId: io.github.jewkoh.parkinglog
-name: Main flow (${MODE})
+name: Main flow
 ---
 # Clean start: an empty list.
 - launchApp:
@@ -28,7 +29,10 @@ name: Main flow (${MODE})
 
 # Choose level 3A and lot 12.
 - tapOn: "Choose level"
-- assertVisible: "Levels"
+- assertVisible: "Basement"
+# The sheet opens at "Open air" and the basements. Level 3 is further down.
+- scrollUntilVisible:
+    element: "3"
 - tapOn: "3"
 - tapOn: "A"
 - tapOn: "Lot number"
