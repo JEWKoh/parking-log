@@ -1,0 +1,10 @@
+---
+# Read by mobsfscan 1.2.0 (see D-26 in DECISIONS.md). mobsfscan reads only the first mapping, so keep these keys together.
+ignore-paths:
+  # Debug and debugOptimized variants hold the dev-only cleartext flag Metro needs. They are never in the release APK.
+  - android/app/src/debug
+  - android/app/src/debugOptimized
+ignore-rules:
+  # Expo's template sets launchMode singleTask on MainActivity so a link opens the running app.
+  - android_task_hijacking1
+  - android_task_hijacking2

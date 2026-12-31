@@ -84,7 +84,30 @@ jobs:
           npx expo prebuild --platform android --no-install
       - name: Build the release APK
         working-directory: android
-        run: ./gradlew assembleRelease
+        run: |
+          # Keep Gradle's exit code. On failure, show the "What went wrong" block as an error
+          # annotation. The full log is uploaded by the next step. Nothing prints the environment.
+          LOG="$GITHUB_WORKSPACE/gradle-build.log"
+          set +e
+          ./gradlew assembleRelease --console=plain > "$LOG" 2>&1
+          code=$?
+          set -e
+          if [ "$code" -ne 0 ]; then
+            WENT_WRONG="$(awk '/^\* What went wrong:/{found=1; next} /^\* Try:/{found=0} found' "$LOG" | head -n 30)"
+            if [ -z "$WENT_WRONG" ]; then WENT_WRONG="No 'What went wrong' block found. See the gradle-log artifact."; fi
+            WENT_WRONG="${WENT_WRONG//'%'/'%25'}"
+            WENT_WRONG="${WENT_WRONG//$'\r'/'%0D'}"
+            WENT_WRONG="${WENT_WRONG//$'\n'/'%0A'}"
+            echo "::error title=Gradle assembleRelease failed (exit $code)::${WENT_WRONG}"
+          fi
+          exit "$code"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: gradle-log
+          path: gradle-build.log
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Copy the APK
         run: cp android/app/build/outputs/apk/release/app-release.apk parking-log-test.apk
       - name: Fail if the APK manifest holds a blocked permission
@@ -125,16 +148,26 @@ jobs:
 
   mobsfscan:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - run: npm ci
+      - name: Generate the Android project (release configuration)
+        run: |
+          unset PARKING_LOG_DEV_BUILD
+          npx expo prebuild --platform android --no-install
       - run: pip install mobsfscan==1.2.0
-      - run: mobsfscan --type android .
+      # Scan the source and the generated Android project. .mobsf holds the ignore list.
+      - run: mobsfscan --type android --config .mobsf src plugins android
 
   codeql:
     runs-on: ubuntu-latest
