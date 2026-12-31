@@ -244,7 +244,7 @@ export function BuildingSheet({ selectedId, onSelect, onClose, onChanged, onData
 function Skeleton() {
   const palette = usePalette();
   return (
-    <View accessibilityLabel="Loading" style={{ gap: space.s3 }}>
+    <View accessible accessibilityLabel="Loading" style={{ gap: space.s3 }}>
       {[0, 1, 2].map((key) => (
         <View
           key={key}

@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import type { Building, Zone } from '@/features/buildings';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
+import { confirmAction } from '@/shared/components/confirm';
 import { CheckIcon } from '@/shared/components/icons';
 import { Sheet } from '@/shared/components/sheet';
 import { FieldError, TextField } from '@/shared/components/text-field';
@@ -38,6 +39,19 @@ export function ZoneSheet({ building, selectedZoneId, startAdding, onSelect, onC
     } catch (error) {
       setMessage(messageForError(error));
     }
+  }
+
+  function askToDelete(zone: Zone) {
+    confirmAction({
+      title: `Delete ${zone.name}?`,
+      message: 'This cannot be undone.',
+      confirmLabel: 'Delete',
+      onConfirm: () =>
+        void attempt(async () => {
+          await buildings.deleteZone(zone.id);
+          onChanged();
+        }),
+    });
   }
 
   return (
@@ -82,12 +96,7 @@ export function ZoneSheet({ building, selectedZoneId, startAdding, onSelect, onC
               variant="plain"
               label="Delete"
               accessibilityLabel={`Delete ${zone.name}`}
-              onPress={() =>
-                void attempt(async () => {
-                  await buildings.deleteZone(zone.id);
-                  onChanged();
-                })
-              }
+              onPress={() => askToDelete(zone)}
             />
           </View>
           {renamingId === zone.id ? (
