@@ -514,7 +514,7 @@ Tests: T-SEC-013, T-SEC-014
 
 ### NF-SEC-07: Backup rules   (Part 1)
 
-- R1. THE Android config SHALL set allowBackup true and write dataExtractionRules with disableIfNoEncryptionCapabilities on cloud-backup that include only files/SQLite, and fullBackupContent with requireFlags clientSideEncryption.
+- R1. THE Android config SHALL set allowBackup true and write dataExtractionRules with disableIfNoEncryptionCapabilities on cloud-backup that include only files/SQLite and with device-transfer that include files/SQLite and files/photos (added in Part 2), and fullBackupContent with requireFlags clientSideEncryption that include only files/SQLite.
 - R2. THE iOS config SHALL keep database files in the document folder and SHALL NOT turn on file sharing.
 
 Scenarios: SC-SEC-07a, SC-SEC-07b, SC-SEC-07c
