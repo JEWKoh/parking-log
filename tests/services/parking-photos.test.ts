@@ -257,6 +257,37 @@ describe('photo retention and clean-up', () => {
     expect(app.temp.leftoversCleared).toBe(1);
   });
 
+  it('T-PHOTO-065: clean-up keeps a pending camera result: the cache is not cleared and the next recovery still finds the photo', async () => {
+    app.camera.pending = [{ uri: 'file:///cache/pending-1.jpg' }];
+    await app.photos.cleanUp();
+    expect(app.temp.leftoversCleared).toBe(0);
+    const result = await app.photos.recoverPending(3);
+    expect(result.photos).toHaveLength(1);
+    expect(app.temp.discarded).toEqual(['file:///cache/pending-1.jpg']);
+    expect((await app.photos.recoverPending(3)).photos).toEqual([]);
+  });
+
+  it('T-PHOTO-064: a file of a photo made in this session is not removed by the sweep before its save commits', async () => {
+    app.gallery.picks = [{ uri: 'file:///cache/a.jpg' }];
+    const { photos } = await app.photos.choosePhotos(3);
+    await app.store.write(photos[0]!.fileName, photos[0]!.bytes);
+    await app.store.write('id-77.jpg', jpegBytes());
+    const result = await app.photos.cleanUp();
+    expect(result.orphans).toBe(1);
+    expect((await app.store.list()).sort()).toEqual([photos[0]!.fileName]);
+  });
+
+  it('T-PHOTO-064: one orphan that cannot be removed does not stop the sweep of the others', async () => {
+    await app.store.write('id-77.jpg', jpegBytes());
+    await app.store.write('id-78.jpg', jpegBytes());
+    await app.store.write('id-79.jpg', jpegBytes());
+    const remove = app.store.remove.bind(app.store);
+    app.store.remove = (fileName) => (fileName === 'id-77.jpg' ? Promise.reject(new Error('locked')) : remove(fileName));
+    const result = await app.photos.cleanUp();
+    expect(result.orphans).toBe(2);
+    expect(await app.store.list()).toEqual(['id-77.jpg']);
+  });
+
   it('T-PHOTO-066: a restored database whose photo files are missing lists the records, reports each photo as not available and cleans up without error', async () => {
     const id = await save('2026-04-01', 'id-90.jpg');
     moveTo('2026-04-02');
