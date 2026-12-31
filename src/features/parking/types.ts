@@ -1,4 +1,4 @@
-import type { BuildingReader } from '@/features/buildings/types';
+import type { BuildingReader } from '@/features/buildings';
 import type { Clock, IdGenerator } from '@/shared/types';
 
 export interface Parking {
