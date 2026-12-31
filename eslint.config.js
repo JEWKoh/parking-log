@@ -12,7 +12,7 @@ module.exports = defineConfig([
     },
   },
   {
-    // Rules for the app code (NF-SEC-03, NF-SEC-05, NF-SEC-18, NF-ARC-01, NF-ARC-02, NF-ARC-03).
+    // Rules for the app code (NF-SEC-03, NF-SEC-05, NF-SEC-18, NF-ARC-01, NF-ARC-02, NF-ARC-03, NF-ARC-04).
     files: ['src/**/*.{ts,tsx}'],
     plugins: { 'parking-log': parkingLog },
     rules: {
@@ -29,6 +29,7 @@ module.exports = defineConfig([
       'parking-log/sqlite-only-in-db': 'error',
       'parking-log/photo-packages': 'error',
       'parking-log/constant-sql': 'error',
+      'parking-log/trends-stay-read-only': 'error',
     },
   },
 ]);

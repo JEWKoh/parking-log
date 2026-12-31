@@ -149,6 +149,31 @@ const photoPackages = {
   },
 };
 
+/**
+ * The trends module only reads (NF-ARC-04): it imports no other feature module, not even its
+ * index or its types, so it cannot reach a write repository. It may use src/shared.
+ */
+const trendsStayReadOnly = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      feature: 'The trends module may not import features/{{target}}. It reads through ParkingReader and MemoryReader only.',
+    },
+  },
+  create(context) {
+    const importer = relativeToSrc(context);
+    if (importer === null || !importer.startsWith('features/trends/')) return {};
+    return onEverySource((node, source) => {
+      const resolved = resolveToSrc(source, importer);
+      if (resolved === null) return;
+      const parts = resolved.split('/');
+      if (parts[0] !== 'features' || parts.length < 2 || parts[1] === 'trends') return;
+      context.report({ node, messageId: 'feature', data: { target: parts[1] } });
+    });
+  },
+};
+
 const SQL_METHODS = new Set(['run', 'getAll', 'getFirst', 'execBatch']);
 
 function isConstantText(node) {
@@ -217,5 +242,6 @@ module.exports = {
     'sqlite-only-in-db': sqliteOnlyInDb,
     'photo-packages': photoPackages,
     'constant-sql': constantSql,
+    'trends-stay-read-only': trendsStayReadOnly,
   },
 };
