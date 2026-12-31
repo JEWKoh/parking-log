@@ -1,4 +1,4 @@
-import { deflateRawSync } from 'node:zlib';
+import { crc32, deflateRawSync } from 'node:zlib';
 
 /** Tiny zip and ELF writers for the package check tests. Not a general zip library. */
 
@@ -9,15 +9,6 @@ export interface ZipEntry {
   deflate?: boolean;
   /** Pad the local header so the data starts at a multiple of this many bytes (zipalign). */
   alignTo?: number;
-}
-
-function crc32(buffer: Buffer): number {
-  let crc = 0xffffffff;
-  for (const byte of buffer) {
-    crc ^= byte;
-    for (let bit = 0; bit < 8; bit += 1) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
-  }
-  return (crc ^ 0xffffffff) >>> 0;
 }
 
 export function makeZip(entries: ZipEntry[]): Buffer {
