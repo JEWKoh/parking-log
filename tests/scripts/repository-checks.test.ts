@@ -351,6 +351,11 @@ describe('check scripts', () => {
       '<provider android:name="com.example.Private" android:exported="false" android:authorities="c.d"/>',
     ];
     expect(check({ components: hidden }).status).toBe(0);
+    const profile = (permission: string) =>
+      `<receiver android:name="androidx.profileinstaller.ProfileInstallReceiver"${permission} android:exported="true"><intent-filter><action android:name="androidx.profileinstaller.action.INSTALL_PROFILE"/></intent-filter></receiver>`;
+    expect(check({ components: [profile(' android:permission="android.permission.DUMP"')] }).status).toBe(0);
+    expect(check({ components: [profile('')] }).status).toBe(1);
+    expect(check({ components: [profile(' android:permission="android.permission.READ_LOGS"')] }).status).toBe(1);
     // MainActivity is exported in the default sample and passes, so it is on the allow list.
     expect(check({}).status).toBe(0);
     const notLauncher = '<activity android:name="com.example.parkinglog.MainActivity" android:exported="true"/>';
