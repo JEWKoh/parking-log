@@ -65,3 +65,31 @@ export function validateDate(date: string, today: string, storedDate: string | n
   }
   return date;
 }
+
+export type LevelChoice =
+  | { kind: 'option'; value: string; suffix: '' | 'A' | 'B' }
+  | { kind: 'other'; text: string };
+
+const FIXED_VALUES = new Set<string>([OPEN_AIR, ...BASEMENT_LEVELS]);
+const FLOOR_WITH_SUFFIX = /^([1-9]|1\d|2[01])([AB])?$/;
+
+/** Turns a stored level such as "3A" or "OPEN_AIR" back into what the form shows. */
+export function parseLevelValue(level: string): LevelChoice {
+  if (FIXED_VALUES.has(level)) return { kind: 'option', value: level, suffix: '' };
+  const floor = FLOOR_WITH_SUFFIX.exec(level);
+  if (floor) {
+    return { kind: 'option', value: floor[1] ?? level, suffix: floor[2] === 'A' || floor[2] === 'B' ? floor[2] : '' };
+  }
+  return { kind: 'other', text: level };
+}
+
+/** The one value that is saved for a choice: "3" plus "A" is "3A". */
+export function levelValueOf(choice: LevelChoice | null): string {
+  if (choice === null) return '';
+  return choice.kind === 'other' ? choice.text : `${choice.value}${choice.suffix}`;
+}
+
+/** True for the levels 1 to 21, which offer the A and B choice. */
+export function allowsSuffix(choice: LevelChoice | null): boolean {
+  return choice?.kind === 'option' && /^([1-9]|1\d|2[01])$/.test(choice.value);
+}

@@ -46,6 +46,7 @@ export function FieldError({ message }: { message?: string | null }) {
   if (!message) return null;
   return (
     <View
+      accessible
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
       style={{ flexDirection: 'row', alignItems: 'center', gap: space.s2 }}

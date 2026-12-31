@@ -21,8 +21,6 @@ export function AppCover({ children }: { children: ReactNode }) {
       {covered ? (
         <View
           testID="privacy-cover"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
           style={[StyleSheet.absoluteFill, { backgroundColor: palette.cover }]}
         />
       ) : null}
