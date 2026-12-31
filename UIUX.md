@@ -128,11 +128,11 @@ It replaces the app until the database opens. One heading with the alert role, o
 
 ### 5.2 Photos (Part 2)
 
-Three slots sit under the lot number and date on the add and edit screen, with a heading "Photos". Colours come only from `src/shared/theme/index.ts`; sizes are new theme tokens (`photoSlot` 96 dp, `photoRadius` = radiusSmall). The slots wrap onto a second row at large text or on 320 dp, and nothing has a fixed text height.
+Three slots sit under the lot number and date on the add and edit screen, with a heading "Photos". Colours come only from `src/shared/theme/index.ts`; sizes are new theme tokens (`photoSlot` 96 dp, `photoRadius` = radiusSmall). Filled slots wrap onto a second row at large text or on 320 dp. Empty slots stack, one per row. Nothing has a fixed text height.
 
 | State | What the user sees | Accessibility |
 |---|---|---|
-| Empty slot | A square outlined slot (controlBorder, 1 dp) with two buttons of at least 48 dp. They read "Take" and "Choose" so they fit the 96 dp slot at large text | Buttons are labelled "Take photo" and "Choose photo" with the slot number, for example "Take photo, slot 2" |
+| Empty slot | An outlined slot (controlBorder, 1 dp) as wide as the form, with two buttons of at least 48 dp that read "Take photo" and "Choose photo". The buttons sit side by side and stack when the width or the text size needs it; the words wrap, nothing has a fixed height | Buttons are labelled "Take photo" and "Choose photo" with the slot number, for example "Take photo, slot 2" |
 | Filled slot | The photo thumbnail (96 dp square, cover) and below it a "Remove" button (close icon, 48 dp target) | Thumbnail is a button labelled "Open photo 1 of 2"; remove is "Remove photo 1" |
 | All 3 filled | No empty slot, no Take or Choose buttons | The note below still shows |
 | Missing file (restored database, file removed) | The slot shows a plain surface with the word "Photo not available" and the Remove button. No error dialog | Label "Photo 1 not available" |

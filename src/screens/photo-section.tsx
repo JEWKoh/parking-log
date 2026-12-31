@@ -57,28 +57,33 @@ export function PhotoSection({ draft, disabled, onOpen }: PhotoSectionProps) {
             <View
               key={`empty-${slot}`}
               style={{
-                width: shape.photoSlot,
-                minHeight: shape.photoSlot,
+                width: '100%',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: space.s2,
                 borderWidth: shape.borderWidth,
                 borderColor: palette.controlBorder,
                 borderRadius: shape.radiusSmall,
                 padding: space.s1,
-                gap: space.s1,
-                justifyContent: 'center',
               }}
             >
-              <Button
-                label="Take"
-                accessibilityLabel={`Take photo, slot ${slot}`}
-                disabled={stopped}
-                onPress={draft.take}
-              />
-              <Button
-                label="Choose"
-                accessibilityLabel={`Choose photo, slot ${slot}`}
-                disabled={stopped}
-                onPress={draft.choose}
-              />
+              <View style={{ flexGrow: 1, flexBasis: shape.photoSlot }}>
+                <Button
+                  label="Take photo"
+                  accessibilityLabel={`Take photo, slot ${slot}`}
+                  disabled={stopped}
+                  onPress={draft.take}
+                />
+              </View>
+              <View style={{ flexGrow: 1, flexBasis: shape.photoSlot }}>
+                <Button
+                  label="Choose photo"
+                  accessibilityLabel={`Choose photo, slot ${slot}`}
+                  disabled={stopped}
+                  onPress={draft.choose}
+                />
+              </View>
             </View>
           );
         })}
