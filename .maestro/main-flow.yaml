@@ -1,4 +1,4 @@
-# Main flow of the records feature: add a building, choose a level and a lot, save, edit, delete,
+# Main flow of the records feature: add a building, choose a level and a lot, save, open Trends, edit, delete,
 # set Home and delete all data. It also checks that the photo section and its note show on the form.
 # The camera, the photo picker and the gallery are system screens and are not automated here: taking,
 # choosing, viewing and removing photos are covered by the screen and adapter tests only. Run twice by device-check.yml, once with the device in light mode
@@ -60,6 +60,18 @@ name: Main flow
 - tapOn: "Save"
 - assertVisible: "Level 3A, Lot 12"
 - takeScreenshot: screenshots/${MODE}-4-list
+- assertVisible: "Records are kept for 60 days."
+
+# Trends: the 4 weeks switch, then 8 weeks, and the usual levels of the saved building.
+# Only the tab bar shows "Parking" while Trends is open (the header then reads "Trends").
+- tapOn: "Trends"
+- assertVisible: "4 weeks"
+- assertVisible: "Most used buildings"
+- tapOn: "8 weeks"
+- assertVisible: "Where you usually park"
+- takeScreenshot: screenshots/${MODE}-4b-trends
+- tapOn: "Parking"
+- assertVisible: "Level 3A, Lot 12"
 
 # Edit: change the lot to 13.
 - tapOn: "Test Mall"
