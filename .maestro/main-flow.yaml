@@ -1,34 +1,80 @@
-# Main flow of the records feature: add a building, add a parking, edit it, delete it,
-# delete all data. Run twice by device-check.yml, once with the device in light mode and once
-# in dark mode. Not run in the sandbox: labels follow src/screens and may need adjusting.
+# Main flow of the records feature: add a building, choose a level and a lot, save, edit, delete,
+# set Home and delete all data. Run twice by device-check.yml, once with the device in light mode
+# and once in dark mode (MODE is light or dark). Screenshots go to screenshots/ for the artifact.
+# Every text below must exist in src: tests/scripts/device-check.test.ts checks it. Maestro reads
+# a text as a case-insensitive regular expression, so "?" is written as '\?'.
+# Not run in the sandbox: the flow has not been run on an emulator or a device.
 appId: io.github.jewkoh.parkinglog
 name: Main flow (${MODE})
 ---
-- clearState
-- launchApp
-- assertVisible: "Add parking"
+# Clean start: an empty list.
+- launchApp:
+    clearState: true
+- assertVisible: "Parking"
+- assertVisible: "No parking saved yet."
+- takeScreenshot: screenshots/${MODE}-1-empty
+
+# Add parking, then add a building from the building list.
 - tapOn: "Add parking"
+- assertVisible: "Choose building"
 - tapOn: "Choose building"
-- tapOn: "Building name"
+- assertVisible: "Type a name to add your first building."
+- tapOn: "Filter buildings"
 - inputText: "Test Mall"
 - hideKeyboard
-- tapOn: "Choose level"
-- tapOn: "Lot number"
-- inputText: "42"
-- hideKeyboard
-- takeScreenshot: ${MODE}-new-parking
-- tapOn: "Save"
+- takeScreenshot: screenshots/${MODE}-2-add-building
+- tapOn: "Add Test Mall"
 - assertVisible: "Test Mall"
-- takeScreenshot: ${MODE}-list
+
+# Choose level 3A and lot 12.
+- tapOn: "Choose level"
+- assertVisible: "Levels"
+- tapOn: "3"
+- tapOn: "A"
+- tapOn: "Lot number"
+- inputText: "12"
+- hideKeyboard
+- takeScreenshot: screenshots/${MODE}-3-new-parking
+
+# Save. The list shows the parking.
+- tapOn: "Save"
+- assertVisible: "Level 3A, Lot 12"
+- takeScreenshot: screenshots/${MODE}-4-list
+
+# Edit: change the lot to 13.
 - tapOn: "Test Mall"
+- assertVisible: "Edit parking"
 - tapOn: "Lot number"
 - eraseText
-- inputText: "43"
+- inputText: "13"
 - hideKeyboard
 - tapOn: "Save"
-- assertVisible: "Test Mall"
+- assertVisible: "Level 3A, Lot 13"
+
+# Delete the parking. The dialog button is the second "Delete".
 - tapOn: "Test Mall"
+- assertVisible: "Edit parking"
 - tapOn: "Delete"
+- assertVisible: 'Delete this parking\?'
 - tapOn: "Delete"
-- assertVisible: "Add parking"
-- takeScreenshot: ${MODE}-after-delete
+- assertVisible: "No parking saved yet."
+- takeScreenshot: screenshots/${MODE}-5-after-delete
+
+# Set Home from the building list.
+- tapOn: "Add parking"
+- tapOn: "Choose building"
+- tapOn: "Edit Test Mall"
+- tapOn: "Set as Home"
+- assertVisible: "Remove Home"
+- takeScreenshot: screenshots/${MODE}-6-home
+
+# Delete all my data. The form returns to an empty building field.
+- scrollUntilVisible:
+    element: "Delete all my data"
+- tapOn: "Delete all my data"
+- assertVisible: 'Delete all my data\?'
+- takeScreenshot: screenshots/${MODE}-7-delete-all
+- tapOn: "Delete everything"
+- assertVisible: "Choose building"
+- tapOn: "Close"
+- assertVisible: "No parking saved yet."
