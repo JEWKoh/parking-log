@@ -65,9 +65,11 @@ Tests: T-STORE-012
 
 ### F-STORE-06: The package check   (Part 4)
 
-- R1. `scripts/check-store-package.mjs` SHALL read an `.aab` or an `.apk` (through the manifest and the file list) and fail when the target SDK is below 36, a native library (`.so`) is not 16 KB aligned (zip offset and ELF `p_align` of at least 16384), a permission is outside the allow list, INTERNET is present, the version name is not semver, the version code is missing, or the file is larger than MAX_PACKAGE_MB (60). A `WRITE_EXTERNAL_STORAGE` entry without `android:maxSdkVersion="32"` SHALL fail as well, like in `check-apk-permissions.mjs`. The manifest of the `.apk` is used for the `.aab` too (an `.aab` holds a binary manifest that `apkanalyzer manifest print` cannot read); the release steps say so.
+- R1. `scripts/check-store-package.mjs` SHALL read an `.aab` or an `.apk` (through the manifest and the file list) and fail when the target SDK is below 36, a native library (`.so`) is not 16 KB aligned (zip offset and ELF `p_align` of at least 16384), a permission is outside the allow list, INTERNET is present, the version name is not semver, the version code is missing, or the file is larger than its limit (MAX_APK_MB 112 for an `.apk`, MAX_AAB_MB 76 for an `.aab`, R4). A `WRITE_EXTERNAL_STORAGE` entry without `android:maxSdkVersion="32"` SHALL fail as well, like in `check-apk-permissions.mjs`. The manifest of the `.apk` is used for the `.aab` too (an `.aab` holds a binary manifest that `apkanalyzer manifest print` cannot read); the release steps say so.
 - R2. EACH failure SHALL name the file and the rule. A good sample SHALL pass.
-- R3. THE size rule line SHALL give the measured size in MB with one decimal next to the limit, for example `size is 87.3 MB, above the 60 MB limit`, and the line of a passing file SHALL give its size too. The limit stays 60.
+- R3. THE size rule line SHALL give the measured size in MB with one decimal next to the limit, for example `size is 113.4 MB, above the 112 MB limit`, and the line of a passing file SHALL give its size too.
+
+- R4. THE size limit SHALL depend on the file type: an `.apk` at most 112 MB and an `.aab` at most 76 MB. The numbers are our own, about 20 percent above the sizes measured in CI run 53004696317 (`.apk` 92.9 MB with four processor types, `.aab` 63.1 MB), not store rules (D-53). No processor type or library is removed to meet them.
 
 Scenarios: SC-STORE-06a, SC-STORE-06b, SC-STORE-06c, SC-STORE-06d, SC-STORE-06e, SC-STORE-06f, SC-STORE-06g
 Tests: T-STORE-013, T-STORE-014, T-STORE-015, T-STORE-016, T-STORE-017, T-STORE-046

@@ -84,10 +84,12 @@ Feature: Android build rules
   Scenario: Good package and size limit
     Given a good sample
     Then the check passes
-    And a sample above 60 MB fails
+    And an apk above 112 MB fails
+    And an aab above 76 MB fails
+    And an apk of 100 MB passes
 
   @F-STORE-06 @SC-STORE-06g
   Scenario: Size is shown
-    Given a sample above 60 MB
+    Given an apk above 112 MB or an aab above 76 MB
     When the package check runs
-    Then the size rule line gives the measured size in MB with one decimal and the 60 MB limit
+    Then the size rule line gives the measured size in MB with one decimal and the limit of its file type

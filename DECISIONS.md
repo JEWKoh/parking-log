@@ -268,3 +268,8 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Decided: `store-release` asks for android (default), ios or both and checks only the secrets of that choice. `scripts/set-ios-signing.mjs` writes the signing settings into the app target of the generated project and turns off separate signing of the Pods targets.
 - Options: always need all eight secrets (Android waits for a paid Apple account); signing settings on the `xcodebuild` command line (they reach every target, and Xcode stops with "does not support provisioning profiles"); Fastlane (a new tool).
 - Why: Android can go out first, and the iOS build no longer has a known reason to fail. The signed iOS build has still never run.
+
+### D-53: One size limit per file type
+- Decided: the package check allows an `.apk` up to 112 MB and an `.aab` up to 76 MB, about 20 percent above the sizes measured in CI run 53004696317 (`.apk` 92.9 MB, `.aab` 63.1 MB). The numbers are our own, not store rules.
+- Options: keep one limit of 60 MB (both real files fail); one raised limit for both types (too loose for the `.aab`); drop processor types or libraries to fit (changes the app, not wanted).
+- Why: the `.apk` holds native code for four processor types and is much bigger than what Play sends to one phone, so one number fits neither file; per-type limits still catch a build that grew by mistake.

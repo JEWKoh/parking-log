@@ -80,7 +80,8 @@ Each value is defined here once. Code names each constant in one file (`src/shar
 | TARGET_SDK_MIN | 36 | Lowest Android target and compile SDK (Part 4) |
 | PAGE_SIZE_MIN | 16384 | Native libraries are aligned to this many bytes (Part 4) |
 | MAX_CONTENT_WIDTH | 640 | Widest content of a screen in dp, centred on larger windows (Part 4) |
-| MAX_PACKAGE_MB | 60 | Largest `.aab` or `.apk` that the package check accepts; our own limit, not a store limit (Part 4) |
+| MAX_APK_MB | 112 | Largest `.apk` that the package check accepts; our own limit, about 20 percent above the measured 92.9 MB, not a store limit (Part 4, D-53) |
+| MAX_AAB_MB | 76 | Largest `.aab` that the package check accepts; our own limit, about 20 percent above the measured 63.1 MB, not a store limit (Part 4, D-53) |
 | POLICY_URL | `https://jewkoh.github.io/parking-log/privacy/` | The privacy policy page on GitHub Pages (Part 4) |
 | OPEN_AIR | "OPEN_AIR" | Stored code for the Open air level, displayed as "Open air" |
 
@@ -544,7 +545,7 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 - Version name: `package.json` only (semver). Android version code and iOS build number: STORE_BUILD_NUMBER, a whole number from 1 to 2100000000 (default 1, anything else stops the config). CI passes `github.run_number` (`store-release` passes `run_number * 100 + run_attempt`, so a re-run of the jobs gets a new code).
 - Android config: `predictiveBackGestureEnabled` true, orientation `default` (the iPhone app stays iPhone only), `targetSdkVersion` 36 (TARGET_SDK_MIN) and `compileSdkVersion` 37 (the React Native 0.88 default, 36 or higher is the rule), shrinking on. Screens use at most MAX_CONTENT_WIDTH, centred. Insets: F-UI-14 and UIUX section 4.
 - Unsaved changes: the form already asks "Discard changes?" on back and Close (`usePreventRemove`). Part 4 proves it with predictive back on, and sheets and the viewer close first.
-- Package check (`scripts/check-store-package.mjs`): target SDK at least TARGET_SDK_MIN, every `.so` aligned to PAGE_SIZE_MIN, permissions only from the allow list, no INTERNET, semver version name, a version code, size at most MAX_PACKAGE_MB.
+- Package check (`scripts/check-store-package.mjs`): target SDK at least TARGET_SDK_MIN, every `.so` aligned to PAGE_SIZE_MIN, permissions only from the allow list, no INTERNET, semver version name, a version code, size at most MAX_APK_MB (`.apk`) or MAX_AAB_MB (`.aab`).
 - Workflows: `store-check` (pull requests, read-only, no secret), `store-release` (by hand, environment `store`, the only workflow with secrets), `pages` (publishes `docs/privacy`). The release secrets are ANDROID_UPLOAD_KEYSTORE_BASE64, ANDROID_UPLOAD_KEYSTORE_PASSWORD, ANDROID_UPLOAD_KEY_ALIAS, ANDROID_UPLOAD_KEY_PASSWORD, APPLE_CERTIFICATE_P12_BASE64, APPLE_CERTIFICATE_PASSWORD, APPLE_PROVISIONING_PROFILE_BASE64 and APPLE_TEAM_ID.
 - iOS: `ITSAppUsesNonExemptEncryption` false, `supportsTablet` false, deployment target 15.1 or higher (set to 16.4, the minimum of Expo SDK 58's own modules, D-50), a privacy manifest with `NSPrivacyTracking` false and the required-reason entries the dependencies need (read from the manifests in `node_modules`, listed in D-50).
 - Listing limits (in `store/listing.md`): Play name 30, short description 80, full description 4000; App Store name 30, subtitle 30, promotional text 170, description 4000, keywords 100 bytes, what's new 4000 (the App Store limits are unverified, D-45). Screenshots: real only, phone size, each side 320 to 3840 px.

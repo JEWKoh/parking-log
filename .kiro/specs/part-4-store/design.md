@@ -50,7 +50,7 @@ Every `uses:` is a full SHA. Gradle builds the `.aab` and `.apk` with the debug 
 
 ## 5. Package check
 
-Input: files. For an `.apk` or `.aab` the script lists the zip entries, reads the manifest with the `aapt2` that the runner has (or a small decoder for the test samples, see section 6), and reads each `.so`: the zip entry data offset must be a multiple of 16384 for a stored library, and each ELF `PT_LOAD` `p_align` must be at least 16384. Output: one line per failure, `file: rule`, and exit code 1. The size rule line and the line of a passing file give the measured size in MB with one decimal. The constants are at the top of the file and named in the test.
+Input: files. For an `.apk` or `.aab` the script lists the zip entries, reads the manifest with the `aapt2` that the runner has (or a small decoder for the test samples, see section 6), and reads each `.so`: the zip entry data offset must be a multiple of 16384 for a stored library, and each ELF `PT_LOAD` `p_align` must be at least 16384. Output: one line per failure, `file: rule`, and exit code 1. The size rule line and the line of a passing file give the measured size in MB with one decimal. The size limit is one constant per file type, MAX_APK_MB 112 and MAX_AAB_MB 76 (D-53); the line names the limit of the type that was checked. The constants are at the top of the file and named in the test.
 
 ## 6. Test files
 
