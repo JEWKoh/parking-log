@@ -1,29 +1,22 @@
-import { AppError } from '@/shared/errors';
-
 import type { PhotoStore } from './photo-store';
-import { isPhotoFileName } from './rules';
-
-function checked(fileName: string): string {
-  if (!isPhotoFileName(fileName)) throw new AppError('E_VALIDATION');
-  return fileName;
-}
+import { requirePhotoFileName } from './rules';
 
 /** An in-memory PhotoStore that follows the same rules as the file store. */
 export function createFakePhotoStore(): PhotoStore {
   const files = new Map<string, Uint8Array>();
   return {
     async write(fileName, bytes) {
-      files.set(checked(fileName), Uint8Array.from(bytes));
+      files.set(requirePhotoFileName(fileName), Uint8Array.from(bytes));
     },
     async read(fileName) {
-      const found = files.get(checked(fileName));
+      const found = files.get(requirePhotoFileName(fileName));
       return found ? Uint8Array.from(found) : null;
     },
     async exists(fileName) {
-      return files.has(checked(fileName));
+      return files.has(requirePhotoFileName(fileName));
     },
     async remove(fileName) {
-      files.delete(checked(fileName));
+      files.delete(requirePhotoFileName(fileName));
     },
     async list() {
       return [...files.keys()];
@@ -32,7 +25,7 @@ export function createFakePhotoStore(): PhotoStore {
       files.clear();
     },
     uriOf(fileName) {
-      return `memory://photos/${checked(fileName)}`;
+      return `memory://photos/${requirePhotoFileName(fileName)}`;
     },
   };
 }

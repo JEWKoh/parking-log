@@ -25,6 +25,12 @@ export function isPhotoFileName(name: string): boolean {
   return FILE_NAME.test(name);
 }
 
+/** Returns the name, or throws E_VALIDATION when the app did not generate it (NF-SEC-19). */
+export function requirePhotoFileName(name: string): string {
+  if (!isPhotoFileName(name)) throw new AppError('E_VALIDATION');
+  return name;
+}
+
 const MARKER_PREFIX = 0xff;
 const START = 0xd8;
 const END = 0xd9;
