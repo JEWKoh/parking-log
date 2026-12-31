@@ -230,7 +230,8 @@ describe('Trends tab', () => {
     expect(row.props.accessibilityLabel).toBe(`${LONG_NAME}, 1 parking`);
     const names = screen.getAllByText(LONG_NAME);
     expect(names.length).toBeGreaterThanOrEqual(2);
-    for (const name of names) expect(name.props.numberOfLines === undefined || name.props.numberOfLines >= 2).toBe(true);
+    // A name the user typed is shown whole: no line limit on any of its places.
+    for (const name of names) expect(name.props.numberOfLines).toBeUndefined();
     expect(screen.getAllByTestId('week-bar')).toHaveLength(4);
     expect(screen.getAllByTestId('usual-line')).toHaveLength(1);
   });
