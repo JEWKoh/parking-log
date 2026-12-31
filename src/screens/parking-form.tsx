@@ -282,6 +282,7 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
       </View>
 
       <ScrollView
+        testID="form-scroll"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: space.s4, gap: space.s4 }}
       >
@@ -386,6 +387,7 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
       </ScrollView>
 
       <View
+        testID="form-footer"
         style={{
           flexDirection: 'row',
           flexWrap: 'wrap',

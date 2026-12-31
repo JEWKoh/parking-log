@@ -22,3 +22,5 @@ export const RANGE_DAYS: readonly number[] = [28, 56];
 export const TREND_DAYS = 28;
 /** Stored memory of a building is deleted when its last visit is older than this. */
 export const MEMORY_DAYS = 180;
+/** Content of a screen is at most this wide (dp) and centred, so a tablet shows the phone layout (F-STORE-03). */
+export const MAX_CONTENT_WIDTH = 640;

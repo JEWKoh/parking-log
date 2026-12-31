@@ -6,6 +6,7 @@ import { useAppInactive } from '@/shared/components/app-cover';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { CloseIcon } from '@/shared/components/icons';
+import { MAX_CONTENT_WIDTH } from '@/shared/constants';
 import { shape, space, usePalette } from '@/shared/theme';
 
 interface SheetProps {
@@ -31,6 +32,9 @@ export function Sheet({ title, onClose, contentTestID, children }: SheetProps) {
         <View
           style={{
             maxHeight: '85%',
+            width: '100%',
+            maxWidth: MAX_CONTENT_WIDTH,
+            alignSelf: 'center',
             backgroundColor: palette.surface,
             borderTopLeftRadius: shape.radius,
             borderTopRightRadius: shape.radius,

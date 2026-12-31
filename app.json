@@ -2,8 +2,7 @@
   "expo": {
     "name": "Parking Log",
     "slug": "parking-log",
-    "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "parkinglog",
     "userInterfaceStyle": "automatic",
@@ -23,7 +22,7 @@
         "foregroundImage": "./assets/adaptive-icon-foreground.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": true
     },
     "plugins": [
       "expo-router",
