@@ -93,7 +93,13 @@ describe('CI files', () => {
         file,
         topLevelPermissions: true,
       });
-      expect(text).not.toMatch(/:\s*write\b/);
+      // Writes are allowed only where Part 4 needs them: the release job (contents) and Pages (pages, id-token).
+      const writes = [...text.matchAll(/^\s+([\w-]+):\s*write\b/gm)].map((m) => m[1]);
+      const allowedWrites: Record<string, string[]> = {
+        'store-release.yml': ['contents'],
+        'pages.yml': ['pages', 'id-token'],
+      };
+      expect({ file, writes: writes.filter((name) => !(allowedWrites[file.split(/[\\/]/).pop()!] ?? []).includes(name!)) }).toEqual({ file, writes: [] });
       const uses = [...text.matchAll(/^\s*-?\s*uses:\s*(\S+)/gm)].map((m) => m[1]!);
       for (const action of uses) {
         if (action.startsWith('./')) continue;
