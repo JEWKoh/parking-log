@@ -17,7 +17,8 @@ jest.mock('expo-router', () => jest.requireActual('../helpers/router-mock'));
 
 /**
  * Screen contract of the photo section (UIUX.md 5.2).
- * Heading "Photos". Empty slot buttons "Take photo, slot <n>" and "Choose photo, slot <n>".
+ * Heading "Photos". One "Take photo" button and one "Choose photo" button while a slot is free, none when
+ * the three slots are full. No slot numbers in the labels.
  * Filled slot buttons "Open photo <n> of <total>" and "Remove photo <n>". A missing file shows the
  * text "Photo not available". Messages have the alert role, except the gallery message (status role).
  * The viewer has testID "photo-viewer", the text "Photo <n> of <total>" and a "Close" button.
@@ -50,28 +51,27 @@ describe('photo section on the parking form', () => {
     await waitForForm();
   }
 
-  it('T-PHOTO-080: three empty slots each offer Take photo and Choose photo, and the note says how long photos are kept', async () => {
+  it('T-PHOTO-080: one Take photo and one Choose photo button show while a slot is free, and the note says how long photos are kept', async () => {
     await renderNew();
     expect(screen.getByText('Photos')).toBeTruthy();
-    for (const slot of [1, 2, 3]) {
-      expect(screen.getByRole('button', { name: `Take photo, slot ${slot}` })).toBeTruthy();
-      expect(screen.getByRole('button', { name: `Choose photo, slot ${slot}` })).toBeTruthy();
-    }
+    expect(screen.getAllByRole('button', { name: 'Take photo' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Choose photo' })).toHaveLength(1);
     // The visible words are the ones SPEC 10.2 names, not a short form (D-36 had "Take" and "Choose").
-    expect(screen.getAllByText('Take photo')).toHaveLength(3);
-    expect(screen.getAllByText('Choose photo')).toHaveLength(3);
+    expect(screen.getAllByText('Take photo')).toHaveLength(1);
+    expect(screen.getAllByText('Choose photo')).toHaveLength(1);
     expect(screen.queryByText('Take')).toBeNull();
     expect(screen.queryByText('Choose')).toBeNull();
     expect(screen.getByText(NOTE)).toBeTruthy();
   });
 
-  it('T-PHOTO-081: taking a photo fills the first slot, saves it to the gallery once and leaves two empty slots', async () => {
+  it('T-PHOTO-081: taking a photo adds it, saves it to the gallery once and keeps one Take photo button', async () => {
     await renderNew();
-    await pressButton('Take photo, slot 1');
+    await pressButton('Take photo');
 
     expect(await screen.findByRole('button', { name: 'Open photo 1 of 1' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Remove photo 1' })).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: /^Take photo/ })).toHaveLength(2);
+    expect(screen.getAllByText('Remove')).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Take photo/ })).toHaveLength(1);
     expect(app.gallery.calls).toEqual(['savePhoto:file:///cache/camera-1.jpg']);
     expect(screen.queryByText('Added here, but not saved to your gallery')).toBeNull();
   });
@@ -79,12 +79,12 @@ describe('photo section on the parking form', () => {
   it('T-PHOTO-082: choosing from the library never fills more than the free slots, and three photos leave no Take or Choose button', async () => {
     await renderNew();
     app.gallery.picks = picks('a', 'b');
-    await pressButton('Choose photo, slot 1');
+    await pressButton('Choose photo');
     expect(await screen.findByRole('button', { name: 'Open photo 2 of 2' })).toBeTruthy();
     expect(app.gallery.calls).toEqual(['pickPhotos:3']);
 
     app.gallery.picks = picks('c', 'd', 'e');
-    await pressButton('Choose photo, slot 3');
+    await pressButton('Choose photo');
     expect(await screen.findByRole('button', { name: 'Open photo 3 of 3' })).toBeTruthy();
     expect(app.gallery.calls).toEqual(['pickPhotos:3', 'pickPhotos:1']);
     expect(screen.queryByRole('button', { name: /^Take photo/ })).toBeNull();
@@ -94,10 +94,10 @@ describe('photo section on the parking form', () => {
 
   it('T-PHOTO-083: a fourth photo is refused with the limit message and nothing more is attached', async () => {
     await renderNew();
-    await pressButton('Take photo, slot 1');
-    await pressButton('Take photo, slot 2');
+    await pressButton('Take photo');
+    await pressButton('Take photo');
     app.gallery.pickPhotos = () => Promise.resolve(picks('a', 'b', 'c'));
-    await pressButton('Choose photo, slot 3');
+    await pressButton('Choose photo');
 
     expect(await screen.findByText('A parking can hold up to 3 photos.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open photo 3 of 3' })).toBeTruthy();
@@ -107,7 +107,7 @@ describe('photo section on the parking form', () => {
   it('T-PHOTO-084: a refused camera permission shows a short explanation and Choose photo still works', async () => {
     app.camera.result = { status: 'denied' };
     await renderNew();
-    await pressButton('Take photo, slot 1');
+    await pressButton('Take photo');
 
     const message = await screen.findByText('Camera access is off. You can still choose a photo from your library.');
     expect(message).toBeTruthy();
@@ -115,14 +115,14 @@ describe('photo section on the parking form', () => {
     expect(screen.getAllByRole('alert').length).toBeGreaterThan(0);
 
     app.gallery.picks = picks('a');
-    await pressButton('Choose photo, slot 1');
+    await pressButton('Choose photo');
     expect(await screen.findByRole('button', { name: 'Open photo 1 of 1' })).toBeTruthy();
   });
 
   it('T-PHOTO-085: a photo that cannot be used shows the plain message, attaches nothing and shows no file path', async () => {
     app.processor.unreadable.add('file:///cache/camera-1.jpg');
     await renderNew();
-    await pressButton('Take photo, slot 1');
+    await pressButton('Take photo');
 
     expect(await screen.findByText('That photo could not be used. Please choose another.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Open photo 1 of 1' })).toBeNull();
@@ -132,15 +132,15 @@ describe('photo section on the parking form', () => {
   it('T-PHOTO-086: when the gallery save fails the photo is still attached and the message "Added here, but not saved to your gallery" shows', async () => {
     app.gallery.saveResult = false;
     await renderNew();
-    await pressButton('Take photo, slot 1');
+    await pressButton('Take photo');
 
     expect(await screen.findByText('Added here, but not saved to your gallery')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open photo 1 of 1' })).toBeTruthy();
   });
 
-  it('T-PHOTO-087: removing a photo asks first, says the gallery copy stays, empties the slot and calls nothing on the gallery', async () => {
+  it('T-PHOTO-087: removing a photo asks first, says the gallery copy stays, removes it and calls nothing on the gallery', async () => {
     await renderNew();
-    await pressButton('Take photo, slot 1');
+    await pressButton('Take photo');
     await screen.findByRole('button', { name: 'Open photo 1 of 1' });
     const callsBefore = [...app.gallery.calls];
 
@@ -156,7 +156,8 @@ describe('photo section on the parking form', () => {
 
     await act(async () => buttons[1]!.onPress?.());
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Open photo 1 of 1' })).toBeNull());
-    expect(screen.getAllByRole('button', { name: /^Take photo/ })).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: /^Remove photo/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /^Take photo/ })).toHaveLength(1);
     expect(app.gallery.calls).toEqual(callsBefore);
   });
 
@@ -166,7 +167,7 @@ describe('photo section on the parking form', () => {
     await chooseBuilding(building.name);
     await chooseLevel('B2');
     await typeLot('A-12');
-    await pressButton('Take photo, slot 1');
+    await pressButton('Take photo');
     await screen.findByRole('button', { name: 'Open photo 1 of 1' });
     expect(await app.store.list()).toEqual([]);
 
@@ -187,10 +188,11 @@ describe('photo section on the parking form', () => {
 
   it('T-PHOTO-090: every photo button has a label and a 48 dp target', async () => {
     await renderNew();
-    await pressButton('Take photo, slot 1');
+    await pressButton('Take photo');
     await screen.findByRole('button', { name: 'Open photo 1 of 1' });
     const buttons = screen.getAllByRole('button').filter((b) => /photo/i.test(String(b.props.accessibilityLabel ?? '')));
-    expect(buttons.length).toBeGreaterThanOrEqual(5);
+    expect(buttons).toHaveLength(4);
+    expect(buttons.map((b) => String(b.props.accessibilityLabel)).sort()).toEqual(['Choose photo', 'Open photo 1 of 1', 'Remove photo 1', 'Take photo']);
     for (const button of buttons) {
       const style = StyleSheet.flatten(button.props.style) ?? {};
       expect(Math.max(Number(style.minHeight ?? 0), Number(style.height ?? 0))).toBeGreaterThanOrEqual(48);

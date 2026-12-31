@@ -120,7 +120,7 @@ describe('photo service: adding photos', () => {
   });
 
   it('T-PHOTO-031: a photo that Android returned after it closed the app is recovered, saved to the gallery once and attached', async () => {
-    app.camera.pending = [{ uri: 'file:///cache/pending-1.jpg' }];
+    app.camera.pending = [{ uri: 'file:///cache/pending-1.jpg', taken: true }];
     const result = await app.photos.recoverPending(3);
     expect(app.camera.calls).toEqual(['recoverPending']);
     expect(result.photos).toHaveLength(1);
@@ -129,6 +129,15 @@ describe('photo service: adding photos', () => {
 
     const again = await app.photos.recoverPending(3);
     expect(again.photos).toEqual([]);
+  });
+
+  it('T-PHOTO-031: a recovered photo that came from the photo picker is attached and not saved to the gallery again', async () => {
+    app.camera.pending = [{ uri: 'file:///cache/chosen-1.jpg', taken: false }];
+    const result = await app.photos.recoverPending(3);
+    expect(result.photos).toHaveLength(1);
+    expect(result.galleryNotSaved).toBe(false);
+    expect(app.gallery.calls).toEqual([]);
+    expect(app.temp.discarded).toEqual(['file:///cache/chosen-1.jpg']);
   });
 
   it('T-SEC-032: the app copy has no GPS metadata even when the image processor leaves it in', async () => {

@@ -53,13 +53,27 @@ jest.mock(
   {},
 );
 
-import { createCameraPort, createGalleryPort } from '@/features/photos/adapters';
+import { createCameraPort, createGalleryPort, type CameraMark } from '@/features/photos/adapters';
 
 const picker = jest.requireMock('expo-image-picker') as Record<(typeof PICKER_FUNCTIONS)[number], jest.Mock>;
 const library = jest.requireMock('expo-media-library/legacy') as Record<(typeof LIBRARY_FUNCTIONS)[number], jest.Mock>;
 
 const URI = 'file:///cache/photo-1.jpg';
 const forbidden = Object.keys(library).filter((name) => !['saveToLibraryAsync', 'requestPermissionsAsync', 'getPermissionsAsync'].includes(name));
+
+/** An in-memory camera mark, the flag that says the camera screen is open. */
+function fakeMark(set = false): CameraMark & { set: jest.Mock; clear: jest.Mock; isSet: jest.Mock } {
+  let value = set;
+  return {
+    set: jest.fn(() => {
+      value = true;
+    }),
+    clear: jest.fn(() => {
+      value = false;
+    }),
+    isSet: jest.fn(() => value),
+  };
+}
 
 function expectNoForbiddenCall(): void {
   for (const name of forbidden) expect({ name, calls: (library as Record<string, jest.Mock>)[name]!.mock.calls.length }).toEqual({ name, calls: 0 });
@@ -78,7 +92,7 @@ beforeEach(() => {
 
 describe('camera port', () => {
   it('T-PHOTO-070: the camera opens only when the permission is granted, and a refusal is reported without opening it', async () => {
-    const camera = createCameraPort();
+    const camera = createCameraPort(fakeMark());
     await expect(camera.takePhoto()).resolves.toEqual({ status: 'taken', image: { uri: URI } });
     expect(picker.launchCameraAsync).toHaveBeenCalledTimes(1);
 
@@ -99,12 +113,33 @@ describe('camera port', () => {
       { code: 'ERR_CAMERA', message: 'camera failed' },
       { canceled: false, assets: [{ uri: 'file:///cache/pending-2.jpg' }] },
     ]);
-    const found = await createCameraPort().recoverPending();
+    const mark = fakeMark(true);
+    const found = await createCameraPort(mark).recoverPending();
     expect(picker.getPendingResultAsync).toHaveBeenCalledTimes(1);
-    expect(found).toEqual([{ uri: 'file:///cache/pending-1.jpg' }, { uri: 'file:///cache/pending-2.jpg' }]);
+    expect(found).toEqual([
+      { uri: 'file:///cache/pending-1.jpg', taken: true },
+      { uri: 'file:///cache/pending-2.jpg', taken: true },
+    ]);
+    expect(mark.isSet()).toBe(false);
 
     picker.getPendingResultAsync.mockRejectedValue(new Error('not supported'));
-    await expect(createCameraPort().recoverPending()).resolves.toEqual([]);
+    await expect(createCameraPort(fakeMark(true)).recoverPending()).resolves.toEqual([]);
+  });
+
+  it('T-PHOTO-071: the camera is marked as open only while it is open, and a held-back result without the mark is not a taken photo', async () => {
+    const mark = fakeMark();
+    const camera = createCameraPort(mark);
+    const failure = new Error('camera process died');
+    picker.launchCameraAsync.mockImplementation(() => {
+      expect(mark.isSet()).toBe(true);
+      return Promise.reject(failure);
+    });
+    await expect(camera.takePhoto()).rejects.toBe(failure);
+    expect(mark.set).toHaveBeenCalledTimes(1);
+    expect(mark.isSet()).toBe(false);
+
+    picker.getPendingResultAsync.mockResolvedValue([{ canceled: false, assets: [{ uri: 'file:///cache/chosen-1.jpg' }] }]);
+    await expect(camera.recoverPending()).resolves.toEqual([{ uri: 'file:///cache/chosen-1.jpg', taken: false }]);
   });
 });
 

@@ -173,7 +173,7 @@ describe('Android and iOS config', () => {
     expect(application?.['android:dataExtractionRules']).toBe('@xml/data_extraction_rules');
   });
 
-  it('T-SEC-016: fullBackupContent requires clientSideEncryption and device transfer includes the database', () => {
+  it('T-SEC-016: fullBackupContent requires clientSideEncryption and device transfer includes the database and the photos', () => {
     const full = fullBackupContentXml();
     const includes = full.match(/<include\b[^>]*>/g) ?? [];
     expect(full).toContain('<full-backup-content>');
@@ -182,7 +182,7 @@ describe('Android and iOS config', () => {
     expect(includes.some((i) => i.includes('path="SQLite"'))).toBe(true);
 
     const transfer = block(dataExtractionRulesXml(), 'device-transfer');
-    expect(transfer).toContain('path="SQLite"');
+    expect(transfer.match(/<include\b[^>]*>/g)).toEqual(['<include domain="file" path="SQLite"/>', '<include domain="file" path="photos"/>']);
     const application = hardenManifest(manifest()).manifest.application?.[0]?.$;
     expect(application?.['android:fullBackupContent']).toBe('@xml/backup_rules');
   });
