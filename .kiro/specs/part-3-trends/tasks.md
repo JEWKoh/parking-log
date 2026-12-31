@@ -1,0 +1,73 @@
+# Part 3 tasks: trends
+
+Order inside each batch: feature file, failing tests (type `test`), code (`feat` or `fix`), then `refactor`. A commit reads `<type>(<scope>): <summary> [K-x.y.z]`. A test commit and the code it drives never share a commit. One PR for the whole Part, branch `part-3-trends`. A task lists the tests it makes pass (feat, fix) or writes (test). Between the spec commit and the last test commit of batch 3.2 `npm run traceability` fails on purpose (requirements without tests); it passes again at the end of batch 3.2, because the failing tests count as present.
+
+## Batch 3.1: Spec documents      Services touched: docs
+
+Covers: none (no behaviour)
+Depends on: Part 2 (merged)
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-3.1.1 | docs | SPEC.md: Part 3 batches, retention rules, the two start-of-Part-3 fixes, Part 3 index | all | - |
+| K-3.1.2 | docs | DECISIONS.md D-39 to D-43 | - | - |
+| K-3.1.3 | docs | UIUX.md section 9 (Trends tab, chips, list line, every state); skill C could not be run | NF-UI-11 | - |
+| K-3.1.4 | docs | requirements.md, design.md and tasks.md of Part 3 | all | all |
+
+## Batch 3.2: Feature files and failing tests      Services touched: tests
+
+Covers: all Part 3 requirements (scenarios and tests only; the tests fail because the code does not exist yet)
+Depends on: Batch 3.1
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-3.2.1 | test | Gherkin feature files, one per area (features/*.feature) | all | - |
+| K-3.2.2 | test | Failing tests for the two start-of-Part-3 fixes (camera-open mark, one folder name) | F-FIX-01, F-FIX-02 | T-FIX-001..005 |
+| K-3.2.3 | test | Scoring, trend, range, bars and building ranking unit tests | F-SCORE-01..05, F-TREND-02..05 | T-SCORE-001..019, T-TREND-003..006, 008..014 |
+| K-3.2.4 | test | Migration 3 tests and row checks | F-DB-16..19 | T-DB-040..047 |
+| K-3.2.5 | test | Trends reader and expiry repository contract suites, harness, test app helper | F-TREND-07, F-EXP-01..04, F-EXP-06..07, NF-ARC-05 | T-TREND-019, 020, T-EXP-001, 003, 004, 005, 010, 014, 019, T-ARC-011, 012 |
+| K-3.2.6 | test | Trends service, expiry service and delete-all-memory tests | F-TREND-03, F-TREND-06, F-EXP-01, F-EXP-03..07, F-EXP-10, F-CHIP-01, F-DATA-04 | T-TREND-007, 015..018, T-EXP-002, 006..009, 011..013, 018, T-CHIP-001, 002, 004, T-DATA-020, 021 |
+| K-3.2.7 | test | Security, lint, config and Maestro flow tests | NF-SEC-21..24, NF-ARC-04, NF-CI-15 | T-SEC-050..055, T-ARC-010, 013, T-CI-030 |
+| K-3.2.8 | test | Screen tests: tabs, Trends screen, chips, list line and clean-up on open | F-TREND-01, F-TREND-08, NF-UI-11, F-CHIP-01..02, F-EXP-08..09 | T-TREND-001, 002, 021..029, T-UI-020..022, T-CHIP-003, 005..008, T-EXP-015..017 |
+
+## Batch 3.3: Storage, rules, services and the two fixes      Services touched: shared, photos, trends, parking, config
+
+Covers: every non-screen requirement
+Depends on: Batch 3.2
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-3.3.1 | fix | Clear the camera-open mark when getPendingResultAsync throws | F-FIX-01 | T-FIX-001, 002 |
+| K-3.3.2 | fix | One photo folder name (`src/shared/photo-folder.ts`) for the adapter and the plugin | F-FIX-02 | T-FIX-003..005 |
+| K-3.3.3 | feat | Constants, `formatShortDate`, migration 3, fake data memory | F-TREND-02, F-DB-16..18 | T-DB-040..046, T-TREND-011 |
+| K-3.3.4 | feat | Trends rules: scoring, dots, order, trend, ranges, bars, rankings | F-SCORE-01..05, F-TREND-02..05 | T-SCORE-001..019, T-TREND-003..006, 008..014 |
+| K-3.3.5 | feat | Trends rows, readers (SQLite and fake), service, lint rule `trends-stay-read-only` | F-DB-19, F-TREND-06..07, F-CHIP-01, NF-ARC-04, NF-SEC-21 | T-DB-047, T-TREND-007, 015..020, T-CHIP-001, 002, T-ARC-010, 011, 013, T-SEC-050, 051 |
+| K-3.3.6 | feat | Expiry repository (SQLite and fake), expiry service, delete all with memory | F-EXP-01..07, F-EXP-10, F-DATA-04, NF-SEC-22, NF-ARC-05 | T-EXP-001..014, 018, 019, T-CHIP-004, T-DATA-020, 021, T-SEC-052, 053, T-ARC-012 |
+| K-3.3.7 | feat | Wiring in `open-app-services` and `AppServices` | all services | - |
+| K-3.3.8 | test | Part 1 and Part 2 tests and helpers updated for migration 3 and `AppServices` (listed in requirements.md) | - | T-DB-001..003, T-DB-030..032, helpers |
+
+## Batch 3.4: Screens      Services touched: screens, shared theme, shared components
+
+Covers: every screen requirement
+Depends on: Batch 3.3
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-3.4.1 | feat | Theme tokens, Trends tab route, layout with two tabs, hooks | F-TREND-01 | T-TREND-001, 002 |
+| K-3.4.2 | feat | Trends screen: switch, figures, bars, most used buildings, usual levels, empty, loading, error | F-TREND-08, NF-UI-11 | T-TREND-021..029, T-UI-020..022 |
+| K-3.4.3 | feat | Chips on the form | F-CHIP-01..02 | T-CHIP-003, 005..008 |
+| K-3.4.4 | feat | Clean-up on open and the line at the end of the list | F-EXP-08, F-EXP-09 | T-EXP-015..017 |
+| K-3.4.5 | test | T-UI-006 and NF-UI-05 follow the two-tab shell | NF-UI-05 | T-UI-006 |
+| K-3.4.6 | refactor | Tidy after the tests pass | - | - |
+
+## Batch 3.5: CI, documents and review      Services touched: CI, docs
+
+Covers: NF-CI-15
+Depends on: Batch 3.4
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-3.5.1 | ci | `.maestro/main-flow.yaml` Trends steps (camera steps stay manual) | NF-CI-15 | T-CI-030, T-CI-012 |
+| K-3.5.2 | docs | SECURITY.md, README, PROGRESS.md | - | - |
+| K-3.5.3 | fix | Interface pass with the skills animate-expo and break-ui | NF-UI-11 | T-UI-020..022 |
+| K-3.5.4 | docs | Review pass (review.md), mutation checks and fixes | - | - |
