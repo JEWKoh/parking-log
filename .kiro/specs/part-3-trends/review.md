@@ -29,3 +29,18 @@ No mutation survived.
 
 ## Noticed, not changed
 - `byNameThenId` in `trends/rules.ts` compares only names, as building names are unique, so the name is slightly misleading.
+
+## Design check (K-3.6.9 to K-3.6.16)
+
+Read with the Hallmark checklist (read only, D-44). SPEC.md and UIUX.md win. Details are in `.agents/tasks/task-design-check/audit.md`. Parking list, photo section and viewer, level sheet and the database error screen: no findings.
+
+| Screen | Finding | Fixed or listed | Reason |
+|---|---|---|---|
+| Trends, week chart | F1: all four corners of a bar were rounded, so the foot was a curve | Fixed (K-3.6.12, T-UI-023) | Top corners only, same `radiusSmall` token |
+| Trends, figures, bar counts, building counts | F2: proportional digits shifted when the range changed | Fixed (K-3.6.12, T-UI-024) | `tabular` prop on `AppText`, tabular digits on those numbers only |
+| Trends, 8 week chart | F3: columns have a 48 dp minimum width, so 8 bars always scroll sideways | Listed | A narrower column cannot be checked against the "18 May" caption without a device; needs an owner decision |
+| Building sheet (Part 1) | F4: no loading or error state; the empty text and "Set home" showed before the data arrived | Fixed (K-3.6.13, T-BLD-017, T-BLD-018) | UIUX section 5 already says skeleton rows and a plain message with retry, so no behaviour was added beyond that wording |
+| Text field (Part 1) | F5: literal font size 16 | Fixed (K-3.6.14, T-UI-014) | Now `type.body.fontSize`, no visual change |
+| Zone sheet | F6: a zone is deleted on one tap with no dialog | Listed | Adds a dialog and behaviour SPEC and UIUX do not describe; used zones are protected (E_IN_USE) |
+| Building sheet, zone sheet | F7: two filled primary buttons can show together when two editors are open | Listed | Needs a redesign of how rename and add open; not a UIUX rule |
+| Add and edit form, split level choice | F8: selected border grows from 1 dp to 2 dp | Listed | Matching the range switch changes a control UIUX describes; cosmetic |

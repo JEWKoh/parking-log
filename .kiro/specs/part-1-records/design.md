@@ -20,7 +20,7 @@ Names are the plan; the code may refine them without changing the behaviour in r
 
 | Module | Exports | Callers | F-IDs |
 |---|---|---|---|
-| buildings | `createBuildingService`, `useBuildings`, `useBuildingActions`, `Building`, `Zone`, `BuildingRepository` | screens, parking | F-BLD-01 to 05, F-ZONE-01 to 04, F-HOME-01 to 03 |
+| buildings | `createBuildingService`, `useBuildings`, `useBuildingActions`, `Building`, `Zone`, `BuildingRepository` | screens, parking | F-BLD-01 to 06, F-ZONE-01 to 04, F-HOME-01 to 03 |
 | parking | `createParkingService`, `useParkings`, `useParkingForm`, `buildLevelOptions`, `Parking`, `ParkingRepository`, `deleteAllData` | screens | F-PARK-01 to 12, F-LEVEL-01 to 08, F-DATE-01 to 04, F-ZONE-05, F-DATA-01 |
 | shared/db | `openDatabases`, `startAgain`, `Database`, `runMigrations` | repositories, app root | F-DB-01 to 12 |
 
