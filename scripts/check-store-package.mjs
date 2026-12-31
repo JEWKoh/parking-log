@@ -9,7 +9,7 @@
 //   3. Permissions only from ALLOWED_PERMISSIONS, never INTERNET, and WRITE_EXTERNAL_STORAGE only
 //      with android:maxSdkVersion="32".
 //   4. A semver version name and a version code of 1 or more.
-//   5. The file is at most MAX_PACKAGE_MB.
+//   5. The file is at most MAX_PACKAGE_MB. The size rule line and the line of a passing file give the size in MB.
 // 32-bit libraries are skipped: the 16 KB page size rule is for 64-bit devices.
 // Every failure is printed as "<file>: <rule>" and the exit code is 1. It signs and uploads nothing.
 import { readFileSync, statSync } from 'node:fs';
@@ -124,10 +124,16 @@ export function checkManifest(xml) {
   return problems;
 }
 
+/** A size in MB with one decimal. */
+function megabytes(bytes) {
+  return (bytes / (1024 * 1024)).toFixed(1);
+}
+
 /** The rules that read the package itself: size and native libraries. */
 export function checkPackage(file) {
   const problems = [];
-  if (statSync(file).size > MAX_PACKAGE_MB * 1024 * 1024) problems.push(`size is above ${MAX_PACKAGE_MB} MB`);
+  const size = statSync(file).size;
+  if (size > MAX_PACKAGE_MB * 1024 * 1024) problems.push(`size is ${megabytes(size)} MB, above the ${MAX_PACKAGE_MB} MB limit`);
   const buffer = readFileSync(file);
   const isApk = file.toLowerCase().endsWith('.apk');
   for (const entry of readZip(buffer)) {
@@ -163,7 +169,7 @@ function main(args) {
     } catch (error) {
       problems = [`cannot read the package: ${error instanceof Error ? error.message : String(error)}`];
     }
-    if (problems.length === 0) console.log(`${file}: ok`);
+    if (problems.length === 0) console.log(`${file}: ok, ${megabytes(statSync(file).size)} MB`);
     for (const problem of problems) console.error(`${file}: ${problem}`);
     if (problems.length > 0) failed = true;
   }

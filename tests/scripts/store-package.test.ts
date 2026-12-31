@@ -111,7 +111,8 @@ describe('scripts/check-store-package.mjs', () => {
 
     const big = check([dex, goodLibrary, { name: 'assets/big.bin', data: Buffer.alloc((MAX_PACKAGE_MB + 1) * 1024 * 1024) }]);
     expect(big.status).toBe(1);
-    expect(big.output).toContain(`${big.file}: size is above ${MAX_PACKAGE_MB} MB`);
+    expect(big.output).toContain(`${big.file}: size is `);
+    expect(big.output).toContain(`above the ${MAX_PACKAGE_MB} MB limit`);
 
     const usage = spawnSync(process.execPath, [join(root, 'scripts', 'check-store-package.mjs')], { encoding: 'utf8' });
     expect(usage.status).toBe(2);
