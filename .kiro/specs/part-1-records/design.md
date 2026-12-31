@@ -332,6 +332,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-CI-016 | NF-CI-12 | SC-CI-12a | script | The build job greps the generated MainActivity.kt for setRecentsScreenshotEnabled(false) |
 | T-CI-013 | NF-CI-11 | SC-CI-11a | script | The device check runs on pull_request and workflow_dispatch, uploads screenshots with if: always() and keeps the Gradle exit code, error annotation and log |
 | T-CI-019 | NF-CI-11 | SC-CI-11c | script | The emulator step has `profile: pixel_6`, the job sets `MAESTRO_CLI_NO_ANALYTICS: "1"`, and the workflow has no continue-on-error and no retry action |
+| T-CI-020 | NF-CI-11 | SC-CI-11d | script | In the emulator script, before the first `maestro test`: a wait on `sys.boot_completed`, a package manager call, `hide_error_dialogs 1` and the home key; no continue-on-error |
 | T-CI-017 | NF-CI-13 | SC-CI-13a | script | The device check has the step "Update the Android command-line tools" before the emulator step, installing cmdline-tools 19.0 and latest, testing avdmanager, extending the path, and not comparing any sdkmanager version (the new latest is the Android CLI and reports 1.1.x; the emulator starting is the proof) |
 | T-CI-018 | NF-CI-13 | SC-CI-13b | script | The device check has no continue-on-error, runs on pull_request and uploads the screenshots |
 | T-ICON-001 | F-ICON-01 | SC-ICON-01a | config | The six icon files are 1024 by 1024 px |

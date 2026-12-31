@@ -180,3 +180,7 @@ Depends on: Batch 1.12
 | K-1.13.20 | test | Failing tests for the flow steps and the workflow profile, analytics variable and no retry | NF-CI-10, NF-CI-11 | T-CI-012, T-CI-019 |
 | K-1.13.21 | fix | Flow and workflow changes | NF-CI-10, NF-CI-11 | T-CI-012, T-CI-019 |
 | K-1.13.22 | docs | README, D-29, SECURITY.md, review.md and PROGRESS.md say what is verified and what is not | - | - |
+| K-1.13.23 | docs | Spec: wait for boot and hide system error dialogs before Maestro (run 52934755346, Pixel Launcher ANR) | NF-CI-11 | - |
+| K-1.13.24 | test | Failing test for the boot wait and hidden error dialogs | NF-CI-11 | T-CI-020 |
+| K-1.13.25 | fix | Emulator script waits for boot, hides error dialogs, sends home; emulator options | NF-CI-11 | T-CI-020 |
+| K-1.13.26 | docs | review.md and PROGRESS.md for run 52934755346 | - | - |

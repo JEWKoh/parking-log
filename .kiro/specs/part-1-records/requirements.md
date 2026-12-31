@@ -757,9 +757,10 @@ Tests: T-CI-012
 - R4. THE workflow's Gradle step SHALL also show the output live, as the build job does.
 - R5. THE emulator step SHALL use the device profile `pixel_6`.
 - R6. THE job `device-check` SHALL set `MAESTRO_CLI_NO_ANALYTICS` to "1", and the workflow SHALL stay optional, with no `continue-on-error` and no retry action.
+- R7. BEFORE the first `maestro test` THE emulator script SHALL wait until `sys.boot_completed` is 1 and the package manager answers, set `hide_error_dialogs` to 1 so a system "isn't responding" dialog does not cover the app, and send the home key. Run 52934755346 failed because a Pixel Launcher ANR dialog covered the app. App crashes still fail the flow, because its assertions fail.
 
-Scenarios: SC-CI-11a, SC-CI-11b, SC-CI-11c
-Tests: T-CI-013, T-CI-015, T-CI-019
+Scenarios: SC-CI-11a, SC-CI-11b, SC-CI-11c, SC-CI-11d
+Tests: T-CI-013, T-CI-015, T-CI-019, T-CI-020
 
 ### NF-CI-12: The generated MainActivity keeps the recents privacy call   (Part 1)
 

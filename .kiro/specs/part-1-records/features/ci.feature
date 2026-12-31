@@ -89,6 +89,13 @@ Feature: Continuous integration checks
     And the job device-check sets MAESTRO_CLI_NO_ANALYTICS to "1"
     And the workflow has no continue-on-error and no retry action
 
+  @NF-CI-11 @SC-CI-11d
+  Scenario: The device check waits for boot and hides system error dialogs
+    When .github/workflows/device-check.yml is read
+    Then the emulator script waits for sys.boot_completed and the package manager before the first maestro test
+    And it sets hide_error_dialogs to 1 and sends the home key before the first maestro test
+    And the workflow has no continue-on-error
+
   @NF-CI-08 @SC-CI-08b
   Scenario: The build job shows the Gradle output live
     When .github/workflows/ci.yml is read
