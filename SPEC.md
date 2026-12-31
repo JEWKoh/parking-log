@@ -649,15 +649,15 @@ Backup becomes one small microservice with its own database and file storage. Ea
 
 | Area | IDs |
 |---|---|
-| TREND | F-TREND-01 to F-TREND-09 (tab, ranges, figures, week bars, most used buildings, usual levels, service, screen states) |
+| TREND | F-TREND-01 to F-TREND-08 (tab, ranges, figures, week bars, most used buildings, service, reader, screen states) |
 | SCORE | F-SCORE-01 to F-SCORE-05 (scoring function, dots, order, trend, worked examples) |
 | EXP | F-EXP-01 to F-EXP-10 (60-day expiry, most recent kept, one transaction oldest first, same answer, corrections, 180-day memory, photo files, clean-up on open, list line) |
 | CHIP | F-CHIP-01 to F-CHIP-02 (up to 3 chips, tap fills zone and level only) |
 | DB | F-DB-16 to F-DB-19 (migration 3, upgrade from 2, constraints, row checks) |
 | DATA | F-DATA-04 (delete all removes memory) |
 | SEC | NF-SEC-21 to NF-SEC-24 (read-only reader, deleted text gone, no logging, no new permission or package) |
-| ARC | NF-ARC-04 to NF-ARC-06 (trends borders, one contract two implementations) |
-| UI, CI | NF-UI-07, NF-CI-15 |
+| ARC | NF-ARC-04 to NF-ARC-05 (trends borders, one contract two implementations) |
+| UI, CI | NF-UI-11, NF-CI-15 |
 | FIX | F-FIX-01 and F-FIX-02 (camera-open mark on throw, one photo folder name) |
 
 ### 16.4 Later Parts (areas only)
