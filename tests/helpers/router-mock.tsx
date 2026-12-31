@@ -18,7 +18,7 @@ type Params = Record<string, string | string[] | undefined>;
 
 export const routeParams: { current: Params } = { current: {} };
 
-export const tabScreens = new Map<string, { name: string; title?: string }>();
+export const tabScreens = new Map<string, { name: string; title?: string; headerShown?: boolean }>();
 
 export function resetRouterMock(): void {
   for (const fn of Object.values(mockRouter)) fn.mockClear();
@@ -66,8 +66,14 @@ export function Slot({ children }: { children?: ReactNode }) {
   return <>{children}</>;
 }
 
-function Screen(props: { name?: string; options?: { title?: string } }) {
-  if (props.name) tabScreens.set(props.name, { name: props.name, title: props.options?.title });
+function Screen(props: { name?: string; options?: { title?: string; headerShown?: boolean } }) {
+  if (props.name) {
+    tabScreens.set(props.name, {
+      name: props.name,
+      title: props.options?.title,
+      headerShown: props.options?.headerShown,
+    });
+  }
   return null;
 }
 

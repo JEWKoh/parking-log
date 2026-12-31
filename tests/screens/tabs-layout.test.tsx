@@ -24,4 +24,10 @@ describe('tab layout', () => {
     const routeFiles = readdirSync(join(__dirname, '../../src/app'), { recursive: true }).map(String);
     expect(routeFiles.filter((file) => /trends/i.test(file))).toEqual([]);
   });
+
+  it('T-UI-010: the home screen declares a header titled "Parking"', async () => {
+    await render(<TabsLayout />);
+
+    expect(tabScreens.get('index')).toMatchObject({ title: 'Parking', headerShown: true });
+  });
 });

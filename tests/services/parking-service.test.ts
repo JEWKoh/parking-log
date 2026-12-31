@@ -86,6 +86,35 @@ describe('parking service', () => {
     ).rejects.toMatchObject({ code: 'E_VALIDATION', field: 'zone' });
   });
 
+  it('T-PARK-022: a parking with several problems is refused with every problem listed, first problem first', async () => {
+    await expect(
+      app.parking.createParking(input({ buildingId: null, level: '', lotNumber: '' })),
+    ).rejects.toMatchObject({
+      code: 'E_VALIDATION',
+      field: 'building',
+      message: 'Choose a building',
+      problems: [
+        { field: 'building', message: 'Choose a building' },
+        { field: 'level', message: 'Choose a level' },
+        { field: 'lot', message: 'Enter the lot number' },
+      ],
+    });
+
+    const zoned = await app.buildings.addBuilding('Harbour Tower');
+    await app.buildings.addZone(zoned.id, 'Green Zone');
+    await expect(
+      app.parking.createParking(input({ buildingId: zoned.id, lotNumber: '', parkedOn: '2026-06-16' })),
+    ).rejects.toMatchObject({
+      field: 'lot',
+      problems: [
+        { field: 'lot', message: 'Enter the lot number' },
+        { field: 'zone', message: 'Choose a zone' },
+        { field: 'date', message: 'The date cannot be in the future' },
+      ],
+    });
+    expect(await app.parking.listParkings()).toEqual([]);
+  });
+
   it('T-PARK-010: "A-12" and "007" are stored unchanged and surrounding spaces are trimmed', async () => {
     const a = await app.parking.createParking(input({ lotNumber: '  A-12 ' }));
     const b = await app.parking.createParking(input({ lotNumber: '007' }));
@@ -153,6 +182,33 @@ describe('level rules in the parking service', () => {
       await app.parking.createParking(make('3B')),
     ];
     expect(saved.map((p) => p.level)).toEqual(['3', '3A', '3B']);
+  });
+
+  it('T-LEVEL-012: levels are saved in capitals with repeated spaces reduced to one, on create and on edit', async () => {
+    const saved = [
+      await app.parking.createParking(make('3a')),
+      await app.parking.createParking(make(' 3A ')),
+      await app.parking.createParking(make('3A')),
+      await app.parking.createParking(make('mezzanine  2')),
+      await app.parking.createParking(make('b2')),
+    ];
+    expect(saved.map((p) => p.level)).toEqual(['3A', '3A', '3A', 'MEZZANINE 2', 'B2']);
+    const edited = await app.parking.updateParking(saved[0]!.id, { ...make('p  1 \t north'), lotNumber: 'A-12' });
+    expect(edited.level).toBe('P 1 NORTH');
+    expect(await app.parking.levelOptions(mallId)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ value: '3A', group: 'recent' })]),
+    );
+    expect((await app.parking.levelOptions(mallId)).filter((o) => o.value === '3A')).toHaveLength(1);
+  });
+
+  it('T-LEVEL-013: the length limit applies after repeated spaces are reduced', async () => {
+    const twenty = `${'a'.repeat(10)}   ${'b'.repeat(9)}`;
+    expect(twenty.length).toBeGreaterThan(LEVEL_MAX);
+    const saved = await app.parking.createParking(make(twenty));
+    expect(saved.level).toBe(`${'A'.repeat(10)} ${'B'.repeat(9)}`);
+    await expect(
+      app.parking.createParking(make(`${'a'.repeat(11)}   ${'b'.repeat(9)}`)),
+    ).rejects.toMatchObject({ code: 'E_VALIDATION', field: 'level' });
   });
 
   it('T-LEVEL-007: an Other level of 20 characters is accepted and 21 is refused', async () => {
