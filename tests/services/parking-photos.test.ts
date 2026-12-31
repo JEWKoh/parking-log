@@ -54,6 +54,20 @@ describe('saving a parking with photos', () => {
     expect((await app.store.list()).sort()).toEqual(['id-90.jpg', 'id-91.jpg']);
   });
 
+  it('T-PHOTO-042: the service refuses a fourth photo itself, even when the repository would accept it', async () => {
+    const lenient = createPhotoApp({
+      wrapParkingRepository: (repository) => ({
+        ...repository,
+        insert: () => Promise.resolve(),
+        update: () => Promise.resolve(),
+      }),
+    });
+    const input = (await seedBuilding(lenient)).input();
+    const four = Array.from({ length: MAX_PHOTOS + 1 }, (_, i) => newPhoto(`id-${90 + i}.jpg`));
+    await expect(lenient.parking.createParking(input, { add: four, remove: [] })).rejects.toMatchObject({ code: 'E_PHOTO_LIMIT' });
+    expect(await lenient.store.list()).toEqual([]);
+  });
+
   it('T-PHOTO-043: removing one photo makes room for a new one in the same save', async () => {
     const saved = await app.parking.createParking(seed.input(), {
       add: [newPhoto('id-90.jpg'), newPhoto('id-91.jpg'), newPhoto('id-92.jpg')],
