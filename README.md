@@ -1,5 +1,9 @@
 # Parking Log
 
+<img src="assets/icon.png" width="96" alt="Parking Log icon: a car on a yellow tissue pack">
+
+The icon is a tissue pack because in Singapore that is how you "chope" (save) a spot. See [docs/app-icon.md](docs/app-icon.md).
+
 A phone app that remembers where you parked: building, zone, level, lot number and date. It works offline and keeps everything on the phone.
 
 There is no release or store listing yet.
@@ -84,6 +88,7 @@ plugins            Android config plugin (backup rules, manifest settings)
 eslint-rules       project lint rules
 tests              Jest tests and helpers
 scripts            repository checks and icon generator
+docs               app icon notes
 SPEC.md UIUX.md DECISIONS.md SECURITY.md   design documents
 ```
 
@@ -92,7 +97,7 @@ SPEC.md UIUX.md DECISIONS.md SECURITY.md   design documents
 - A record is a note you made. The app cannot tell whether a spot is allowed, and a record is not proof of anything.
 - Android is the main target. iOS is bundled in CI but is not released and has not been tested on a device.
 - The automated checks run in Node. The app has not been run on an emulator or a phone as part of them.
-- The GitHub Actions workflows (`.github/workflows`) and the Maestro flow (`.maestro`) are written but have not been run yet. The device check also runs on pull requests, as a check that is not required.
+- The GitHub Actions workflows (`.github/workflows`) and the Maestro flow (`.maestro`) have run on GitHub. The device check built the APK, but it failed when creating the emulator (`hardware-properties.ini`) before the fix for that. The Maestro flow has not yet passed on an emulator. The device check also runs on pull requests, as a check that is not required.
 - Records are not deleted automatically yet.
 - Names are matched ignoring case for the letters A to Z only, so "É" and "é" count as different names.
 - The phone's own backup may hold an older copy of your records. "Delete all my data" does not reach it, and the phone's next backup replaces it.
