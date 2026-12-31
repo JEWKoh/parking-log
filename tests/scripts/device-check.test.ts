@@ -437,6 +437,10 @@ describe('device-check workflow', () => {
     expect(deviceScript.trimEnd().split('\n').pop()).toBe('exit "$failed"');
   });
 
+  it('T-CI-022: each mode clears the open app and waits 5 seconds before the flow starts it', () => {
+    expect(deviceScript).toMatch(/adb shell pm clear "\$APP" \|\| failed=1\n\s+sleep 5\n\s+maestro test/);
+  });
+
   it('T-CI-023: the script is strict about unset names, saves three device logs and stops when the install fails', () => {
     expect(deviceScript).toMatch(/^set -uo pipefail$/m);
     expect(deviceScript).toContain('adb install parking-log-test.apk || exit 1');
@@ -493,6 +497,13 @@ describe('device-check workflow', () => {
       expect(result.status).toBe(0);
       expect(result.calls).toContain('MODE=light');
       expect(result.calls).toContain('MODE=dark');
+      const steps = result.calls.split('\n').filter((line) => /pm clear|^maestro/.test(line));
+      expect(steps.map((line) => (line.startsWith('maestro') ? 'flow' : line))).toEqual([
+        'adb shell pm clear io.github.jewkoh.parkinglog',
+        'flow',
+        'adb shell pm clear io.github.jewkoh.parkinglog',
+        'flow',
+      ]);
       for (const name of ['first-start', 'light', 'dark']) {
         expect(existsSync(join(dir, 'screenshots', `${name}-logcat.txt`))).toBe(true);
       }

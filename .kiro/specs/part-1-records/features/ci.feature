@@ -103,6 +103,7 @@ Feature: Continuous integration checks
   Scenario: The device check script runs both modes and returns the failure
     When scripts/device-check.sh runs with stand-in adb and maestro commands
     Then light and dark both run, even when light fails
+    And the app is cleared and given 5 seconds before each flow run
     And the exit code is 1 after any failed install, failed start or failed flow, and 0 when all pass
 
   @NF-CI-08 @SC-CI-08b

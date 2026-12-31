@@ -27,6 +27,11 @@ adb logcat -d > "$OUT/first-start-logcat.txt"
 for mode in light dark; do
   if [ "$mode" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
   adb logcat -c
+  # Removes the app that is still open from the step before, then waits. Android finishes removing
+  # a cleared app about 1 s later. If the flow clears and starts it at once, Android can kill the new
+  # start and leave the splash screen up (run 52949633952).
+  adb shell pm clear "$APP" || failed=1
+  sleep 5
   maestro test --format junit --output "$OUT/$mode-report.xml" --test-output-dir "$OUT/$mode" -e MODE="$mode" .maestro/main-flow.yaml || {
     echo "::error::The flow failed in $mode mode."
     failed=1
