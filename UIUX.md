@@ -31,6 +31,10 @@ Contrast ratios were computed with the WCAG relative luminance formula. Text nee
 | dotOff | #64748B | Empty dot outline | 4.76:1 on surface |
 | cover | #F8FAFC | Neutral app switcher cover | n/a |
 
+### Header
+
+The home screen header follows the colour mode: background is `surface`, the bottom border is `divider`, and the title and tint are `text`. Light: #FFFFFF, #E2E8F0, #0F172A. Dark: #111A2E, #243049, #F1F5F9. It matches the tab bar. A white header above a dark screen made the light status bar text hard to read (T-UI-012, T-UI-013).
+
 ### Dark
 
 | Token | Value | Use | Contrast |

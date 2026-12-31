@@ -165,10 +165,10 @@ Depends on: Batch 1.12
 | K-1.13.5 | ci | Device check updates the Android command-line tools before the emulator step | NF-CI-13 | T-CI-017..018 |
 | K-1.13.6 | docs | review.md and PROGRESS.md | - | - |
 | K-1.13.7 | test | Monochrome and splash paths in T-ICON-005, README wording, failing-step check in T-CI-017 | F-ICON-01, NF-CI-13 | T-ICON-005, T-CI-017 |
-| K-1.13.8 | ci | The tools update step fails when sdkmanager is older than 19.0 | NF-CI-13 | T-CI-017 |
+| K-1.13.8 | ci | The tools update step checked that sdkmanager is 19.0 or newer (wrong, removed in K-1.13.14) | NF-CI-13 | T-CI-017 |
 | K-1.13.9 | docs | README wording, D-31, review fixes | - | - |
 | K-1.13.10 | test | Warm-up render in parking-form.test.tsx so T-UI-002 stays inside 5 s on a loaded runner | - | T-UI-002 |
-| K-1.13.11 | ci | The tools update check compares the sdkmanager version before and after, not against 19.0 | NF-CI-13 | T-CI-017 |
+| K-1.13.11 | ci | The tools update step compared the sdkmanager version before and after (removed in K-1.13.14) | NF-CI-13 | T-CI-017 |
 | K-1.13.12 | docs | Spec for the header colours (F-UI-10), no version comparison in the tools step (NF-CI-13), ICON README wording not tested | F-UI-10, NF-CI-13 | - |
 | K-1.13.13 | test | Failing header colour tests, T-CI-017 without comparison, T-ICON-005 without README status wording, one PNG decode per file | F-UI-10, NF-CI-13, F-ICON-01 | T-UI-012..013, T-CI-017, T-ICON-005 |
 | K-1.13.14 | fix | Header colours in tabs layout, jest testTimeout 20000, tools step without version comparison | F-UI-10, NF-CI-13 | T-UI-012..013, T-CI-017 |
