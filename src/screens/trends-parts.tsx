@@ -133,7 +133,7 @@ export function TopBuildings({ rows }: { rows: readonly BuildingCount[] }) {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s2 }}>
             {row.isHome ? <HomeIcon tone="accent" /> : null}
             <View style={{ flex: 1 }}>
-              <AppText numberOfLines={2}>{row.name}</AppText>
+              <AppText>{row.name}</AppText>
             </View>
             <AppText variant="label">{String(row.count)}</AppText>
           </View>
