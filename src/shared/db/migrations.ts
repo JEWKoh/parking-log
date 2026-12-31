@@ -35,7 +35,22 @@ CREATE INDEX parking_date_idx     ON parking (parked_on DESC, created_at DESC);
 CREATE INDEX parking_building_idx ON parking (building_id);
 `;
 
-export const MIGRATIONS: readonly Migration[] = [{ version: 1, sql: MIGRATION_1 }];
+/** Migration 2 is SPEC.md section 5.2 (Part 2). */
+const MIGRATION_2 = `
+CREATE TABLE parking_photo (
+  parking_id TEXT NOT NULL REFERENCES parking(id) ON DELETE CASCADE,
+  position   INTEGER NOT NULL CHECK (position BETWEEN 1 AND 3),
+  file_name  TEXT NOT NULL UNIQUE,
+  added_on   TEXT NOT NULL CHECK (added_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  PRIMARY KEY (parking_id, position)
+) STRICT;
+CREATE INDEX parking_photo_added_idx ON parking_photo (added_on);
+`;
+
+export const MIGRATIONS: readonly Migration[] = [
+  { version: 1, sql: MIGRATION_1 },
+  { version: 2, sql: MIGRATION_2 },
+];
 
 const MIGRATION_FAILED = 'The saved data could not be updated. Nothing was changed.';
 

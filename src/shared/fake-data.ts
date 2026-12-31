@@ -22,13 +22,21 @@ export interface ParkingRecord {
   createdAt: string;
 }
 
+export interface PhotoRecord {
+  parkingId: string;
+  position: number;
+  fileName: string;
+  addedOn: string;
+}
+
 /** One in-memory store shared by the fake building and parking repositories. */
 export interface FakeData {
   buildings: BuildingRecord[];
   zones: ZoneRecord[];
   parkings: ParkingRecord[];
+  photos: PhotoRecord[];
 }
 
 export function createFakeData(): FakeData {
-  return { buildings: [], zones: [], parkings: [] };
+  return { buildings: [], zones: [], parkings: [], photos: [] };
 }
