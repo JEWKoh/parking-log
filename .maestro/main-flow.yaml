@@ -1,0 +1,34 @@
+# Main flow of the records feature: add a building, add a parking, edit it, delete it,
+# delete all data. Run twice by device-check.yml, once with the device in light mode and once
+# in dark mode. Not run in the sandbox: labels follow src/screens and may need adjusting.
+appId: io.github.jewkoh.parkinglog
+name: Main flow (${MODE})
+---
+- clearState
+- launchApp
+- assertVisible: "Add parking"
+- tapOn: "Add parking"
+- tapOn: "Choose building"
+- tapOn: "Building name"
+- inputText: "Test Mall"
+- hideKeyboard
+- tapOn: "Choose level"
+- tapOn: "Lot number"
+- inputText: "42"
+- hideKeyboard
+- takeScreenshot: ${MODE}-new-parking
+- tapOn: "Save"
+- assertVisible: "Test Mall"
+- takeScreenshot: ${MODE}-list
+- tapOn: "Test Mall"
+- tapOn: "Lot number"
+- eraseText
+- inputText: "43"
+- hideKeyboard
+- tapOn: "Save"
+- assertVisible: "Test Mall"
+- tapOn: "Test Mall"
+- tapOn: "Delete"
+- tapOn: "Delete"
+- assertVisible: "Add parking"
+- takeScreenshot: ${MODE}-after-delete
