@@ -4,7 +4,7 @@ Feature: Privacy policy
   @F-STORE-12 @SC-STORE-12a
   Scenario: The page says what it must
     When docs/privacy/index.html is read
-    Then it holds each statement of F-STORE-12 R1 and the GitHub issues link
+    Then it holds each statement of F-STORE-12 R1 and the GitHub issues link, and it does not claim that the phone has no network access
 
   @F-STORE-12 @SC-STORE-12b
   Scenario: Publishing is minimal

@@ -520,7 +520,7 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 **CI**
 
 - `store-check` on pull requests: build the `.aab` and `.apk` without a real key; check target level, page size, permissions, version and size; a macOS runner builds the iOS simulator app and an unsigned archive; fail if Xcode is older than 26.
-- `store-release` is started by hand only, in the protected GitHub environment "store". It builds and signs the `.aab` and `.apk` with the upload key, signs the `.ipa`, uploads them as artifacts, and publishes the signed `.apk` to a GitHub Release tagged with the version. It never submits to a store automatically.
+- `store-release` is started by hand only, in the protected GitHub environment "store". It builds and signs the `.aab` and `.apk` with the upload key, signs the `.ipa`, uploads them as artifacts, and publishes the signed `.apk` to a draft GitHub Release tagged with the version (sideload only; the owner publishes it after the manual checks). It never submits to a store automatically.
 - Secrets come only from that environment and only in `store-release`. Delete temporary files. If a secret is missing, stop and name it. Never create, print or commit a key. Missing secrets do not block the Part.
 - Version name is semver. The Android version code and the iOS build number rise with every store build.
 
@@ -541,7 +541,7 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 
 ### 13.1 Part 4 contracts
 
-- Version name: `package.json` only (semver). Android version code and iOS build number: STORE_BUILD_NUMBER, a whole number from 1 to 2100000000 (default 1, anything else stops the config). CI passes `github.run_number`.
+- Version name: `package.json` only (semver). Android version code and iOS build number: STORE_BUILD_NUMBER, a whole number from 1 to 2100000000 (default 1, anything else stops the config). CI passes `github.run_number` (`store-release` passes `run_number * 100 + run_attempt`, so a re-run of the jobs gets a new code).
 - Android config: `predictiveBackGestureEnabled` true, orientation `default` (the iPhone app stays iPhone only), `targetSdkVersion` 36 (TARGET_SDK_MIN) and `compileSdkVersion` 37 (the React Native 0.88 default, 36 or higher is the rule), shrinking on. Screens use at most MAX_CONTENT_WIDTH, centred. Insets: F-UI-14 and UIUX section 4.
 - Unsaved changes: the form already asks "Discard changes?" on back and Close (`usePreventRemove`). Part 4 proves it with predictive back on, and sheets and the viewer close first.
 - Package check (`scripts/check-store-package.mjs`): target SDK at least TARGET_SDK_MIN, every `.so` aligned to PAGE_SIZE_MIN, permissions only from the allow list, no INTERNET, semver version name, a version code, size at most MAX_PACKAGE_MB.

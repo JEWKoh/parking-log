@@ -48,3 +48,14 @@ Depends on: Batch 4.3
 |---|---|---|---|---|
 | K-4.4.1 | docs | README, SECURITY (MASVS-CODE-1 and PRIVACY-3), UIUX, PROGRESS | - | - |
 | K-4.4.2 | docs | review.md (40 lines at most) after the review pass with three mutation checks | - | - |
+
+## Batch 4.5: Review round 2      Services touched: docs, store texts, workflows, scripts
+
+Covers: F-STORE-06, F-STORE-09, F-STORE-11, F-STORE-12, F-STORE-10
+Depends on: Batch 4.4
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-4.5.1 | docs | Requirements, features, D-51, review.md, checklist and SPEC wording | all above | - |
+| K-4.5.2 | test | Failing tests: scoped network claim, None known, backup note, maxSdkVersion rule, draft release, early version check, build number | all above | T-STORE-015, 024 to 026, 028 to 032 |
+| K-4.5.3 | fix | Texts, store-release.yml and check-store-package.mjs | all above | T-STORE-015, 024 to 026, 028 to 032 |

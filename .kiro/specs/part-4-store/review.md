@@ -29,3 +29,10 @@ Read: the full `git diff main` (53 files), with the skills code-review-and-quali
 ## Not verified
 
 Gradle, Xcode, emulator, the three new workflows, the package check on a real package, signing, the policy page in a browser, store limits of Apple and Google categories, and all nine release checks (docs/release-tests.md). No store screenshot exists.
+
+## Review round 2 (9 findings)
+
+- Fixed: 1 (iOS and policy wording, D-51), 2 ("None known"), 3 (backup note matches SECURITY), 4 (draft release), 5 (version check moves to `check-secrets`), 6 (notes say sideload only), 9 (`run_number * 100 + run_attempt`), 8 in part (`maxSdkVersion` rule added).
+- Not fixed, 7 (iOS signing): the per-target signing needs Xcode and a real profile to try. A guess would stay as unproven as the current steps, so the checklist step 9 and SECURITY keep saying they never ran.
+- Not fixed, 8 (aab manifest): `apkanalyzer manifest print` cannot read a bundle manifest (binary). The checklist now says the aab is checked with the apk manifest.
+- Not fixed, secrets notes in the review text (p12 on the command line, `-A`, artifacts): left as they are, the runner is single use and these were not listed as issues.

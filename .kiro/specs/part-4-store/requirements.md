@@ -65,10 +65,10 @@ Tests: T-STORE-012
 
 ### F-STORE-06: The package check   (Part 4)
 
-- R1. `scripts/check-store-package.mjs` SHALL read an `.aab` or an `.apk` (through the manifest and the file list) and fail when the target SDK is below 36, a native library (`.so`) is not 16 KB aligned (zip offset and ELF `p_align` of at least 16384), a permission is outside the allow list, INTERNET is present, the version name is not semver, the version code is missing, or the file is larger than MAX_PACKAGE_MB (60).
+- R1. `scripts/check-store-package.mjs` SHALL read an `.aab` or an `.apk` (through the manifest and the file list) and fail when the target SDK is below 36, a native library (`.so`) is not 16 KB aligned (zip offset and ELF `p_align` of at least 16384), a permission is outside the allow list, INTERNET is present, the version name is not semver, the version code is missing, or the file is larger than MAX_PACKAGE_MB (60). A `WRITE_EXTERNAL_STORAGE` entry without `android:maxSdkVersion="32"` SHALL fail as well, like in `check-apk-permissions.mjs`. The manifest of the `.apk` is used for the `.aab` too (an `.aab` holds a binary manifest that `apkanalyzer manifest print` cannot read); the release steps say so.
 - R2. EACH failure SHALL name the file and the rule. A good sample SHALL pass.
 
-Scenarios: SC-STORE-06a, SC-STORE-06b, SC-STORE-06c, SC-STORE-06d, SC-STORE-06e
+Scenarios: SC-STORE-06a, SC-STORE-06b, SC-STORE-06c, SC-STORE-06d, SC-STORE-06e, SC-STORE-06f
 Tests: T-STORE-013, T-STORE-014, T-STORE-015, T-STORE-016, T-STORE-017
 
 ## iOS
@@ -97,10 +97,13 @@ Tests: T-STORE-021, T-STORE-022, T-STORE-023
 
 - R1. `.github/workflows/store-release.yml` SHALL start only from `workflow_dispatch`, run in the environment `store`, and be the only workflow that names a secret.
 - R2. ITS first step SHALL check every secret and stop with the name of the first missing one. No step SHALL print a secret.
-- R3. IT SHALL build and sign the `.aab` and `.apk` with the upload key, sign the `.ipa`, upload the three files as artifacts, publish the signed `.apk` and an SBOM to a GitHub Release tagged `v<version>`, and never submit to a store.
+- R3. IT SHALL build and sign the `.aab` and `.apk` with the upload key, sign the `.ipa`, upload the three files as artifacts, publish the signed `.apk` and an SBOM to a GitHub Release tagged `v<version>` that stays a draft until the owner publishes it after the manual checks, and never submit to a store.
 - R4. AN `if: always()` step SHALL delete the key and profile files. The keystore path SHALL come from the environment only, and no key file is in the repository.
+- R5. THE job `check-secrets` SHALL also stop the run when a release `v<version>` already exists, before any build starts.
+- R6. THE release notes SHALL say the apk is signed with the upload key and is for sideloading only, because it does not update a copy installed from Play.
+- R7. THE build number of a run SHALL be `run_number * 100 + run_attempt`, so a re-run of the jobs gets a new, larger code.
 
-Scenarios: SC-STORE-09a, SC-STORE-09b, SC-STORE-09c, SC-STORE-09d
+Scenarios: SC-STORE-09a, SC-STORE-09b, SC-STORE-09c, SC-STORE-09d, SC-STORE-09e, SC-STORE-09f
 Tests: T-STORE-024, T-STORE-025, T-STORE-026, T-STORE-027
 
 ## Listing, policy and checklist
@@ -108,7 +111,7 @@ Tests: T-STORE-024, T-STORE-025, T-STORE-026, T-STORE-027
 ### F-STORE-10: Listing text within limits   (Part 4)
 
 - R1. `store/listing.md` SHALL hold, for Google Play: name (30), short description (80), full description (4000); for the App Store: name (30), subtitle (30), promotional text (170), description (4000), keywords (100 bytes), what's new (4000). The limits are in SPEC 13.
-- R2. IT SHALL also hold the category, the release notes and the age rating answers, and SHALL NOT claim that the app is certified, audited or fully secure.
+- R2. IT SHALL also hold the category, the release notes and the age rating answers, and SHALL NOT claim that the app is certified, audited or fully secure. The iPhone text SHALL NOT say "no network access", because iOS has no system block; it says the app's own code makes no network request.
 
 Scenarios: SC-STORE-10a, SC-STORE-10b
 Tests: T-STORE-028, T-STORE-029
@@ -116,14 +119,14 @@ Tests: T-STORE-028, T-STORE-029
 ### F-STORE-11: Data safety and App Privacy answers   (Part 4)
 
 - R1. `store/data-safety.md` and `store/app-privacy.md` SHALL state that the developer collects and shares no data, name the phone's own backup, and name the camera, the gallery save and the permissions that the app config asks for, and no others.
-- R2. EVERY dependency of `package.json` SHALL be named in a table in `store/data-safety.md` with a one-line note on whether it sends data (none does).
+- R2. EVERY dependency of `package.json` SHALL be named in a table in `store/data-safety.md` with a one-line note on whether it sends data. The note says "None known", because the packages were not read line by line. The backup note says Android cloud backup holds the database folder only, as SECURITY section 3 does.
 
 Scenarios: SC-STORE-11a, SC-STORE-11b
 Tests: T-STORE-030, T-STORE-031
 
 ### F-STORE-12: The privacy policy page   (Part 4)
 
-- R1. `docs/privacy/index.html` SHALL state: what is stored; that it stays on the phone apart from the phone's own backup; that photos are deleted after 30 days and records after 60; that a strength score per level and building is remembered up to 180 days after the last visit; how to delete everything; the camera use; saving to and choosing from the gallery; that the app cannot browse or delete gallery photos; and the GitHub issues page as contact.
+- R1. `docs/privacy/index.html` SHALL state: what is stored; that it stays on the phone apart from the phone's own backup; that the app's own code makes no network request (no claim that iOS blocks the network); that photos are deleted after 30 days and records after 60; that a strength score per level and building is remembered up to 180 days after the last visit; how to delete everything; the camera use; saving to and choosing from the gallery; that the app cannot browse or delete gallery photos; and the GitHub issues page as contact.
 - R2. `.github/workflows/pages.yml` SHALL publish `docs/privacy` to GitHub Pages with pinned actions and the permissions `contents: read`, `pages: write` and `id-token: write` only.
 
 Scenarios: SC-STORE-12a, SC-STORE-12b

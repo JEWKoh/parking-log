@@ -74,6 +74,12 @@ Feature: Android build rules
     When the package check runs
     Then it fails
 
+  @F-STORE-06 @SC-STORE-06f
+  Scenario: Storage permission without a maximum SDK
+    Given a package with WRITE_EXTERNAL_STORAGE and no maxSdkVersion of 32
+    When the package check runs
+    Then it fails and names the permission
+
   @F-STORE-06 @SC-STORE-06e
   Scenario: Good package and size limit
     Given a good sample

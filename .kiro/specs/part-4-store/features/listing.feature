@@ -19,7 +19,7 @@ Feature: Store listing
   @F-STORE-11 @SC-STORE-11b
   Scenario: Every dependency is named
     When store/data-safety.md is read
-    Then each dependency of package.json appears in its table
+    Then each dependency of package.json appears in its table with the note "None known", and the backup note matches SECURITY section 3
 
   @F-STORE-14 @SC-STORE-14a
   Scenario: Store icons

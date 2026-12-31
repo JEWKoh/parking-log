@@ -30,7 +30,18 @@ Feature: Store workflows
   @F-STORE-09 @SC-STORE-09c
   Scenario: Release outputs
     When store-release.yml is read
-    Then it signs aab, apk and ipa, uploads three artifacts, publishes the apk and an SBOM to a release tagged with the version, and never submits to a store
+    Then it signs aab, apk and ipa, uploads three artifacts, publishes the apk and an SBOM to a draft release tagged with the version, marked as sideload only, and never submits to a store
+
+  @F-STORE-09 @SC-STORE-09e
+  Scenario: An existing release stops the run early
+    Given the release v<version> exists
+    When store-release starts
+    Then check-secrets stops before any build
+
+  @F-STORE-09 @SC-STORE-09f
+  Scenario: A re-run gets a new build number
+    When store-release.yml is read
+    Then the build number is the run number times 100 plus the run attempt
 
   @F-STORE-09 @SC-STORE-09d
   Scenario: Keys are removed

@@ -60,7 +60,7 @@ Metro starts. To run the app, make a development build with `PARKING_LOG_DEV_BUI
 | Variable | Meaning |
 |---|---|
 | `PARKING_LOG_DEV_BUILD` | Set to `1` for a local development build. The Android `INTERNET` permission is kept, because Metro needs it. Every other build blocks it. |
-| `STORE_BUILD_NUMBER` | Whole number from 1 to 2100000000 for the Android version code and the iOS build number. Default 1. CI uses the run number. The version name is the `version` in `package.json`. |
+| `STORE_BUILD_NUMBER` | Whole number from 1 to 2100000000 for the Android version code and the iOS build number. Default 1. CI uses the run number (`store-release` also adds the run attempt). The version name is the `version` in `package.json`. |
 
 ## Test
 
