@@ -375,6 +375,18 @@ describe('device-check workflow', () => {
     expect(workflow).not.toMatch(/nick-fields\/retry|wretry|retry-action|max_attempts/i);
   });
 
+  it('T-CI-020: the emulator script waits for boot and hides system error dialogs before the first maestro test', () => {
+    const script = workflow.slice(workflow.indexOf('reactivecircus/android-emulator-runner'));
+    const first = script.indexOf('maestro test');
+    expect(first).toBeGreaterThan(-1);
+    const before = script.slice(0, first);
+    expect(before).toMatch(/sys\.boot_completed/);
+    expect(before).toMatch(/cmd package list packages/);
+    expect(before).toMatch(/settings put global hide_error_dialogs 1/);
+    expect(before).toMatch(/input keyevent (?:KEYCODE_HOME|3)\b/);
+    expect(workflow).not.toContain('continue-on-error');
+  });
+
   it('T-CI-018: the device check stays optional, has no continue-on-error and keeps its screenshots', () => {
     expect(workflow).not.toContain('continue-on-error');
     expect(workflow).toMatch(/^on:\n\s+pull_request:/m);
