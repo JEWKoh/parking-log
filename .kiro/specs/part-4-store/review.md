@@ -18,7 +18,6 @@ Read: the full `git diff main` (53 files), with the skills code-review-and-quali
 - Deviation: iOS deployment target is 16.4, not 15.1, because Expo SDK 58 podspecs require 16.4 (D-50). compileSdk is 37, the React Native default.
 
 ## Noticed, not changed
-
 - `check-store-package.mjs` does not check `maxSdkVersion` of WRITE_EXTERNAL_STORAGE. `check-apk-permissions.mjs` does.
 - The iOS signing steps (keychain, manual signing overrides, export options) and the SBOM and release commands have never run and may need edits on the first run.
 - A manifest is passed once for all packages of a run, so an `.aab` is checked by the manifest of the `.apk`.
@@ -27,8 +26,8 @@ Read: the full `git diff main` (53 files), with the skills code-review-and-quali
 - "The Floor" is not defined in the repository. The page follows UIUX.md: system font, its light and dark colours, no image or script.
 
 ## Not verified
-
-Gradle, Xcode, emulator, the three new workflows, the package check on a real package, signing, the policy page in a browser, store limits of Apple and Google categories, and all nine release checks (docs/release-tests.md). No store screenshot exists.
+Run on GitHub (run 53008043254 on 2af218a): `store-check` android (package check: apk 92.9 MB, aab 63.1 MB, limits 112 MB and 76 MB; target level, 16 KB alignment, permissions and version rules passed), `store-check` ios (attempt 1 cancelled after 15 minutes with no runner, attempt 2 passed), the nine required checks and device-check. Run 52997236652 on d6f022f failed only on the old 60 MB size rule (D-53).
+Not verified: `store-release`, `pages`, iOS signing with a real profile, the SBOM and release steps, the policy page in a browser, store limits of Apple and Google categories, and all nine release checks (docs/release-tests.md). No store screenshot exists.
 
 ## Review round 2 (9 findings)
 
