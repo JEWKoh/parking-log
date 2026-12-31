@@ -3,7 +3,7 @@
 Reviewed against main with the code-review-and-quality and security-and-hardening skills, tests first.
 
 ## Earlier facts
-- 218 tests in 20 suites; traceability lists 88 requirements, 183 scenarios, 184 tests. No `skip` or `only`.
+- 225 tests in 21 suites; traceability lists 90 requirements, 190 scenarios, 191 tests. No `skip` or `only`.
 - Contract suites run the SQLite repository (node:sqlite) and the fake through the same cases.
 - Mutation checks (UNIQUE name, `query_only`, zone rule) each failed tests; `query_only` has one test (T-DB-006).
 - Earlier review: SECURITY.md "met" lines name real tests; `src/screens` listed in SPEC.md; CodeQL runs with `upload: never` (D-24).
@@ -19,6 +19,8 @@ Reviewed against main with the code-review-and-quality and security-and-hardenin
 6. Form and list details: all problems at once, level headings, capitals, Level 3A wording, home title, centred empty state (T-LEVEL-010..014, T-PARK-022..024, T-UI-008..011). Not verified: on a phone.
 7. Maestro flow rewritten from the real screens, device check runs on pull requests, not required (T-CI-012, T-CI-013, D-29). Not verified: emulator or Maestro run, Actions run.
 - Dependency review: after `npm ci` and `npm ls`, only the Expo versions of the three packages remain. The dependency-review job was not changed. Not verified: its run on GitHub.
+
+8. New app icon (K-1.13): six PNGs from scripts/make-icons.mjs, blue #2563EB backgrounds, docs/app-icon.md. Device check updates the Android command-line tools before the emulator step (avdmanager hardware-properties.ini fix). Checked locally: the six images by eye, `expo prebuild` for Android (mipmap foreground and monochrome webp, colors.xml, splash) and iOS (AppIcon light, dark, tinted). Not verified: the emulator tools fix, which can only be verified in CI (device check job); icon look on a real launcher.
 
 ## Not run here
 Gradle or APK build, the new MainActivity grep and tee steps, emulator or Maestro, app switcher on real devices, GitHub Actions. All lint, typecheck, jest, traceability and both `expo export` runs pass locally.
