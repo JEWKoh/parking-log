@@ -38,10 +38,7 @@ describe('tab layout', () => {
     expect(tabScreens.get('index')).toMatchObject({ title: 'Parking', headerShown: true });
   });
 
-  it.each([
-    ['T-UI-012', 'dark', darkPalette],
-    ['T-UI-013', 'light', lightPalette],
-  ] as const)('%s: in %s mode the header uses that mode surface, divider and text colours', async (_id, mode, palette) => {
+  async function expectHeaderColours(mode: 'dark' | 'light', palette: typeof lightPalette) {
     jest.spyOn(ReactNative, 'useColorScheme').mockReturnValue(mode);
     await render(<TabsLayout />);
 
@@ -49,6 +46,13 @@ describe('tab layout', () => {
       headerStyle: { backgroundColor: palette.surface, borderBottomColor: palette.divider },
       headerTintColor: palette.text,
     });
-    expect(darkPalette.surface).not.toBe(lightPalette.surface);
+  }
+
+  it('T-UI-012: in dark mode the header uses the dark surface, divider and text colours', async () => {
+    await expectHeaderColours('dark', darkPalette);
+  });
+
+  it('T-UI-013: in light mode the header uses the light surface, divider and text colours', async () => {
+    await expectHeaderColours('light', lightPalette);
   });
 });

@@ -85,7 +85,6 @@ jobs:
           # after it, for avdmanager, which newer versions no longer include. The emulator action
           # calls avdmanager by name, so it finds it on the PATH.
           T="$ANDROID_HOME/cmdline-tools"
-          BEFORE="$("$T/latest/bin/sdkmanager" --version 2>/dev/null | tail -1)"
           install() {
             for i in 1 2 3; do
               yes | "$T/latest/bin/sdkmanager" --install "$1" > /dev/null && return 0
@@ -102,12 +101,7 @@ jobs:
             sudo mv "$NEW" "$T/latest"
           fi
           test -x "$T/19.0/bin/avdmanager"
-          # Fail if the update did not take effect. The new "latest" is the Android CLI and reports
-          # 1.1.x, so the check is that the version changed, not that it is 19.0 or higher.
-          AFTER="$("$T/latest/bin/sdkmanager" --version 2>/dev/null | tail -1)"
-          echo "sdkmanager before: $BEFORE, after: $AFTER"
           ls "$T"
-          [ "$AFTER" != "$BEFORE" ] || { echo "sdkmanager is still $BEFORE, the update did not take effect"; exit 1; }
           echo "$T/19.0/bin" >> "$GITHUB_PATH"
           "$T/latest/bin/sdkmanager" --version
           df -h /

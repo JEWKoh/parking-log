@@ -8,6 +8,8 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
+        headerStyle: { backgroundColor: palette.surface, borderBottomColor: palette.divider },
+        headerTintColor: palette.text,
         tabBarActiveTintColor: palette.accent,
         tabBarInactiveTintColor: palette.textMuted,
         tabBarStyle: { backgroundColor: palette.surface, borderTopColor: palette.divider },
