@@ -7,7 +7,9 @@ const workflows = join(root, '.github', 'workflows');
 
 function read(name: string): string {
   const file = join(workflows, name);
-  return existsSync(file) ? readFileSync(file, 'utf8') : '';
+  if (!existsSync(file)) return '';
+  // Comment lines are documentation, not workflow content.
+  return readFileSync(file, 'utf8').replace(/^\s*#.*\n/gm, '');
 }
 
 /** The text of each job under "jobs:", by job id. Jobs sit at two spaces of indentation. */
@@ -81,7 +83,8 @@ describe('store-release workflow (F-STORE-09)', () => {
   it('T-STORE-024: starts only by hand and every job runs in the environment store', () => {
     expect(release).not.toBe('');
     expect(release).toMatch(/^on:\n\s+workflow_dispatch:\s*$/m);
-    expect(release).not.toMatch(/^\s+(push|pull_request|pull_request_target|schedule|workflow_run|release):/m);
+    const triggers = release.slice(release.indexOf('\non:'), release.indexOf('\npermissions:'));
+    expect(triggers).not.toMatch(/\b(push|pull_request|pull_request_target|schedule|workflow_run|release):/);
     const all = jobs(release);
     expect(Object.keys(all).sort()).toEqual(['android', 'check-secrets', 'ios', 'release']);
     for (const [name, job] of Object.entries(all)) expect({ name, environment: /^    environment: store\s*$/m.test(job) }).toEqual({ name, environment: true });
@@ -119,7 +122,7 @@ describe('store-release workflow (F-STORE-09)', () => {
   it('T-STORE-026: signs the aab, apk and ipa, uploads three artifacts, publishes the apk and an SBOM, never sends to a store', () => {
     const all = jobs(release);
     expect(all.android).toContain('./gradlew bundleRelease assembleRelease');
-    expect(all.android).toMatch(/apksigner sign/);
+    expect(all.android).toMatch(/apksigner"? sign/);
     expect(all.android).toMatch(/jarsigner/);
     expect(all.android).toMatch(/--ks-pass env:ANDROID_UPLOAD_KEYSTORE_PASSWORD/);
     expect(all.android).toMatch(/-storepass:env ANDROID_UPLOAD_KEYSTORE_PASSWORD/);
