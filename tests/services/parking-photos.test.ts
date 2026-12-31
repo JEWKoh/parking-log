@@ -187,6 +187,7 @@ describe('photo retention and clean-up', () => {
 
   it('T-PHOTO-060: a photo is kept on day 30 and deleted on day 31 after it was added', async () => {
     await save('2026-04-01', 'id-90.jpg');
+    moveTo('2026-04-02');
     const newest = await save('2026-04-02', 'id-91.jpg');
     moveTo(addDays('2026-04-01', PHOTO_DAYS));
     expect(await app.photos.cleanUp()).toMatchObject({ expired: 0 });
@@ -244,6 +245,7 @@ describe('photo retention and clean-up', () => {
 
   it('T-PHOTO-066: a restored database whose photo files are missing lists the records, reports each photo as not available and cleans up without error', async () => {
     const id = await save('2026-04-01', 'id-90.jpg');
+    moveTo('2026-04-02');
     await save('2026-04-02', 'id-91.jpg');
     for (const fileName of await app.store.list()) await app.store.remove(fileName);
 
