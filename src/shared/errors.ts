@@ -1,0 +1,37 @@
+export type ErrorCode =
+  | 'E_VALIDATION'
+  | 'E_DUPLICATE'
+  | 'E_IN_USE'
+  | 'E_NOT_FOUND'
+  | 'E_DB_DAMAGED';
+
+const MESSAGES: Record<ErrorCode, string> = {
+  E_VALIDATION: 'Check the details and try again.',
+  E_DUPLICATE: 'That name is already saved.',
+  E_IN_USE: 'This is used by a saved parking, so it cannot be deleted.',
+  E_NOT_FOUND: 'That item could not be found.',
+  E_DB_DAMAGED: 'The saved data looks damaged. A copy was kept. Nothing was deleted.',
+};
+
+const UNKNOWN_MESSAGE = 'Something went wrong. Nothing was changed.';
+
+/** An expected failure. The message is plain text and safe to show to the user. */
+export class AppError extends Error {
+  readonly code: ErrorCode;
+  /** building, zone, level, lot, date or name. Null when no field applies. */
+  readonly field: string | null;
+
+  constructor(code: ErrorCode, options: { field?: string; message?: string } = {}) {
+    super(options.message ?? MESSAGES[code]);
+    Object.setPrototypeOf(this, new.target.prototype);
+    this.name = 'AppError';
+    this.code = code;
+    this.field = options.field ?? null;
+  }
+}
+
+/** Plain text for any thrown value. Never contains SQL, paths or stacks. */
+export function messageForError(error: unknown): string {
+  if (error instanceof AppError) return error.message;
+  return UNKNOWN_MESSAGE;
+}

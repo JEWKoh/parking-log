@@ -3,55 +3,6 @@
  * Tests compile against these. At run time the modules do not exist yet, so the tests fail
  * with "Cannot find module". Delete each block (or this whole file) when the real module lands.
  */
-declare module '@/shared/constants' {
-  export const BUILDING_NAME_MAX: 80;
-  export const ZONE_NAME_MAX: 30;
-  export const LEVEL_MAX: 20;
-  export const LOT_MAX: 20;
-  export const RECORD_DAYS: 60;
-  export const RECENT_LEVELS: 5;
-  export const OPEN_AIR: 'OPEN_AIR';
-}
-
-declare module '@/shared/date' {
-  /** Local calendar date YYYY-MM-DD of a Date, never derived from UTC. */
-  export function toLocalDate(date: Date): string;
-  /** Adds whole days (negative allowed) to a YYYY-MM-DD date. */
-  export function addDays(date: string, days: number): string;
-  /** For example "Thu 31 Dec 2026". */
-  export function formatDisplayDate(date: string): string;
-}
-
-declare module '@/shared/errors' {
-  export type ErrorCode =
-    | 'E_VALIDATION'
-    | 'E_DUPLICATE'
-    | 'E_IN_USE'
-    | 'E_NOT_FOUND'
-    | 'E_DB_DAMAGED';
-  export class AppError extends Error {
-    readonly code: ErrorCode;
-    /** building, zone, level, lot, date or name. Null when no field applies. */
-    readonly field: string | null;
-    /** message is plain and safe to show. */
-    constructor(code: ErrorCode, options?: { field?: string; message?: string });
-  }
-  /** Plain text for any thrown value. Never contains SQL, paths or stacks. */
-  export function messageForError(error: unknown): string;
-}
-
-declare module '@/shared/db' {
-  import type { Database, DatabaseOpener, Databases, Migration } from '@/shared/db/types';
-  export * from '@/shared/db/types';
-  export const MIGRATIONS: readonly Migration[];
-  /** Runs pending migrations, each in one transaction. A failure leaves user_version and data unchanged. */
-  export function runMigrations(db: Database, migrations?: readonly Migration[]): Promise<void>;
-  /** Opens the write and read connections, sets PRAGMAs, runs quick_check and migrations. */
-  export function openDatabases(opener: DatabaseOpener): Promise<Databases>;
-  /** PRAGMA wal_checkpoint(TRUNCATE) on a write connection. */
-  export function checkpoint(db: Database): Promise<void>;
-}
-
 declare module '@/shared/fake-data' {
   declare const brand: unique symbol;
   /** One in-memory store shared by the fake building and parking repositories. */

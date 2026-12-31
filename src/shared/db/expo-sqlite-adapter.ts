@@ -1,0 +1,79 @@
+import * as SQLite from 'expo-sqlite';
+
+import type {
+  ConnectionRole,
+  Database,
+  DatabaseOpener,
+  SqlParams,
+  SqlRow,
+} from '@/shared/db/types';
+
+export const DATABASE_NAME = 'parking-log.db';
+const DAMAGED_COPY_NAME = 'parking-log-damaged-copy.db';
+
+function bind(params: SqlParams | undefined): SQLite.SQLiteBindParams {
+  return params ? [...params] : [];
+}
+
+/** The only place that talks to expo-sqlite. */
+function wrap(native: SQLite.SQLiteDatabase): Database {
+  // Transactions are queued one after another, because a connection has one transaction state.
+  let queue: Promise<unknown> = Promise.resolve();
+  return {
+    async run(sql, params) {
+      const result = await native.runAsync(sql, bind(params));
+      return { changes: result.changes };
+    },
+    async getAll(sql, params) {
+      return native.getAllAsync<SqlRow>(sql, bind(params));
+    },
+    async getFirst(sql, params) {
+      return (await native.getFirstAsync<SqlRow>(sql, bind(params))) ?? null;
+    },
+    execBatch(sql) {
+      return native.execAsync(sql);
+    },
+    transaction<T>(work: () => Promise<T>): Promise<T> {
+      const result = queue.then(async () => {
+        await native.execAsync('BEGIN IMMEDIATE');
+        try {
+          const value = await work();
+          await native.execAsync('COMMIT');
+          return value;
+        } catch (error) {
+          await native.execAsync('ROLLBACK').catch(() => undefined);
+          throw error;
+        }
+      });
+      queue = result.catch(() => undefined);
+      return result;
+    },
+    close() {
+      return native.closeAsync();
+    },
+  };
+}
+
+export function createExpoSqliteOpener(): DatabaseOpener {
+  return {
+    async open(_role: ConnectionRole) {
+      const native = await SQLite.openDatabaseAsync(DATABASE_NAME, { useNewConnection: true });
+      return wrap(native);
+    },
+    async keepCopyOfDamagedFile() {
+      // A page-by-page copy beside the original. The original is not changed or removed.
+      let source: SQLite.SQLiteDatabase | null = null;
+      let target: SQLite.SQLiteDatabase | null = null;
+      try {
+        source = await SQLite.openDatabaseAsync(DATABASE_NAME, { useNewConnection: true });
+        target = await SQLite.openDatabaseAsync(DAMAGED_COPY_NAME, { useNewConnection: true });
+        await SQLite.backupDatabaseAsync({ sourceDatabase: source, destDatabase: target });
+      } catch {
+        // The copy is best effort. The damaged file stays where it is either way.
+      } finally {
+        await target?.closeAsync().catch(() => undefined);
+        await source?.closeAsync().catch(() => undefined);
+      }
+    },
+  };
+}
