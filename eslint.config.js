@@ -6,6 +6,8 @@ module.exports = defineConfig([
   expoConfig,
   globalIgnores(['dist/*', '.expo/*', '.kiro/skills/*', 'android/*', 'ios/*']),
   {
+    // TypeScript files only: the plugin is defined for them, and src/shared/photo-folder.js is plain JavaScript.
+    files: ['**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/ban-ts-comment': 'error',

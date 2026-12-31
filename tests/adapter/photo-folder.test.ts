@@ -1,5 +1,5 @@
 /**
- * The name of the photo folder is written once, in src/shared/photo-folder.ts (F-FIX-02). Here the
+ * The name of the photo folder is written once, in src/shared/photo-folder.js (F-FIX-02). Here the
  * constant is replaced by another value: the photos adapter and the config plugin must both follow it.
  */
 jest.mock('@/shared/photo-folder', () => ({ PHOTO_FOLDER: 'moved-photos' }));
@@ -41,9 +41,9 @@ describe('one photo folder name', () => {
   });
 
   it('T-FIX-005: the name is written once, in a file with no imports, and the other files import it', () => {
-    const constant = readFileSync(join(root, 'src/shared/photo-folder.ts'), 'utf8');
-    expect(constant).not.toMatch(/^\s*import\s/m);
-    expect(constant.match(/export const PHOTO_FOLDER = 'photos';/g)).toHaveLength(1);
+    const constant = readFileSync(join(root, 'src/shared/photo-folder.js'), 'utf8');
+    expect(constant).not.toMatch(/^\s*import\s|\brequire\(/m);
+    expect(constant.match(/module\.exports = \{ PHOTO_FOLDER: 'photos' \};/g)).toHaveLength(1);
 
     for (const file of ['src/features/photos/adapters.ts', 'plugins/android-security.ts']) {
       const source = readFileSync(join(root, file), 'utf8');
