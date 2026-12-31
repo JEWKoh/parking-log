@@ -92,6 +92,7 @@ SPEC.md UIUX.md DECISIONS.md SECURITY.md   design documents
 - A record is a note you made. The app cannot tell whether a spot is allowed, and a record is not proof of anything.
 - Android is the main target. iOS is bundled in CI but is not released and has not been tested on a device.
 - The automated checks run in Node. The app has not been run on an emulator or a phone as part of them.
+- The GitHub Actions workflows (`.github/workflows`) and the Maestro flow (`.maestro`) are written but have not been run yet.
 - Records are not deleted automatically yet.
 - Names are matched ignoring case for the letters A to Z only, so "É" and "é" count as different names.
 - The phone's own backup may hold an older copy of your records. "Delete all my data" does not reach it, and the phone's next backup replaces it.

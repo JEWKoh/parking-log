@@ -116,3 +116,8 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Decided: `tests/setup/timezone.cjs` sets `TZ` before the workers start; a test of a zone behind UTC runs in a child Node process.
 - Options: set `TZ` inside a test; set it once for the run; a time library mock.
 - Why: Jest copies `process.env` per test file, so a change inside a test never reaches Node's time zone (correctness).
+
+### D-24: CI holds no write permission, CodeQL results stay an artifact
+- Decided: every workflow has `contents: read` only; CodeQL runs with `upload: never` and keeps the SARIF file as an artifact.
+- Options: grant `security-events: write` and upload to code scanning; read-only with an artifact; skip CodeQL.
+- Why: a read-only token limits what a hostile dependency or action can do, and one test (T-CI-001) can then reject any `write` (security).
