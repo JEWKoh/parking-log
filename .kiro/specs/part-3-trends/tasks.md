@@ -38,7 +38,7 @@ Depends on: Batch 3.2
 | Task | Commit type | Description | F-IDs | T-IDs |
 |---|---|---|---|---|
 | K-3.3.1 | fix | Clear the camera-open mark when getPendingResultAsync throws | F-FIX-01 | T-FIX-001, 002 |
-| K-3.3.2 | fix | One photo folder name (`src/shared/photo-folder.ts`) for the adapter and the plugin | F-FIX-02 | T-FIX-003..005 |
+| K-3.3.2 | fix | One photo folder name (`src/shared/photo-folder.ts`, moved to `.js` in K-3.7.3) for the adapter and the plugin | F-FIX-02 | T-FIX-003..005 |
 | K-3.3.3 | feat | Constants, `formatShortDate`, migration 3, fake data memory | F-TREND-02, F-DB-16..18 | T-DB-040..046, T-TREND-011 |
 | K-3.3.4 | feat | Trends rules: scoring, dots, order, trend, ranges, bars, rankings | F-SCORE-01..05, F-TREND-02..05 | T-SCORE-001..019, T-TREND-003..006, 008..014 |
 | K-3.3.5 | feat | Trends rows, readers (SQLite and fake), service, lint rule `trends-stay-read-only` | F-DB-19, F-TREND-06..07, F-CHIP-01, NF-ARC-04, NF-SEC-21 | T-DB-047, T-TREND-007, 015..020, T-CHIP-001, 002, T-ARC-010, 011, 013, T-SEC-050, 051 |
@@ -96,3 +96,14 @@ Status: done. K-3.6.1 to K-3.6.8 are documents. K-3.6.9 to K-3.6.16 are the desi
 | K-3.6.14 | fix | F5: text field size from `type.body.fontSize` (Part 1 component) | NF-UI-04 | T-UI-014 |
 | K-3.6.15 | docs | review.md Design check table and the PR text; F3, F6, F7, F8 listed, not built | - | - |
 | K-3.6.16 | docs | Final read of Part 3 requirements, design, tasks and feature file against SPEC.md and code | - | - |
+
+## Batch 3.7: Config plugin loads under Expo      Services touched: shared, config plugin, tests, docs
+
+Covers: F-FIX-02 R3 (CI on PR #12 failed: `expo export` and `expo prebuild` could not resolve `../src/shared/photo-folder` from the plugin, because Expo loads plugins as plain Node and does not read `.ts` imports)
+Depends on: Batch 3.6
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-3.7.1 | docs | Rules first: `photo-folder` is a CommonJS `.js` file with a `.d.ts`; F-FIX-02 R3, SC-FIX-02d, D-42, SPEC 5, design.md | F-FIX-02 | - |
+| K-3.7.2 | test | Failing test: the plugin loads in a plain Node child process | F-FIX-02 | T-FIX-006 |
+| K-3.7.3 | fix | Move `PHOTO_FOLDER` to `src/shared/photo-folder.js` with `photo-folder.d.ts` | F-FIX-02 | T-FIX-005, T-FIX-006 |

@@ -207,7 +207,7 @@ All data stays in one SQLite file under the app's private storage (`files/SQLite
 ### 5.5 Start of Part 3: two fixes
 
 - `recoverPending` of the camera port clears the camera-open mark also when `ImagePicker.getPendingResultAsync` throws. Each fix has a test.
-- The name of the photo folder is written once, as `PHOTO_FOLDER` in `src/shared/photo-folder.ts`, a file with no imports. The photos adapter (`photoDirectory`) and `plugins/android-security.ts` (the backup rule path) both import it. A test changes the value and checks that both follow.
+- The name of the photo folder is written once, as `PHOTO_FOLDER` in `src/shared/photo-folder.js`, a plain CommonJS file with no imports and a `photo-folder.d.ts` beside it for the types. Expo loads config plugins as plain Node and cannot read a `.ts` file from a plugin, so the shared file is `.js`. The photos adapter (`photoDirectory`) and `plugins/android-security.ts` (the backup rule path) both import it. A test changes the value and checks that both follow. A second test loads the plugin in a plain Node process, as `expo prebuild` does.
 
 ## 6. Security and privacy
 

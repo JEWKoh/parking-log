@@ -367,8 +367,9 @@ Tests: T-FIX-001, T-FIX-002
 
 ### F-FIX-02: The photo folder name is written once   (Part 3)
 
-- R1. THE name SHALL be PHOTO_FOLDER in `src/shared/photo-folder.ts`, a file with no imports, used by photoDirectory and by plugins/android-security.ts.
+- R1. THE name SHALL be PHOTO_FOLDER in `src/shared/photo-folder.js`, a CommonJS file with no imports (typed by `photo-folder.d.ts`), used by photoDirectory and by plugins/android-security.ts.
 - R2. NEITHER of those files SHALL hold the literal name.
+- R3. THE plugin SHALL load in a plain Node process, as `expo prebuild` and `expo export` load it, with no TypeScript transform for its imports.
 
-Scenarios: SC-FIX-02a, SC-FIX-02b, SC-FIX-02c
-Tests: T-FIX-003, T-FIX-004, T-FIX-005
+Scenarios: SC-FIX-02a, SC-FIX-02b, SC-FIX-02c, SC-FIX-02d
+Tests: T-FIX-003, T-FIX-004, T-FIX-005, T-FIX-006

@@ -214,8 +214,8 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Why: SPEC 6.2 and 8.1 ask for read-only access for read-only code. Two small interfaces are what the service needs and each has two implementations.
 
 ### D-42: The photo folder name is one constant in a file with no imports
-- Decided: `PHOTO_FOLDER` ('photos') lives in `src/shared/photo-folder.ts`, which imports nothing. The photos adapter and `plugins/android-security.ts` import it. Tests mock the module with another value and check that the photo directory and the backup rules follow, and that neither file holds the literal.
-- Options: only a test that two literals match; export the folder from the adapter (the plugin would load Expo packages while the config is read).
+- Decided: `PHOTO_FOLDER` ('photos') lives in `src/shared/photo-folder.js` (CommonJS, imports nothing) with a `photo-folder.d.ts` for the types. Expo loads config plugins as plain Node and a `.ts` import from a plugin fails (CI run on PR #12). The photos adapter and `plugins/android-security.ts` import it. Tests mock the module with another value and check that the photo directory and the backup rules follow, and that neither file holds the literal.
+- Options: a `.ts` file (fails under the Expo config loader); a JSON file (changes the import and the mocked path in the tests); only a test that two literals match; export the folder from the adapter (the plugin would load Expo packages while the config is read).
 - Why: one source cannot drift, and a file with no imports loads under the Expo config loader. The test would still catch a future second copy.
 
 ### D-43: Trends screen choices: ranges from one list, cards from memory, no chart library

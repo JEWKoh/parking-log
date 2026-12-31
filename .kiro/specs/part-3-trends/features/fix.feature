@@ -27,3 +27,8 @@ Feature: Fixes at the start of Part 3
   Scenario: One place
     Then the constant file has no import and one definition
     And the adapter and the plugin import it and hold no literal
+
+  @F-FIX-02 @SC-FIX-02d
+  Scenario: The plugin loads under plain Node
+    When the plugin is required in a plain Node process
+    Then it loads and its backup rule includes the photo folder

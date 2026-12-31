@@ -23,7 +23,7 @@ Contracts, limits, constants, SQL and security rules live in SPEC.md (sections 4
 | src/features/trends/hooks.ts | `useTrendsOverview(days)`, `useUsualLevels()`, `useChips(buildingId)` |
 | src/features/trends/index.ts | Types, `applyVisit`, `dotsOf`, `rankScores`, `trendOf`, `usualLevels`, `summarize`, `createTrendsService`, both readers, the hooks |
 | src/features/parking/expiry-service.ts, expiry-sqlite.ts, expiry-fake.ts | `createExpiryService`, `createSqliteExpiryRepository({ write })`, `createFakeExpiryRepository(data)`; exported by `parking/index.ts` with the types of section 4 |
-| src/shared/photo-folder.ts | `export const PHOTO_FOLDER = 'photos';` and no import |
+| src/shared/photo-folder.js, photo-folder.d.ts | `module.exports = { PHOTO_FOLDER: 'photos' };` and no import; the `.d.ts` declares `export const PHOTO_FOLDER: string;` |
 | src/shared/constants.ts | `DECAY`, `FORGET_BELOW`, `MAX_SCORE`, `TOP_LEVELS`, `TOP_BUILDINGS`, `RANGE_DAYS`, `TREND_DAYS`, `MEMORY_DAYS` |
 | src/shared/date.ts | `formatShortDate("2026-05-18")` returns `18 May` |
 | src/shared/fake-data.ts | `FakeData.memory: { id, buildingId, zoneId, level, score, lastOn }[]` |
@@ -127,7 +127,7 @@ The parking list adds the footer `Records are kept for 60 days.` (caption type, 
 ## 8. The two fixes of SPEC 5.5
 
 - `createCameraPort(mark).recoverPending`: the `catch` calls `mark.clear()` before it returns `[]`.
-- `src/shared/photo-folder.ts` holds `PHOTO_FOLDER`. `photoDirectory()` is `new Directory(Paths.document, PHOTO_FOLDER).uri` and the plugin writes `path="${PHOTO_FOLDER}"` in the device-transfer rule. The plugin imports it by a relative path. The Expo config loader can read it because the file has no import.
+- `src/shared/photo-folder.js` holds `PHOTO_FOLDER`. `photoDirectory()` is `new Directory(Paths.document, PHOTO_FOLDER).uri` and the plugin writes `path="${PHOTO_FOLDER}"` in the device-transfer rule. The plugin imports it by a relative path. The Expo config loader runs plugins as plain Node and does not resolve `.ts` files, so the file is CommonJS `.js` with no import; `photo-folder.d.ts` gives TypeScript the type. T-FIX-006 loads the plugin in a child Node process.
 
 ## 9. Test map
 
@@ -141,7 +141,7 @@ The parking list adds the footer `Records are kept for 60 days.` (caption type, 
 | tests/contract/trends-migration.test.ts | T-DB-040..047 | node:sqlite |
 | tests/contract/trends-security.test.ts | T-SEC-050..054 | SQLite and fake |
 | tests/config/trends-config.test.ts | T-SEC-055 | config and package.json |
-| tests/adapter/camera-mark.test.ts, photo-folder.test.ts | T-FIX-001..005 | mocked Expo packages |
+| tests/adapter/camera-mark.test.ts, photo-folder.test.ts | T-FIX-001..006 | mocked Expo packages |
 | tests/lint/trends-rules.test.ts | T-ARC-010, 013 | ESLint |
 | tests/scripts/trends-flow.test.ts | T-CI-030 | .maestro/main-flow.yaml |
 | tests/screens/trends-tab.test.tsx, trends.test.tsx | T-TREND-001, 002, 021..029, T-UI-020..024 | fake services |
