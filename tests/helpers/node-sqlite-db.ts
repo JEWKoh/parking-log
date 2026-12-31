@@ -81,6 +81,19 @@ export function createNodeSqliteOpener(path: string): NodeSqliteOpener {
       opener.copies += 1;
       return Promise.resolve(true);
     },
+    damagedCopyExists() {
+      return Promise.resolve(existsSync(opener.copyPath));
+    },
+    removeDatabase() {
+      for (const file of [path, `${path}-wal`, `${path}-shm`]) rmSync(file, { force: true });
+      return Promise.resolve();
+    },
+    removeDamagedCopy() {
+      for (const file of [opener.copyPath, `${opener.copyPath}-wal`, `${opener.copyPath}-shm`]) {
+        rmSync(file, { force: true });
+      }
+      return Promise.resolve();
+    },
   };
   return opener;
 }

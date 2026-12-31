@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
-import { MIGRATIONS, openDatabases, runMigrations } from '@/shared/db';
+import { MIGRATIONS, openDatabases, runMigrations, startAgain } from '@/shared/db';
 import type { ConnectionRole, Database, DatabaseOpener } from '@/shared/db/types';
 
 import {
@@ -275,6 +275,9 @@ describe('opening failures', () => {
         return tracked;
       },
       keepCopyOfDamagedFile: () => inner.keepCopyOfDamagedFile(),
+      damagedCopyExists: () => inner.damagedCopyExists(),
+      removeDatabase: () => inner.removeDatabase(),
+      removeDamagedCopy: () => inner.removeDamagedCopy(),
     };
     return { opener, closed, opened };
   }
@@ -299,7 +302,7 @@ describe('opening failures', () => {
     try {
       const inner = createNodeSqliteOpener(temp.path);
       await damagedFile(temp.path, inner);
-      const opener: DatabaseOpener = { open: (role) => inner.open(role), keepCopyOfDamagedFile: () => Promise.resolve(false) };
+      const opener: DatabaseOpener = { ...inner, open: (role) => inner.open(role), keepCopyOfDamagedFile: () => Promise.resolve(false) };
       const error = await openDatabases(opener).catch((caught: unknown) => caught);
       expect(error).toMatchObject({ code: 'E_DB_DAMAGED' });
       const message = (error as Error).message;
@@ -332,6 +335,113 @@ describe('opening failures', () => {
       await expect(openDatabases(opener)).rejects.toThrow('refused');
       expect(opened).toHaveLength(1);
       expect(closed).toEqual(opened);
+    } finally {
+      temp.remove();
+    }
+  });
+
+  /** Writes the copy and its -wal and -shm files, so a test can see what is removed. */
+  function writeCopyFiles(opener: { copyPath: string }, text = 'EARLIER COPY'): string[] {
+    const files = [opener.copyPath, `${opener.copyPath}-wal`, `${opener.copyPath}-shm`];
+    for (const file of files) writeFileSync(file, text);
+    return files;
+  }
+
+  it('T-DB-016: an existing damaged copy is not replaced on a later launch', async () => {
+    const temp = makeTempDatabasePath();
+    try {
+      const inner = createNodeSqliteOpener(temp.path);
+      await damagedFile(temp.path, inner);
+      writeFileSync(inner.copyPath, 'EARLIER COPY');
+      await expect(openDatabases(inner)).rejects.toMatchObject({ code: 'E_DB_DAMAGED' });
+      expect(inner.copies).toBe(0);
+      expect(readFileSync(inner.copyPath, 'utf8')).toBe('EARLIER COPY');
+    } finally {
+      temp.remove();
+    }
+  });
+
+  it('T-DB-017: Start again removes the damaged file and its copy and a new empty database opens', async () => {
+    const temp = makeTempDatabasePath();
+    try {
+      const inner = createNodeSqliteOpener(temp.path);
+      await damagedFile(temp.path, inner);
+      await expect(openDatabases(inner)).rejects.toMatchObject({ code: 'E_DB_DAMAGED' });
+      const sidecars = [`${temp.path}-wal`, `${temp.path}-shm`];
+      for (const file of sidecars) writeFileSync(file, 'old');
+      expect(existsSync(inner.copyPath)).toBe(true);
+
+      await startAgain(inner);
+
+      for (const file of [temp.path, ...sidecars, inner.copyPath]) expect(existsSync(file)).toBe(false);
+      const fresh = await openDatabases(inner);
+      try {
+        const rows = await fresh.write.getAll('SELECT id FROM building');
+        expect(rows).toEqual([]);
+      } finally {
+        await fresh.close();
+      }
+    } finally {
+      temp.remove();
+    }
+  });
+
+  it('T-DB-018: when the damaged file cannot be removed Start again reports it and keeps the copy', async () => {
+    const temp = makeTempDatabasePath();
+    try {
+      const inner = createNodeSqliteOpener(temp.path);
+      await damagedFile(temp.path, inner);
+      await expect(openDatabases(inner)).rejects.toMatchObject({ code: 'E_DB_DAMAGED' });
+      const before = readFileSync(temp.path);
+      const opener: DatabaseOpener = { ...inner, removeDatabase: () => Promise.reject(new Error('locked')) };
+
+      await expect(startAgain(opener)).rejects.toMatchObject({
+        name: 'AppError',
+        message: expect.stringMatching(/could not be removed/i),
+      });
+      expect(readFileSync(temp.path).equals(before)).toBe(true);
+      expect(existsSync(inner.copyPath)).toBe(true);
+    } finally {
+      temp.remove();
+    }
+  });
+
+  it('T-DB-023: opening again after a failure that is not damage removes and changes no file', async () => {
+    const temp = makeTempDatabasePath();
+    try {
+      const inner = createNodeSqliteOpener(temp.path);
+      const first = await openDatabases(inner);
+      await addBuilding(first.write, 'b-1', 'Mall One');
+      await first.close();
+      const copyFiles = writeCopyFiles(inner);
+      const before = readFileSync(temp.path);
+
+      let failures = 1;
+      const removals = { database: jest.fn(), copy: jest.fn() };
+      const opener: DatabaseOpener = {
+        ...inner,
+        open(role) {
+          if (failures > 0) {
+            failures -= 1;
+            return Promise.reject(new Error('disk full'));
+          }
+          return inner.open(role);
+        },
+        removeDatabase: () => (removals.database(), inner.removeDatabase()),
+        removeDamagedCopy: () => (removals.copy(), inner.removeDamagedCopy()),
+      };
+
+      await expect(openDatabases(opener)).rejects.toThrow('disk full');
+      expect(readFileSync(temp.path).equals(before)).toBe(true);
+      const again = await openDatabases(opener);
+      try {
+        expect(await again.write.getAll('SELECT name FROM building')).toEqual([{ name: 'Mall One' }]);
+      } finally {
+        await again.close();
+      }
+      expect(removals.database).not.toHaveBeenCalled();
+      expect(removals.copy).not.toHaveBeenCalled();
+      for (const file of copyFiles) expect(readFileSync(file, 'utf8')).toBe('EARLIER COPY');
     } finally {
       temp.remove();
     }
