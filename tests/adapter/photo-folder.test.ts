@@ -18,7 +18,9 @@ jest.mock('expo-image-picker', () => ({}), {});
 jest.mock('expo-image-manipulator', () => ({ ImageManipulator: {}, SaveFormat: {} }), {});
 jest.mock('expo-media-library/legacy', () => ({}), {});
 
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { photoDirectory } from '@/features/photos/adapters';
@@ -49,4 +51,17 @@ describe('one photo folder name', () => {
       expect({ file, literal: /['"`]photos['"`]/.test(source) }).toEqual({ file, literal: false });
     }
   });
+
+  it('T-FIX-006: Expo loads the config plugin as plain Node, which cannot read a .ts import', () => {
+    // jest transpiles TypeScript, so the other tests cannot see this. The Expo CLI loads app.config.ts and
+    // the plugin the way `expo prebuild` and `expo export` do. It reads the config only and needs no network.
+    const home = mkdtempSync(join(tmpdir(), 'parking-log-expo-'));
+    const output = execFileSync(join(root, 'node_modules/.bin/expo'), ['config', '--type', 'prebuild', '--json'], {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, EXPO_NO_TELEMETRY: '1', CI: '1', HOME: home, USERPROFILE: home },
+    });
+    const config = JSON.parse(output.slice(output.indexOf('{'))) as { android?: unknown };
+    expect(config.android).toBeDefined();
+  }, 60000);
 });
