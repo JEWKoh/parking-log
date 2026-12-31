@@ -96,6 +96,15 @@ describe('Android and iOS config', () => {
     expect(JSON.stringify(config.plugins)).toContain('android-security');
   });
 
+  it('T-SEC-024: VIBRATE and WRITE_EXTERNAL_STORAGE are blocked for release and development builds', () => {
+    for (const devBuild of [false, true]) {
+      const blocked = build(devBuild).android?.blockedPermissions ?? [];
+      expect(blocked).toContain('android.permission.VIBRATE');
+      expect(blocked).toContain('android.permission.WRITE_EXTERNAL_STORAGE');
+      expect(build(devBuild).android?.permissions ?? []).toEqual([]);
+    }
+  });
+
   it('T-SEC-014: INTERNET is blocked for a release build and allowed for a development build', () => {
     expect(build(false).android?.blockedPermissions).toContain('android.permission.INTERNET');
     expect(build(true).android?.blockedPermissions ?? []).not.toContain('android.permission.INTERNET');
