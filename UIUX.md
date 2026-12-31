@@ -103,7 +103,7 @@ Every component has the states below. Tests use hard data (an 80-character name,
 |---|---|---|---|---|---|
 | Parking list | One sentence centred above "Add parking"; header "Parking" | Plain row skeletons without motion | "Could not load your parkings." with a Try again button | Rows grouped by month | Building name wraps up to 2 lines then ends with an ellipsis; row grows with text size |
 | Building list sheet | "Type a name to add your first building." | Skeleton rows | Plain message with retry | Home row on top, buildings, filter box | Names wrap to 2 lines |
-| Zone list sheet | "Add zone" row only | Skeleton rows | Plain message with retry | Zones then "Add zone" | Names wrap |
+| Zone list sheet | "Add zone" row only | Skeleton rows | Plain message with retry | Zones then "Add zone". "Delete" asks first: "Delete <name>?", "This cannot be undone." | Names wrap |
 | Level dropdown | Placeholder text "Choose level" with visible label "Level" | n/a (local list) | Message beside the field | Selected value, A or B choice for 1 to 21 on one line (none, A, B share the width, 390 dp, normal text). The list has small group headings: Used here (only when used levels exist), Open air, Basement, Levels, Other | Other text up to 20 characters wraps |
 | Lot field | Visible label "Lot number" | n/a | "Enter the lot number" beside the field with an error icon | Typed text | 20 characters fit; stacks below level at large text |
 | Date row | Today | n/a | Message beside the date | Date with previous and next buttons; next disabled on today | Date text wraps below the buttons at large text |
@@ -175,13 +175,15 @@ Source: the ui-ux-pro-max search (skill C) could not be run for Part 3 because i
 
 ### 9.1 Layout of the Trends tab
 
+The tab bar shows the two names only, in the `label` type, centred, with no icon and no empty icon space.
+
 One scrolling screen on `background`, 16 dp side padding, safe areas respected, header "Trends". From the top:
 
 1. The range switch: two radio buttons "4 weeks" and "8 weeks" side by side (they stack at large text), each at least 48 dp high, the selected one filled with `accent` and a check mark. Default 4 weeks.
 2. Two figures on one row (stacked at large text): "Total parkings" and "Different buildings", the number in `title` type and the label in `caption`.
-3. The week chart: one bar per 7-day block, oldest at the left, the last block ends today. Each bar is a column with the count above it (label type) and the start date under it ("18 May", caption). Bar height is count divided by the largest count times `barMaxHeight`, never below `barMinHeight`. A bar has a flat foot on the shared baseline and rounded top corners only (`radiusSmall`). Every count and figure on the tab uses tabular digits, so a number keeps its width when the range changes. 4 bars share the width; 8 bars share it too, and at large text the chart scrolls sideways rather than wrapping a number. Each bar is one accessible element: "Week from Mon 18 May 2026, 3 parkings". The chart has no axis lines and no animation.
-4. "Most used buildings" (heading type): up to 5 rows, each with the building name (wraps to 2 lines, then ellipsis), the count at the end, a Home icon for the Home building, and a proportional meter under the name (`meterHeight`, `accent` on `divider`). Row label "Mall One, 12 parkings" and ", Home" when it is Home.
-5. "Where you usually park" (heading type): one card (`surface`, radius, 12 dp padding) per building, Home first. The card title is the building name (wraps). Each line is a row of at least 48 dp: the level text with the zone ("Green Zone, B2", wraps), five dots (filled `dotOn`, empty `dotOff` outline), then the trend arrow and the word "Up", "Down" or "Same". The arrow is drawn with plain views like the other icons. A line with no trend shows no arrow and no word. Each line is one accessible element: "Green Zone, B2, strength 4 of 5, trend up" (no trend part when there is none). Fewer than 3 levels give fewer lines. No lot numbers anywhere.
+3. The week chart: one bar per 7-day block, oldest at the left, the last block ends today. Each bar is a column with the count above it (label type) and the start date under it ("18 May", caption). Bar height is count divided by the largest count times `barMaxHeight`, never below `barMinHeight`. A bar has a flat foot on the shared baseline and rounded top corners only (`radiusSmall`). Every count and figure on the tab uses tabular digits, so a number keeps its width when the range changes. 4 bars share the width. 8 bars share it too, from 320 dp at normal text size: a column is at least `barNarrowWidth` (28 dp, grows with the text size) and its date stands on two lines, the day above the month. When large text makes the chart wider than the screen it scrolls sideways and opens at the newest week. The bar of a week with no parking is a `barMinHeight` line in `divider`. Each bar is one accessible element: "Week from Mon 18 May 2026, 3 parkings". The chart has no axis lines and no animation.
+4. "Most used buildings" (heading type): up to 5 rows, each with the building name (wraps, never cut), the count at the end, a Home icon for the Home building, and a proportional meter under the name (`meterHeight`, `accent` on `divider`). Row label "Mall One, 12 parkings" and ", Home" when it is Home.
+5. "Where you usually park" (heading type): one card (`surface`, radius, 12 dp padding) per building, Home first. The card title is the building name (wraps). Each line is a row of at least 48 dp: the level text with the zone ("Green Zone, B2", wraps), five dots (filled `dotOn`, empty `dotOff` outline), then the trend arrow and the word "Up", "Down" or "Same" in a column of at least `trendWidth`, so the dots of all lines stand under each other. The content is centred in the row. The arrow is drawn with plain views like the other icons. A line with no trend shows no arrow and no word. Each line is one accessible element: "Green Zone, B2, strength 4 of 5, trend up" (no trend part when there is none). Fewer than 3 levels give fewer lines. No lot numbers anywhere.
 6. Nothing else. No chart legend, no tooltips.
 
 Meaning is never colour alone: trend has an arrow and a word, strength has dots and a spoken label, Home has an icon and a word in the label.
@@ -195,7 +197,7 @@ Meaning is never colour alone: trend has an arrow and a word, strength has dots 
 | Empty range | The switch, then "No parkings in the last 4 weeks." (or 8). Figures, chart and building list are hidden. Cards still show when a building has a memory. With no cards, nothing else shows |
 | Filled | As in 9.1 |
 | One item | One bar with the others at 0, one building row, one card with one line |
-| Long content | An 80-character building name wraps to 2 lines in rows and fully in a card title. Level texts of 20 characters wrap. Font scale 2 stacks the figures and the switch and scrolls the chart sideways. At 320 dp nothing is cut off |
+| Long content | An 80-character building name wraps fully in rows and in a card title. Level texts of 20 characters wrap. Font scale 2 stacks the figures and the switch and scrolls the chart sideways. At 320 dp nothing is cut off |
 
 ### 9.3 Chips on the form
 

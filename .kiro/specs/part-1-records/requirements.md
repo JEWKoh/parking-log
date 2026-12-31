@@ -98,9 +98,10 @@ Tests: T-ZONE-007, T-ZONE-008
 
 - R1. WHEN the user deletes a zone that no parking uses THE system SHALL remove it.
 - R2. IF any parking uses the zone THEN THE system SHALL refuse the delete, returning E_IN_USE, and the screen SHALL explain why.
+- R3. WHEN the user presses delete on a zone THE screen SHALL ask for confirmation, and cancelling SHALL keep the zone.
 
-Scenarios: SC-ZONE-04a, SC-ZONE-04b, SC-ZONE-04c
-Tests: T-ZONE-009, T-ZONE-010, T-ZONE-011
+Scenarios: SC-ZONE-04a, SC-ZONE-04b, SC-ZONE-04c, SC-ZONE-04d
+Tests: T-ZONE-009, T-ZONE-010, T-ZONE-011, T-ZONE-019
 
 ### F-ZONE-05: Zone is required only for buildings with zones   (Part 1)
 

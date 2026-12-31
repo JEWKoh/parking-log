@@ -114,6 +114,16 @@ Tests: T-UI-020, T-UI-021, T-UI-022
 Scenarios: SC-UI-12a, SC-UI-12b
 Tests: T-UI-023, T-UI-024
 
+### NF-UI-13: The week chart fits and the tab names are readable   (Part 3, added in review)
+
+- R1. AT normal text size THE 8 bars SHALL fit a screen of 320 dp or wider without scrolling, each with its count, day and month.
+- R2. WHEN large text makes the chart wider than the screen THE chart SHALL open at the newest week.
+- R3. THE tab names SHALL use the `label` type, centred, with no empty icon space.
+- R4. THE bar of a week with no parking SHALL use the `divider` colour, all other bars `accent`.
+
+Scenarios: SC-UI-13a, SC-UI-13b, SC-UI-13c, SC-UI-13d
+Tests: T-UI-025, T-UI-026, T-UI-027, T-UI-028
+
 ## Strength and trend
 
 ### F-SCORE-01: One pure scoring function   (Part 3)
@@ -200,11 +210,11 @@ Tests: T-EXP-008, T-EXP-009
 
 ### F-EXP-06: Memory is kept for 180 days   (Part 3)
 
-- R1. THE memory of a building SHALL be deleted when its last visit was more than MEMORY_DAYS ago: the newest last date of the building is before today minus 180. Day 180 stays, day 181 goes, for the whole building.
+- R1. THE memory of a building SHALL be deleted when its last visit was more than MEMORY_DAYS ago: the newest last date of its memory and the date of its newest saved record are both before today minus 180. Day 180 stays, day 181 goes, for the whole building.
 - R2. WHEN a building is deleted THE system SHALL delete its memory.
 
-Scenarios: SC-EXP-06a, SC-EXP-06b
-Tests: T-EXP-010, T-EXP-011
+Scenarios: SC-EXP-06a, SC-EXP-06b, SC-EXP-06c
+Tests: T-EXP-010, T-EXP-011, T-EXP-020
 
 ### F-EXP-07: Photo files of expired records   (Part 3)
 

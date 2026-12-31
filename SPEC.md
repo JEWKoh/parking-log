@@ -196,7 +196,7 @@ Record retention (Part 3):
 - One quiet line at the end of the parking list: "Records are kept for 60 days."
 - When a record expires, apply it to stored memory and delete it in the same transaction, oldest first. A record expires when its date is before today minus 60 days, so a record on day 60 stays and one on day 61 goes. A failed clean-up changes nothing.
 - Delete the photo files of the removed records after the database change (database first, then files). A missing file never crashes.
-- Delete a building's stored memory when its last visit was more than 180 days ago (the newest `last_on` of the building is before today minus 180), or when the building is deleted (cascade). "Delete all my data" removes the memory as well.
+- Delete a building's stored memory when its last visit was more than 180 days ago (both the newest `last_on` and the newest saved record of the building are before today minus 180), or when the building is deleted (cascade). "Delete all my data" removes the memory as well.
 - After the clean-up run `wal_checkpoint(TRUNCATE)` on the write connection (`secure_delete` is ON), so no expired text stays in the database file or the -wal file.
 - Stored memory holds only visits whose records expired. A card or a chip starts from it and applies the building's remaining records in memory, never saved. Editing or deleting a record changes the card at once.
 
@@ -426,7 +426,7 @@ Two tabs, "Parking" and "Trends", plus one add/edit screen. The Trends tab was a
 - **Building dropdown** opens a list with: Home at the top with a home icon (if Home is not set, the row says "Set home"); the other saved buildings, most recently used first; a filter box; and, if no saved building has the typed name, "Add <name>", which saves a new building with a new UUID and selects it.
 - Home works as a saved shortcut: tap to choose that building. "Set home" lets the user pick a saved building or add one. Choosing a new Home replaces the old one; the old building stays saved.
 - Each building in the list has an edit action: rename, set as Home or remove Home, and delete. A building used by any parking cannot be deleted; explain why.
-- **Zone dropdown** is shown only when the chosen building has zones, with "Add zone" as the last row. For a building without zones, a small "Add zone" action creates the first one. Each zone has an edit action: rename and delete. A zone in use cannot be deleted. Adding the first zone does not change old records, which keep no zone.
+- **Zone dropdown** is shown only when the chosen building has zones, with "Add zone" as the last row. For a building without zones, a small "Add zone" action creates the first one. Each zone has an edit action: rename and delete. Delete asks for confirmation. A zone in use cannot be deleted. Adding the first zone does not change old records, which keep no zone.
 - **Level dropdown**: see section 4.3. For levels 1 to 21 show a small choice beside the dropdown: none, A or B.
 - **Save** shows every problem at once, each beside its field, and announces the first one to screen readers.
 - The none, A and B choice stays on one line at normal text size on a 390 dp screen.
@@ -447,7 +447,7 @@ Two tabs, "Parking" and "Trends", plus one add/edit screen. The Trends tab was a
 
 - A switch "4 weeks" (the last 28 days including today) and "8 weeks" (the last 56 days including today). Default 4 weeks.
 - Two figures: total parkings and number of different buildings.
-- Bar chart of parkings per week. Each bar is a 7-day block and the last block ends today. There are exactly 4 or 8 bars. The count is on each bar and the block start date is under it. Empty weeks show 0.
+- Bar chart of parkings per week. Each bar is a 7-day block and the last block ends today. There are exactly 4 or 8 bars, and all of them fit the screen at normal text size, from 320 dp. When large text makes the chart wider than the screen, it scrolls sideways and opens at the newest week. The count is on each bar and the block start date is under it. Empty weeks show 0.
 - "Most used buildings": top 5 with counts and a simple proportional bar. Ties are alphabetical. Count by building UUID and show the current name. Mark Home with its icon.
 - "Where you usually park": one card for every saved building with a visit or a memory. Home first, then most recently used. Not affected by the switch. Each card lists the building's top 3 levels, strongest first. Each line shows the level with the zone when there is one (for example "Green Zone, B2"; zone and level together count as one, and 3A and 3B differ), the strength as five dots, and the trend as an arrow and the word "Up", "Down" or "Same". Fewer lines when there are fewer levels. Lot numbers are not used. Every line has a full accessibility label, for example "Green Zone, B2, strength 4 of 5, trend up".
 - An empty state for a range with no records. It reads "No parkings in the last 4 weeks." (or "8 weeks"). The usual-level cards do not depend on the range and stay.
@@ -463,7 +463,7 @@ Two tabs, "Parking" and "Trends", plus one add/edit screen. The Trends tab was a
 - Trend: compare the visits to that level in the last 28 days with the 28 days before. More is Up, fewer is Down, equal is Same. Show no trend when both are 0.
 - Stored memory holds scores from visits whose records expired. To show a card, start from the memory and apply the building's remaining records. Do not save that result.
 - Editing or deleting a record corrects the card at once.
-- Delete a building's stored memory when its last visit was more than 180 days ago, or when the building is deleted.
+- Delete a building's stored memory when its last visit was more than 180 days ago, or when the building is deleted. A saved record is a visit too, so a building visited since then keeps its memory.
 - The constants 3, 5, 0.8, 0.5, 28, 60 and 180 are named in one place (section 4.1).
 - Scoring is one pure function that takes the scores and one visit.
 
@@ -558,7 +558,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-ZONE-01 | Add a zone | T-ZONE-001, T-ZONE-002, T-ZONE-003 |
 | F-ZONE-02 | Zone names are unique inside one building | T-ZONE-004, T-ZONE-005, T-ZONE-006 |
 | F-ZONE-03 | Rename a zone | T-ZONE-007, T-ZONE-008 |
-| F-ZONE-04 | Delete a zone | T-ZONE-009, T-ZONE-010, T-ZONE-011 |
+| F-ZONE-04 | Delete a zone | T-ZONE-009, T-ZONE-010, T-ZONE-011, T-ZONE-019 |
 | F-ZONE-05 | Zone is required only for buildings with zones | T-ZONE-012, T-ZONE-013, T-ZONE-014, T-ZONE-015 |
 | F-ZONE-06 | Zone controls on the form | T-ZONE-016, T-ZONE-017, T-ZONE-018 |
 | F-HOME-01 | Only one Home building | T-HOME-001, T-HOME-002, T-HOME-003, T-HOME-008 |
@@ -659,7 +659,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | DATA | F-DATA-04 (delete all removes memory) |
 | SEC | NF-SEC-21 to NF-SEC-24 (read-only reader, deleted text gone, no logging, no new permission or package) |
 | ARC | NF-ARC-04 to NF-ARC-05 (trends borders, one contract two implementations) |
-| UI, CI | NF-UI-11, NF-UI-12, NF-CI-15 |
+| UI, CI | NF-UI-11, NF-UI-12, NF-UI-13, NF-CI-15 |
 | FIX | F-FIX-01 and F-FIX-02 (camera-open mark on throw, one photo folder name) |
 
 ### 16.4 Later Parts (areas only)

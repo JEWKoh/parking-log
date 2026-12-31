@@ -84,7 +84,7 @@ interface ExpiryRepository {
    *  read the building's memory, apply(scores, visit), replace the building's memory rows, delete the record (its photo rows go by cascade).
    *  A throw from apply or the database rolls everything back. After the commit, when count > 0: wal_checkpoint(TRUNCATE) (throws when it stays busy). */
   expire(cutoff: string, apply: ApplyVisit): Promise<ExpiredRecords>;
-  /** Deletes all memory rows of every building whose newest last_on is before cutoff. Checkpoints when rows were deleted. Returns the rows deleted. */
+  /** Deletes all memory rows of every building whose newest last_on and newest saved parked_on are both before cutoff. Checkpoints when rows were deleted. Returns the rows deleted. */
   forgetMemoryBefore(cutoff: string): Promise<number>;
 }
 interface ExpiryService { cleanUp(): Promise<{ expired: number; forgotten: number }> }
@@ -114,11 +114,11 @@ Trends screen contract (the test `tests/screens/trends.test.tsx` repeats it in i
 
 - Header "Trends". Radios "4 weeks" and "8 weeks" built from `RANGE_DAYS` (role radio, `accessibilityState.checked`, at least 48 dp high, label equal to the text).
 - Figures with labels `Total parkings: <n>` and `Different buildings: <n>`.
-- `week-chart` with one `week-bar` per block. A bar has the label `Week from <formatDisplayDate(start)>, <n> parkings` (`1 parking`), the count and `formatShortDate(start)` as text, and a child `week-bar-fill` with the accent colour and a height of count over the largest count times `barMaxHeight` (never below `barMinHeight`).
-- Heading "Most used buildings" and rows `top-building` labelled `<name>, <n> parkings` (`1 parking`) and `, Home` for Home. Names wrap to two lines.
+- `week-chart` with one `week-bar` per block. A bar has the label `Week from <formatDisplayDate(start)>, <n> parkings` (`1 parking`), the count and `formatShortDate(start)` as text, and a child `week-bar-fill` with the accent colour (`divider` when the count is 0) and a height of count over the largest count times `barMaxHeight` (never below `barMinHeight`). With more than 4 bars the minimum column width is `barNarrowWidth` times the font scale, the gap is 4 dp and the day and month are two texts. `onContentSizeChange` scrolls to the end, which does nothing when the chart fits.
+- Heading "Most used buildings" and rows `top-building` labelled `<name>, <n> parkings` (`1 parking`) and `, Home` for Home. Names wrap in full.
 - Heading "Where you usually park", `usual-card` per building (first text is the name), `usual-line` per level, at least 48 dp high, labelled `<[Zone, ]Level text>, strength <n> of 5[, trend up|down|same]`, five dots (`dot-on` filled `dotOn`, `dot-off` with a `dotOff` border), and for a trend an arrow and the word Up, Down or Same. The level text is `describeLevel(level)` of the parking module, so numbered levels read "Level 3A".
 - Empty range: `No parkings in the last <4|8> weeks.` in place of figures, chart and building list. Loading: `Loading trends`. Error: an alert with `Trends could not be loaded.` and a button `Try again`.
-- Theme tokens only (`src/shared/theme`), new tokens `barMaxHeight`, `barMinHeight`, `dot`, `meterHeight` (UIUX.md section 9).
+- Theme tokens only (`src/shared/theme`), new tokens `barMaxHeight`, `barMinHeight`, `barNarrowWidth`, `dot`, `meterHeight`, `trendWidth` (UIUX.md section 9).
 
 Chips on the form: after a building is set, `useChips(buildingId)` loads the chips. They sit below the Building dropdown under the caption `Usual here`. A chip has the testID `chip`, role button, the label `Use <[Zone, ]Level text>`, the same words as visible text and a height of at least 48 dp. A press sets zone and level through the same state functions the dropdowns use and touches nothing else. Choosing another building clears zone, level and lot as before and loads the chips of the new building.
 
@@ -134,7 +134,7 @@ The parking list adds the footer `Records are kept for 60 days.` (caption type, 
 | File | Tests | Runs against |
 |---|---|---|
 | tests/unit/trends-rules.test.ts | T-SCORE-001..019, T-TREND-003..006, 008..014 | pure functions |
-| tests/contract/trends.contract.ts, trends.contract.test.ts, trends-harness.ts | T-TREND-019, 020, T-EXP-001, 003, 004, 005, 010, 014, 019, T-ARC-011, 012 | SQLite and fake |
+| tests/contract/trends.contract.ts, trends.contract.test.ts, trends-harness.ts | T-TREND-019, 020, T-EXP-001, 003, 004, 005, 010, 014, 019, 020, T-ARC-011, 012 | SQLite and fake |
 | tests/services/trends-service.test.ts | T-TREND-007, 015..018, T-CHIP-001, 002, 004 | SQLite and fake |
 | tests/services/expiry-service.test.ts | T-EXP-002, 006..009, 011..013, 018 | SQLite and fake |
 | tests/services/delete-all-memory.test.ts | T-DATA-020, 021 | SQLite |
@@ -144,7 +144,8 @@ The parking list adds the footer `Records are kept for 60 days.` (caption type, 
 | tests/adapter/camera-mark.test.ts, photo-folder.test.ts | T-FIX-001..006 | mocked Expo packages |
 | tests/lint/trends-rules.test.ts | T-ARC-010, 013 | ESLint |
 | tests/scripts/trends-flow.test.ts | T-CI-030 | .maestro/main-flow.yaml |
-| tests/screens/trends-tab.test.tsx, trends.test.tsx | T-TREND-001, 002, 021..029, T-UI-020..024 | fake services |
+| tests/screens/trends-tab.test.tsx, trends.test.tsx | T-TREND-001, 002, 021..029, T-UI-020..026, 028 | fake services |
+| tests/screens/tabs-layout.test.tsx | T-UI-027 | router mock |
 | tests/screens/chips.test.tsx | T-CHIP-003, 005..008 | fake services |
 | tests/screens/records-kept.test.tsx | T-EXP-015..017 | fake services |
 | tests/helpers/trends-app.ts | none | helper: `createFakeTrendsApp`, `createSqliteTrendsApp` |

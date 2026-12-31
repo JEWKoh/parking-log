@@ -62,6 +62,12 @@ Feature: Record expiry and memory
     When the old memory is forgotten
     Then the first building loses all its memory and the second keeps all of it
 
+  @F-EXP-06 @SC-EXP-06c
+  Scenario: A saved record is a visit
+    Given a building whose memory is 300 days old and a saved record there from 2 days ago
+    When the old memory is forgotten
+    Then the building keeps its memory
+
   @F-EXP-06 @SC-EXP-06b
   Scenario: Building deleted
     Given a building with memory and no record

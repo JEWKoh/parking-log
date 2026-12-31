@@ -191,3 +191,23 @@ Feature: Trends tab
   Scenario: Tabular digits
     Given the Trends tab with data
     Then the figures, the bar counts and the building counts use tabular digits
+
+  @NF-UI-13 @SC-UI-13a
+  Scenario: Eight bars fit
+    Given the 8 week range on a 320 dp screen at normal text size
+    Then all 8 bars fit, each with its count, day and month
+
+  @NF-UI-13 @SC-UI-13b
+  Scenario: A chart wider than the screen
+    Given large text makes the chart wider than the screen
+    Then the chart opens at the newest week
+
+  @NF-UI-13 @SC-UI-13c
+  Scenario: Tab names
+    Given the tab bar
+    Then the names use the label size and no empty icon space is kept
+
+  @NF-UI-13 @SC-UI-13d
+  Scenario: A week with no parking
+    Given a week with no parking
+    Then its bar is muted and the others use the accent colour

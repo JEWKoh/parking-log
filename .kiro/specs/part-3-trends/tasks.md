@@ -76,7 +76,7 @@ Depends on: Batch 3.4
 
 Covers: NF-UI-12 and, on Part 1 screens, F-BLD-06 and NF-UI-04 R2 (design check fixes; the Part 1 side is batch 1.15)
 Depends on: Batch 3.5
-Status: done. K-3.6.1 to K-3.6.8 are documents. K-3.6.9 to K-3.6.16 are the design check (`.agents/tasks/task-design-check/audit.md`): fixed F1, F2, F4, F5; listed only F3, F6, F7, F8 (see review.md, Design check).
+Status: done. K-3.6.1 to K-3.6.8 are documents. K-3.6.9 to K-3.6.16 are the design check: fixed F1, F2, F4, F5; listed F3, F6, F7, F8 (see review.md, Design check). F3 and F6 are fixed in batch 3.8.
 
 | Task | Commit type | Description | F-IDs | T-IDs |
 |---|---|---|---|---|
@@ -107,3 +107,17 @@ Depends on: Batch 3.6
 | K-3.7.1 | docs | Rules first: `photo-folder` is a CommonJS `.js` file with a `.d.ts`; F-FIX-02 R3, SC-FIX-02d, D-42, SPEC 5, design.md | F-FIX-02 | - |
 | K-3.7.2 | test | Failing test: the plugin loads in a plain Node child process | F-FIX-02 | T-FIX-006 |
 | K-3.7.3 | fix | Move `PHOTO_FOLDER` to `src/shared/photo-folder.js` with `photo-folder.d.ts` | F-FIX-02 | T-FIX-005, T-FIX-006 |
+
+## Batch 3.8: Review fixes      Services touched: parking, screens, theme, tests, docs
+
+Covers: F-EXP-06 R1, NF-UI-13 and, on a Part 1 screen, F-ZONE-04 R3 (batch 1.16)
+Depends on: Batch 3.7
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-3.8.1 | docs | Rules first: SPEC 5.3, 10.2, 10.3, 10.4, UIUX sections 5 and 9, SECURITY, requirements, design and feature files | F-EXP-06, NF-UI-13, F-ZONE-04 | - |
+| K-3.8.2 | test | Failing tests; T-EXP-010 expected the memory of a building visited 2 days ago to go, corrected | F-EXP-06, NF-UI-13, F-ZONE-04 | T-EXP-010, T-EXP-020, T-UI-025..028, T-ZONE-019 |
+| K-3.8.3 | fix | A saved record counts as a visit when old memory is forgotten (SQLite and fake) | F-EXP-06 | T-EXP-010, T-EXP-020 |
+| K-3.8.4 | fix | 8 bars fit, the chart opens at the newest week, muted empty weeks, aligned dots, centred tab names | NF-UI-13 | T-UI-025..028 |
+| K-3.8.5 | fix | Zone delete asks first (K-1.16.3) | F-ZONE-04 | T-ZONE-019 |
+| K-3.8.6 | docs | review.md, PROGRESS.md | - | - |

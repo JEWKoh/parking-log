@@ -70,8 +70,15 @@ Feature: Zones inside buildings
   @F-ZONE-04 @SC-ZONE-04c
   Scenario: The screen explains a refused zone delete
     Given a parking at "Mall One" in "Green Zone"
-    When the user presses "Delete Green Zone" on the form
+    When the user presses "Delete Green Zone" on the form and confirms
     Then the text "This is used by a saved parking, so it cannot be deleted." is shown
+
+  @F-ZONE-04 @SC-ZONE-04d
+  Scenario: Deleting a zone asks first
+    Given "Mall One" has the unused zone "Green Zone"
+    When the user presses "Delete Green Zone"
+    Then a dialog asks "Delete Green Zone?"
+    And Cancel keeps the zone and Delete removes it
 
   @F-ZONE-05 @SC-ZONE-05a
   Scenario: A zone is required when the building has zones

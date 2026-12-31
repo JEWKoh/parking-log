@@ -182,6 +182,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-ZONE-016 | F-ZONE-06 | SC-ZONE-06a | component | The Zone dropdown and its "Add zone" row show only when the building has zones |
 | T-ZONE-017 | F-ZONE-06 | SC-ZONE-06b | component | A building without zones shows the small "Add zone" action |
 | T-ZONE-018 | F-ZONE-06 | SC-ZONE-06c | component | Each zone has rename and delete actions |
+| T-ZONE-019 | F-ZONE-04 | SC-ZONE-04d | component | Deleting a zone asks first, and only Delete removes it |
 | T-HOME-001 | F-HOME-01 | SC-HOME-01a | service | Setting a new Home clears the old one and keeps both buildings |
 | T-HOME-002 | F-HOME-01 | SC-HOME-01b | contract | The database refuses two Home buildings |
 | T-HOME-003 | F-HOME-01 | SC-HOME-01c | contract | A failed Home change leaves the old Home in place |

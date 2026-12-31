@@ -216,3 +216,14 @@ Status: done. The design check of Part 3 (K-3.6.9 to K-3.6.14) found these two o
 | K-1.15.1 | docs | F-BLD-06 and NF-UI-04 R2 with scenarios, design rows and SPEC index (K-3.6.9) | F-BLD-06, NF-UI-04 | - |
 | K-1.15.2 | test | Failing tests: building sheet loading and error, no literal font size (K-3.6.11) | F-BLD-06, NF-UI-04 | T-BLD-017, T-BLD-018, T-UI-014 |
 | K-1.15.3 | fix | Building sheet shows placeholder rows and a retry message; the text field takes its size from the `body` type role (K-3.6.13, K-3.6.14) | F-BLD-06, NF-UI-04 | T-BLD-017, T-BLD-018, T-UI-014 |
+
+## Batch 1.16: Zone delete asks first (recorded in Part 3, batch 3.8)      Services touched: screens, tests
+
+Covers: F-ZONE-04
+Depends on: Batch 1.15
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.16.1 | docs | F-ZONE-04 R3 with scenario, design row, UIUX section 5 and SPEC | F-ZONE-04 | - |
+| K-1.16.2 | test | Failing test: the dialog, Cancel and Delete; T-ZONE-011 confirms the dialog first | F-ZONE-04 | T-ZONE-019, T-ZONE-011 |
+| K-1.16.3 | fix | Zone sheet uses `confirmAction` like the building sheet; the loading rows of the building sheet are one accessible element | F-ZONE-04, F-BLD-06 | T-ZONE-019, T-BLD-017 |
