@@ -4,6 +4,7 @@ import { Alert, AppState, Text, type AlertButton, type AppStateStatus } from 're
 import EditParkingScreen from '@/app/parking/[id]';
 import NewParkingScreen from '@/app/parking/new';
 import { AppCover } from '@/shared/components/app-cover';
+import { Sheet } from '@/shared/components/sheet';
 import { AppError, messageForError, type ErrorCode } from '@/shared/errors';
 
 import { createFakeApp, localDate, toServices, type TestApp } from '../helpers/app';
@@ -214,5 +215,30 @@ describe('neutral cover', () => {
 
     await act(async () => handler?.('background'));
     expect(screen.getByTestId('privacy-cover')).toBeTruthy();
+  });
+
+  it('T-SEC-025: an open sheet shows the cover while the app is inactive and loses it when active', async () => {
+    let handler: ((state: AppStateStatus) => void) | undefined;
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+      handler = listener;
+      return { remove: jest.fn() };
+    });
+    await render(
+      <AppCover>
+        <Sheet title="Building" onClose={jest.fn()} contentTestID="sheet-content">
+          <Text>Quartz Plaza Eleven</Text>
+        </Sheet>
+      </AppCover>,
+    );
+    expect(screen.queryByTestId('sheet-privacy-cover')).toBeNull();
+
+    await act(async () => handler?.('inactive'));
+    expect(screen.getByTestId('sheet-privacy-cover')).toBeTruthy();
+
+    await act(async () => handler?.('active'));
+    expect(screen.queryByTestId('sheet-privacy-cover')).toBeNull();
+
+    await act(async () => handler?.('background'));
+    expect(screen.getByTestId('sheet-privacy-cover')).toBeTruthy();
   });
 });

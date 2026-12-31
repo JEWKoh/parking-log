@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import makeConfig from '../../app.config';
 import appJson from '../../app.json';
 import {
+  addRecentsPrivacy,
   dataExtractionRulesXml,
   fullBackupContentXml,
   hardenManifest,
@@ -103,6 +107,45 @@ describe('Android and iOS config', () => {
       expect(blocked).toContain('android.permission.WRITE_EXTERNAL_STORAGE');
       expect(build(devBuild).android?.permissions ?? []).toEqual([]);
     }
+  });
+
+  it('T-SEC-026: MainActivity gets one guarded setRecentsScreenshotEnabled(false) call and no FLAG_SECURE', () => {
+    const template = [
+      'package io.github.jewkoh.parkinglog',
+      '',
+      'import android.os.Build',
+      'import android.os.Bundle',
+      '',
+      'class MainActivity : ReactActivity() {',
+      '  override fun onCreate(savedInstanceState: Bundle?) {',
+      '    super.onCreate(null)',
+      '  }',
+      '}',
+      '',
+    ].join('\n');
+    const once = addRecentsPrivacy(template);
+    const twice = addRecentsPrivacy(once);
+
+    expect(twice).toBe(once);
+    expect(once.match(/setRecentsScreenshotEnabled\(false\)/g)).toHaveLength(1);
+    expect(once).toMatch(
+      /if \(Build\.VERSION\.SDK_INT >= Build\.VERSION_CODES\.TIRAMISU\) \{\s*setRecentsScreenshotEnabled\(false\)\s*\}/,
+    );
+    expect(once.indexOf('super.onCreate(null)')).toBeLessThan(once.indexOf('setRecentsScreenshotEnabled'));
+    expect(once.indexOf('setRecentsScreenshotEnabled')).toBeLessThan(once.lastIndexOf('}\n}'));
+    expect(once.match(/import android\.os\.Build/g)).toHaveLength(1);
+    expect(addRecentsPrivacy(template.replace('import android.os.Build\n', ''))).toContain('import android.os.Build\n');
+
+    expect(once).not.toContain('FLAG_SECURE');
+    expect(readFileSync(join(__dirname, '../../plugins/android-security.ts'), 'utf8')).not.toContain('FLAG_SECURE');
+    expect(() => addRecentsPrivacy('class MainActivity {}')).toThrow();
+  });
+
+  it('T-SEC-027: the launcher activity has an empty taskAffinity', () => {
+    const activities = hardenManifest(manifest()).manifest.application?.[0]?.activity ?? [];
+    expect(activities[0]?.$['android:taskAffinity']).toBe('');
+    expect(activities[1]?.$['android:taskAffinity']).toBeUndefined();
+    expect(activities[2]?.$['android:taskAffinity']).toBeUndefined();
   });
 
   it('T-SEC-014: INTERNET is blocked for a release build and allowed for a development build', () => {
