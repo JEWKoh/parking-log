@@ -167,3 +167,5 @@ Depends on: Batch 1.12
 | K-1.13.7 | test | Monochrome and splash paths in T-ICON-005, README wording, failing-step check in T-CI-017 | F-ICON-01, NF-CI-13 | T-ICON-005, T-CI-017 |
 | K-1.13.8 | ci | The tools update step fails when sdkmanager is older than 19.0 | NF-CI-13 | T-CI-017 |
 | K-1.13.9 | docs | README wording, D-31, review fixes | - | - |
+| K-1.13.10 | test | Warm-up render in parking-form.test.tsx so T-UI-002 stays inside 5 s on a loaded runner | - | T-UI-002 |
+| K-1.13.11 | ci | The tools update check compares the sdkmanager version before and after, not against 19.0 | NF-CI-13 | T-CI-017 |
