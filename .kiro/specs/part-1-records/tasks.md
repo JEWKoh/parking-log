@@ -129,3 +129,12 @@ Depends on: Batch 1.9
 | K-1.10.2 | test | Failing tests: flow text and ids exist in src, clean launch, seven actions in order; device check triggers, screenshots and Gradle handling | NF-CI-10, NF-CI-11 | T-CI-012, T-CI-013 |
 | K-1.10.3 | ci | device-check.yml runs on pull_request, keeps the Gradle exit code and log, uploads screenshots | NF-CI-11 | T-CI-013 |
 | K-1.10.4 | fix | Rewrite .maestro/main-flow.yaml from the real screens | NF-CI-10 | T-CI-012 |
+
+## Batch 1.11: Review wrap-up      Services touched: docs
+
+Covers: none
+Depends on: Batch 1.10
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.11.1 | docs | review.md, PROGRESS.md, README.md and SECURITY.md match the review fixes | - | - |

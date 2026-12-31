@@ -1,40 +1,26 @@
 # Review of the Part 1 branch
 
-Reviewed the whole diff against main with the code-review-and-quality and security-and-hardening skills, tests first. Nothing was run on a device, an emulator, Gradle or GitHub Actions.
+Reviewed against main with the code-review-and-quality and security-and-hardening skills, tests first.
 
-## Tests
-- 159 tests in 16 suites. Contract suites run the SQLite repository (node:sqlite) and the fake through the same cases.
-- Four test bugs were fixed earlier in separate `fix(test)` commits, with no assertion weakened.
-- No `skip` or `only`. The traceability script lists 63 requirements, 131 scenarios and 131 test IDs.
+## Earlier facts
+- 204 tests in 19 suites; traceability lists 87 requirements, 175 scenarios, 175 tests. No `skip` or `only`.
+- Contract suites run the SQLite repository (node:sqlite) and the fake through the same cases.
+- Mutation checks (UNIQUE name, `query_only`, zone rule) each failed tests; `query_only` has one test (T-DB-006).
+- Earlier review: SECURITY.md "met" lines name real tests; `src/screens` listed in SPEC.md; CodeQL runs with `upload: never` (D-24).
 
-## Mutation check
-Each break was made in the source, `npx jest` was run, then `git checkout -- src` restored it (tree clean afterwards).
+## Findings of this review
+1. Build: worklets, reanimated and gesture-handler pinned to Expo's versions (T-CI-005). Not verified: `./gradlew assembleRelease`, APK build.
+2. Damaged copy: Delete all removes it, an existing copy is kept, Start again and Try again added (T-DATA-007..009, T-DB-016..023, D-27). Not verified: expo-sqlite file delete on a device.
+3. Open failure screen: shows Start again (damaged only, after confirmation) or Try again. Not verified: on an emulator.
+4. App switcher: cover also inside open lists, Android 13 recents screenshot off, empty taskAffinity (T-SEC-025..027, D-28). Not verified: app switcher on real devices. mobsfscan still flags task hijacking, ignored in `.mobsf` (D-26).
+5. Permissions: VIBRATE and WRITE_EXTERNAL_STORAGE removed, APK check is an allow list (T-SEC-024, T-CI-006..011). Not verified: apkanalyzer on a real APK, GitHub Actions.
+6. Form and list details: all problems at once, level headings, capitals, Level 3A wording, home title, centred empty state (T-LEVEL-010..014, T-PARK-022..024, T-UI-008..011). Not verified: on a phone.
+7. Maestro flow rewritten from the real screens, device check runs on pull requests, not required (T-CI-012, T-CI-013, D-29). Not verified: emulator or Maestro run, Actions run.
+- Dependency review: after `npm ci` and `npm ls`, only the Expo versions of the three packages remain. The dependency-review job was not changed. Not verified: its run on GitHub.
 
-| Rule | Break | Result |
-|---|---|---|
-| Duplicate building name rejected | removed `UNIQUE` from the building name column | 3 tests failed |
-| Read connection is read only | removed `PRAGMA query_only = ON` | 1 test failed |
-| Zone required only when the building has zones | forced the zone check off | 14 tests failed |
+## Not run here
+Gradle or APK build, emulator or Maestro, app switcher on real devices, GitHub Actions. All lint, typecheck, jest, traceability and both `expo export` runs pass locally.
 
-Mutation note: T-DB-006 is the only test that fails when `query_only` is removed, so that rule has one line of defence.
-
-## Findings
-- Required, fixed: SECURITY.md named tests by requirement ID and claimed an SBOM and a CI APK check as met. Every "met" line now names a test that exists and passes. SBOM is "not met yet: Part 4". Network, PLATFORM-3, STORAGE-1 and CODE-3 are "partly" or "met in the app, CI check not yet run".
-- Required, fixed: `src/screens` held the screens while SPEC.md said `src/app` is screens that render only. Expo Router makes every file under `src/app` a route, so shared parts cannot live there. SPEC.md and design.md now list `src/screens`. The lint rule already treats `app` and `screens` alike. No code moved.
-- Required, fixed: CodeQL normally needs `security-events: write`, which T-CI-001 forbids. It runs with `upload: never` and keeps a SARIF artifact (D-24).
-- Recorded as a gap: the damaged-database copy is not removed by Delete all my data (SECURITY.md section 5).
-- Dead code: `tsc --noUnusedLocals --noUnusedParameters` is clean. A scan found only exported types and constants used inside their own file; left as they are.
-- No Critical finding.
-
-## CI files
-Written and parsed with `yaml.safe_load`. They have not run. Actions are pinned to full SHAs looked up through api.github.com (annotated tags dereferenced). The APK manifest step uses `apkanalyzer` from the runner's Android command-line tools, and its path is unverified. The Maestro flow labels follow `src/screens` and may need changes on first run.
-
-## Noticed, not changed
-- Several exported types in `src/shared` are used only in their own file.
-- `README.md` says records are not deleted automatically yet; that arrives later.
-- Maestro `${MODE}` in the flow name is untested against Maestro 2.14.0.
-## Second review
-- Fixed: busy checkpoint is retried then reported (T-DATA-005/006); only a failed or corrupt quick_check is E_DB_DAMAGED and the message says when no copy was made (T-DB-012/013); failed opens close the write connection (T-DB-014/015); add as Home is one transaction (T-HOME-008); shape checks run first (T-PARK-021).
-- Not fixed, copy replaced each launch and no reset from the failed screen: needs a file check or a new reset screen, which is new behaviour. The gap stays in SECURITY.md section 5.
-- Not fixed, date shape still checks with the date window: one field, only the first message differs.
-- Not fixed, left for a later Part: sheet load errors, form state after delete all, `exported` on non-activities, mobsfscan on the generated project, Maestro checksum, `eslint .` on root JS files, `globalThis.fetch`, computed `db['run']`, plain `run` inside an open transaction (no caller does it).
+## Left for a later Part
+- Sheet load errors, form state after delete all, `exported` on non-activities, Maestro checksum, `eslint .` on root JS files, plain `run` inside an open transaction.
+- Date shape check still shares the date window message (only the first message differs).
