@@ -82,7 +82,8 @@ jobs:
         run: |
           # The runner's sdkmanager is too old for Google's package list and installs the
           # emulator only partly. "latest" installs the packages. Version 19.0 is on the PATH
-          # after it, for avdmanager, which newer versions no longer include.
+          # after it, for avdmanager, which newer versions no longer include. The emulator action
+          # calls avdmanager by name, so it finds it on the PATH.
           T="$ANDROID_HOME/cmdline-tools"
           install() {
             for i in 1 2 3; do
@@ -100,6 +101,9 @@ jobs:
             sudo mv "$NEW" "$T/latest"
           fi
           test -x "$T/19.0/bin/avdmanager"
+          # Fail if the update did not take effect: "latest" must be version 19.0 or newer.
+          V="$("$T/latest/bin/sdkmanager" --version)"
+          [ "$(printf '%s\n19.0\n' "$V" | sort -V | head -1)" = "19.0" ] || { echo "sdkmanager $V is older than 19.0"; exit 1; }
           echo "$T/19.0/bin" >> "$GITHUB_PATH"
           "$T/latest/bin/sdkmanager" --version
           df -h /
