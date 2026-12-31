@@ -91,6 +91,17 @@ Feature: Local database
     When the app opens it
     Then E_DB_DAMAGED is reported and the earlier copy is not changed
 
+  @F-DB-10 @SC-DB-10b
+  Scenario: A failed copy leaves nothing behind
+    Given a damaged database and a copy that fails part way
+    When the app opens it
+    Then no partial copy remains and a later launch tries again
+
+  @F-DB-10 @SC-DB-10c
+  Scenario: The check for an existing copy
+    When the copy file is empty, holds tables or cannot be read
+    Then the check says no, yes and yes
+
   @F-DB-11 @SC-DB-11a
   Scenario: Start again is offered for a damaged database
     Given the open failed with E_DB_DAMAGED
@@ -114,6 +125,25 @@ Feature: Local database
     Given a damaged database that cannot be removed
     When the user taps "Start again" and confirms
     Then a plain message is shown with "Try again" and the damaged copy is kept
+
+  @F-DB-11 @SC-DB-11e
+  Scenario: Start again removes the database but not the copy
+    Given a damaged database and a copy that cannot be removed
+    When the user taps "Start again" and confirms
+    Then a plain message is shown with "Start again" and no "Try again"
+    And the app does not open
+
+  @F-DB-11 @SC-DB-11f
+  Scenario: Only sidecar files are left
+    Given the database file is missing but its -wal and -shm files exist
+    When Start again or Delete all my data removes the files
+    Then the -journal, -wal and -shm files are removed too
+
+  @F-DB-11 @SC-DB-11g
+  Scenario: A file in use is not treated as removed
+    Given the database is in use
+    When Start again tries to remove it
+    Then the failure is reported
 
   @F-DB-12 @SC-DB-12a
   Scenario: Try again is offered for any other open failure

@@ -80,3 +80,18 @@ Feature: Continuous integration checks
     Then it runs on pull_request and workflow_dispatch with read-only permissions
     And it uploads the screenshots with if: always()
     And its Gradle step keeps the exit code, prints the error annotation and uploads the log
+
+  @NF-CI-08 @SC-CI-08b
+  Scenario: The build job shows the Gradle output live
+    When .github/workflows/ci.yml is read
+    Then the Gradle step pipes its output through tee and keeps Gradle's exit code
+
+  @NF-CI-11 @SC-CI-11b
+  Scenario: The device check shows the Gradle output live
+    When .github/workflows/device-check.yml is read
+    Then the Gradle step pipes its output through tee and keeps Gradle's exit code
+
+  @NF-CI-12 @SC-CI-12a
+  Scenario: The generated MainActivity keeps the recents privacy call
+    When .github/workflows/ci.yml is read
+    Then the build job greps the generated MainActivity.kt for setRecentsScreenshotEnabled(false) after prebuild

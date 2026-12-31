@@ -137,6 +137,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | NF-CI-09 | mobsfscan covers the generated Android project | features/ci.feature | 1 |
 | NF-CI-10 | The Maestro flow matches the screens | features/ci.feature | 1 |
 | NF-CI-11 | The device check runs on pull requests | features/ci.feature | 1 |
+| NF-CI-12 | The generated MainActivity keeps the recents privacy call | features/ci.feature | 1 |
 
 ## 7. T table
 
@@ -262,6 +263,12 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-DB-021 | F-DB-12 | SC-DB-12a | component | Any other open failure shows Try again and no Start again |
 | T-DB-022 | F-DB-12 | SC-DB-12b | component | Try again opens the database again and the app opens |
 | T-DB-023 | F-DB-12 | SC-DB-12c | contract | Opening again after a non-damage failure removes and changes no file |
+| T-DB-024 | F-DB-11 | SC-DB-11e | contract | When the copy cannot be removed after the database was, Start again reports E_DB_DAMAGED with the plain message |
+| T-DB-025 | F-DB-11 | SC-DB-11e | component | After such a failure the screen shows Start again and no Try again, and the app stays closed |
+| T-DB-026 | F-DB-11 | SC-DB-11f | adapter | With the main file missing, the Expo opener still removes -journal, -wal and -shm, for the database and for the copy |
+| T-DB-027 | F-DB-11 | SC-DB-11g | adapter | The Expo opener reports a file that is in use and any other error that is not "not found" |
+| T-DB-028 | F-DB-10 | SC-DB-10b | adapter | A backup that fails part way leaves no copy file |
+| T-DB-029 | F-DB-10 | SC-DB-10c | adapter | The existence check says no for an empty file, yes for tables and yes for an unreadable file |
 | T-SEC-001 | NF-SEC-01 | SC-SEC-01a | contract | The lot number "'; DROP TABLE parking; --" is stored and read back as plain text |
 | T-SEC-002 | NF-SEC-02 | SC-SEC-02a | contract | After deleting a parking its text is not found in the file or -wal |
 | T-SEC-003 | NF-SEC-02 | SC-SEC-02b | contract | After deleting a building and its zones their text is not found |
@@ -316,6 +323,9 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-CI-010 | NF-CI-08 | SC-CI-08a | script | The build job's Gradle step keeps the exit code, emits an error annotation and uploads the log |
 | T-CI-011 | NF-CI-09 | SC-CI-09a | script | The mobsfscan job runs prebuild and scans the generated project with a pinned mobsfscan |
 | T-CI-012 | NF-CI-10 | SC-CI-10a | script | Every tapOn, assertVisible and id in the Maestro flow exists in src, it starts with a clean launch, runs the seven actions in order and names screenshots with MODE |
+| T-CI-014 | NF-CI-08 | SC-CI-08b | script | The build job's Gradle step pipes through tee and keeps the exit code |
+| T-CI-015 | NF-CI-11 | SC-CI-11b | script | The device check's Gradle step pipes through tee and keeps the exit code |
+| T-CI-016 | NF-CI-12 | SC-CI-12a | script | The build job greps the generated MainActivity.kt for setRecentsScreenshotEnabled(false) |
 | T-CI-013 | NF-CI-11 | SC-CI-11a | script | The device check runs on pull_request and workflow_dispatch, uploads screenshots with if: always() and keeps the Gradle exit code, error annotation and log |
 
 Levels: unit (pure function), contract (SQL on node:sqlite and the fake, same suite), service (injected repository, clock and ID generator), component (screen or hook with Testing Library), lint (ESLint rule on a bad example), config (app config and plugin output), script (repository check script).

@@ -434,9 +434,11 @@ Tests: T-DB-014, T-DB-015
 ### F-DB-10: An existing damaged copy is kept   (Part 1)
 
 - R1. WHEN a database is found damaged and a damaged copy already exists THE system SHALL NOT overwrite or remove that copy and SHALL still report E_DB_DAMAGED.
+- R2. IF making the copy fails part way THEN THE system SHALL remove what was written, so that a later launch tries to make the copy again.
+- R3. THE check for an existing copy SHALL say no for a file with no schema, yes for a file with tables and yes for a file that cannot be read.
 
-Scenarios: SC-DB-10a
-Tests: T-DB-016
+Scenarios: SC-DB-10a, SC-DB-10b, SC-DB-10c
+Tests: T-DB-016, T-DB-028, T-DB-029
 
 ### F-DB-11: Start again after a damaged database   (Part 1)
 
@@ -445,9 +447,12 @@ Tests: T-DB-016
 - R3. IF the user cancels THEN THE system SHALL change nothing.
 - R4. WHEN the user confirms THE system SHALL remove the damaged database and the damaged copy, create a new empty database and open the app.
 - R5. IF a file cannot be removed THEN THE system SHALL say so plainly and offer "Try again".
+- R6. IF the database file was removed but the damaged copy cannot be removed THEN THE system SHALL say so plainly and offer "Start again" again, not "Try again", so that the app never opens with the copy still on disk and no message.
+- R7. WHEN the database file is already missing THE system SHALL still remove its -journal, -wal and -shm files, and the same for the damaged copy.
+- R8. IF removing a file fails for a reason other than "not found" (for example the file is in use) THEN THE system SHALL report the failure and not treat it as removed.
 
-Scenarios: SC-DB-11a, SC-DB-11b, SC-DB-11c, SC-DB-11d
-Tests: T-DB-017, T-DB-018, T-DB-019, T-DB-020
+Scenarios: SC-DB-11a, SC-DB-11b, SC-DB-11c, SC-DB-11d, SC-DB-11e, SC-DB-11f, SC-DB-11g
+Tests: T-DB-017, T-DB-018, T-DB-019, T-DB-020, T-DB-024, T-DB-025, T-DB-026, T-DB-027
 
 ### F-DB-12: Try again after any other open failure   (Part 1)
 
@@ -712,9 +717,10 @@ Tests: T-CI-008, T-CI-009
 - R1. THE build job's Gradle step SHALL write the full output to a log file and keep Gradle's exit code.
 - R2. WHEN Gradle fails THE step SHALL print the "What went wrong" block as an error annotation, without printing the environment or secrets.
 - R3. THE build job SHALL upload the Gradle log as an artifact when the step fails or succeeds.
+- R4. THE step SHALL also show the Gradle output live in the job log (for example with tee) while keeping Gradle's exit code.
 
-Scenarios: SC-CI-08a
-Tests: T-CI-010
+Scenarios: SC-CI-08a, SC-CI-08b
+Tests: T-CI-010, T-CI-014
 
 ### NF-CI-09: mobsfscan covers the generated Android project   (Part 1)
 
@@ -738,8 +744,16 @@ Tests: T-CI-012
 - R1. THE device-check workflow SHALL run on `pull_request` and on `workflow_dispatch`, keep read-only permissions and stay out of every required check list.
 - R2. THE workflow SHALL run the flow once in light mode and once in dark mode and upload the screenshots whether the run passes or fails.
 - R3. THE workflow's Gradle step SHALL keep Gradle's exit code, print the "What went wrong" block as an error annotation and upload the log, as the build job does (NF-CI-08).
+- R4. THE workflow's Gradle step SHALL also show the output live, as the build job does.
 
-Scenarios: SC-CI-11a
-Tests: T-CI-013
+Scenarios: SC-CI-11a, SC-CI-11b
+Tests: T-CI-013, T-CI-015
+
+### NF-CI-12: The generated MainActivity keeps the recents privacy call   (Part 1)
+
+- R1. WHEN the build job has generated the Android project THE job SHALL fail unless the generated MainActivity.kt contains `setRecentsScreenshotEnabled(false)`.
+
+Scenarios: SC-CI-12a
+Tests: T-CI-016
 
 Out of scope for Part 1: photos, record expiry, trends, chips and the Trends tab (Parts 2 and 3); store release (Part 4).

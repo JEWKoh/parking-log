@@ -138,3 +138,15 @@ Depends on: Batch 1.10
 | Task | Commit type | Description | F-IDs | T-IDs |
 |---|---|---|---|---|
 | K-1.11.1 | docs | review.md, PROGRESS.md, README.md and SECURITY.md match the review fixes | - | - |
+
+## Batch 1.12: Review fixes, Start again, sidecars, adapter tests      Services touched: docs, tests, shared db, screens, CI
+
+Covers: F-DB-10, F-DB-11, NF-CI-08, NF-CI-11, NF-CI-12
+Depends on: Batch 1.11
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.12.1 | docs | Requirements, scenarios, design tables and D-30 | F-DB-10, F-DB-11, NF-CI-08, NF-CI-11, NF-CI-12 | - |
+| K-1.12.2 | test | Failing tests: Start again after a copy failure, adapter with mocked expo-sqlite, workflow tee and MainActivity grep | F-DB-10, F-DB-11, NF-CI-08, NF-CI-11, NF-CI-12 | T-DB-024..029, T-CI-014..016 |
+| K-1.12.3 | fix | startAgain keeps E_DB_DAMAGED when the copy stays, adapter removes sidecars and partial copies | F-DB-10, F-DB-11 | T-DB-024..029 |
+| K-1.12.4 | ci | tee for the Gradle log in both workflows, MainActivity grep in the build job | NF-CI-08, NF-CI-11, NF-CI-12 | T-CI-014..016 |
