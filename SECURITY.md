@@ -41,7 +41,7 @@ Please report a vulnerability through GitHub private vulnerability reporting for
 
 ## 2. OWASP MASVS 2.1 checklist
 
-Status words: met (with proof), not applicable (with reason), not met (with risk). "Not met yet: Part N" means a later Part adds the control. Test IDs are in `.kiro/specs/part-1-records/requirements.md`.
+Status words: met (with proof), not applicable (with reason), not met (with risk). Test IDs are in `.kiro/specs/part-1-records/requirements.md`.
 
 | Control | Status | Proof, reason or risk |
 |---|---|---|
