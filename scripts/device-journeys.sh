@@ -13,6 +13,18 @@ passed=0
 failed=0
 mkdir -p "$OUT"
 
+# Maestro names a folder after the name of the flow, and the names hold a colon. The upload of the artifact refuses
+# the characters : " < > | * ? in a path. At the end, whatever the exit code, they become '-'. The exit code is kept.
+clean_names() {
+  local path dir base
+  find "$OUT" -depth -name '*[:"<>|*?]*' | while IFS= read -r path; do
+    dir="$(dirname "$path")"
+    base="$(basename "$path" | tr ':"<>|*?' '-')"
+    mv "$path" "$dir/$base"
+  done
+}
+trap clean_names EXIT
+
 fail() {
   echo "::error title=$1::$2"
   failed=$((failed + 1))

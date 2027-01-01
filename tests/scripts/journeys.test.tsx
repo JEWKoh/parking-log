@@ -115,7 +115,7 @@ describe('end-to-end flows', () => {
       ]);
       tool('maestro', [
         'echo "maestro $*" >> "$FAKE_CALLS"',
-        'while [ $# -gt 1 ]; do [ "$1" = "--output" ] && report="$2"; shift; done',
+        'while [ $# -gt 1 ]; do [ "$1" = "--output" ] && report="$2"; [ "$1" = "--test-output-dir" ] && mkdir -p "$2/T-JNY-007: name" && echo x > "$2/T-JNY-007: name/commands.json"; shift; done',
         'if [ "$(basename "$1")" = "${FAKE_FAIL:-none}" ]; then echo "<testsuite><failure>Assertion is false: X is visible</failure></testsuite>" > "$report"; exit 1; fi',
         'exit 0',
       ]);
@@ -129,7 +129,7 @@ describe('end-to-end flows', () => {
       });
       const calls = readFileSync(join(dir, 'calls.txt'), 'utf8').split('\n');
       const flows = calls.filter((line) => line.startsWith('maestro')).map((line) => line.split(' ').at(-1)!);
-      return { status: result.status, stdout: result.stdout, calls, flows, logs: (name: string) => existsSync(join(work, 'screenshots', `${name}-logcat.txt`)) };
+      return { work, status: result.status, stdout: result.stdout, calls, flows, logs: (name: string) => existsSync(join(work, 'screenshots', `${name}-logcat.txt`)) };
     }
 
     it('T-CI-038: runs every flow once with the dates of the emulator, resets the screen and passes', () => {
@@ -150,6 +150,9 @@ describe('end-to-end flows', () => {
       expect(at('backupnow')).toBeLessThan(at('adb uninstall'));
       expect(at('adb uninstall')).toBeLessThan(at('restored.yaml'));
       for (const file of expected) expect(result.logs(basename(file, '.yaml'))).toBe(true);
+      const paths = readdirSync(join(result.work, 'screenshots'), { recursive: true }).map(String);
+      expect(paths.some((path) => path.endsWith('T-JNY-007- name/commands.json'))).toBe(true);
+      expect(paths.filter((path) => path.includes(':'))).toEqual([]);
     });
 
     it('T-CI-038: a failed flow is named with its failed step, the others still run and the script fails', () => {
@@ -158,6 +161,7 @@ describe('end-to-end flows', () => {
       expect(result.status).toBe(1);
       expect(result.stdout).toContain('::error title=zones::Assertion is false: X is visible');
       expect(result.stdout).toContain(`${all - 1} passed, 1 problems`);
+      expect(readdirSync(join(result.work, 'screenshots'), { recursive: true }).map(String).filter((path) => path.includes(':'))).toEqual([]);
       expect(result.flows.filter((file) => !file.endsWith('before-backup.yaml'))).toHaveLength(all);
     });
 
