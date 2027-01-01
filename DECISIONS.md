@@ -298,3 +298,8 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Decided: the emulator run stays optional and covers layout, keyboard and Android. `tests/helpers/maestro.tsx` replays the same flow files on the real screens in the required job test.
 - Options: emulator only (a changed text is found late, in a check that is not required); make the emulator check required (slow, and it can fail because of the runner); a second set of tests (two descriptions of one journey).
 - Why: one file per journey, a fast required check, and no claim that Node proves the layout (correctness, lower cost).
+
+### D-59: The preview of the back gesture is off
+- Decided: `predictiveBackGestureEnabled` is false. It was true since Part 4.
+- Options: keep it on (React Native 0.88 registers its back callback only on Android 16 and later, see `ReactActivity.java` and `AndroidVersion.kt`, so on Android 13 to 15 the system handles back itself and leaves the app, without the discard question); keep it on and add our own native callback (more native code to maintain); support Android 16 and later only.
+- Why: back has to work on every supported version (correctness), and false is the default of Expo. Lost: the small preview animation. Look again when React Native registers the callback on older versions. Found by T-JNY-005 on the emulator with Android 14. The tests in Node replace the router and could not see it.

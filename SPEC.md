@@ -316,7 +316,7 @@ The two start-of-Part-3 fixes; migration 3 on a new database and as an upgrade f
 
 ### 7.5a Part 4 targets
 
-The sheet bottom inset of 48 and no inset; predictive back flag; back with and without unsaved changes, from a sheet and from the viewer; edge to edge not turned off; orientation default and iPhone only; content width 640 on a 1000 dp window and a 320 dp window; version code from STORE_BUILD_NUMBER, default and invalid values; target and compile SDK 36; the package check on good and bad samples (target level, 16 KB alignment, permissions, INTERNET, version, size); iOS encryption flag, privacy manifest, deployment target and permission texts; store-check and store-release structure (triggers, permissions, secrets, pinned actions, environment, always() clean-up, no store submission); ci.yml job names; listing limits and claims; every dependency named in the data safety file; policy page statements; policy link and URL; store icon sizes and screenshot sizes; checklist names every secret; runbook has no number for a check that was not run. Checks that need Gradle, Xcode, an emulator or a store account do not run in the sandbox and are listed as not run.
+The sheet bottom inset of 48 and no inset; back gesture preview off; back with and without unsaved changes, from a sheet and from the viewer; edge to edge not turned off; orientation default and iPhone only; content width 640 on a 1000 dp window and a 320 dp window; version code from STORE_BUILD_NUMBER, default and invalid values; target and compile SDK 36; the package check on good and bad samples (target level, 16 KB alignment, permissions, INTERNET, version, size); iOS encryption flag, privacy manifest, deployment target and permission texts; store-check and store-release structure (triggers, permissions, secrets, pinned actions, environment, always() clean-up, no store submission); ci.yml job names; listing limits and claims; every dependency named in the data safety file; policy page statements; policy link and URL; store icon sizes and screenshot sizes; checklist names every secret; runbook has no number for a check that was not run. Checks that need Gradle, Xcode, an emulator or a store account do not run in the sandbox and are listed as not run.
 
 ### 7.6 ID chain (S2)
 
@@ -510,7 +510,7 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 
 - Play takes `.aab`. Build that and a signed `.apk` from the same commit and version.
 - Target API 36 or higher (CI fails if lower). Native libraries support 16 KB pages (checked in CI).
-- Android 16: edge to edge; large screens may ignore the portrait lock; predictive back is on (`predictiveBackGestureEnabled` true, and unsaved changes are handled with it).
+- Android 16: edge to edge; large screens may ignore the portrait lock; the preview animation of the back gesture is off (`predictiveBackGestureEnabled` false, D-59). Back itself works and unsaved changes are handled.
 - The layout works on tablets, in landscape and in split screen.
 - Code and resource shrinking on release, and device-check runs on that build.
 
@@ -544,8 +544,8 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 ### 13.1 Part 4 contracts
 
 - Version name: `package.json` only (semver). Android version code and iOS build number: STORE_BUILD_NUMBER, a whole number from 1 to 2100000000 (default 1, anything else stops the config). CI passes `github.run_number` (`store-release` passes `run_number * 100 + run_attempt`, so a re-run of the jobs gets a new code).
-- Android config: `predictiveBackGestureEnabled` true, orientation `default` (the iPhone app stays iPhone only), `targetSdkVersion` 36 (TARGET_SDK_MIN) and `compileSdkVersion` 37 (the React Native 0.88 default, 36 or higher is the rule), shrinking on. Screens use at most MAX_CONTENT_WIDTH, centred. Insets: F-UI-14 and UIUX section 4.
-- Unsaved changes: the form already asks "Discard changes?" on back and Close (`usePreventRemove`). Part 4 proves it with predictive back on, and sheets and the viewer close first.
+- Android config: `predictiveBackGestureEnabled` false (D-59), orientation `default` (the iPhone app stays iPhone only), `targetSdkVersion` 36 (TARGET_SDK_MIN) and `compileSdkVersion` 37 (the React Native 0.88 default, 36 or higher is the rule), shrinking on. Screens use at most MAX_CONTENT_WIDTH, centred. Insets: F-UI-14 and UIUX section 4.
+- Unsaved changes: the form already asks "Discard changes?" on back and Close (`usePreventRemove`). Sheets and the viewer close first. T-JNY-005 proves the back button on the emulator.
 - Package check (`scripts/check-store-package.mjs`): target SDK at least TARGET_SDK_MIN, every `.so` aligned to PAGE_SIZE_MIN, permissions only from the allow list, no INTERNET, semver version name, a version code, size at most MAX_APK_MB (`.apk`) or MAX_AAB_MB (`.aab`).
 - Workflows: `store-check` (pull requests, read-only, no secret), `store-release` (by hand, environment `store`, the only workflow with secrets), `pages` (publishes `docs/privacy`). The release secrets are ANDROID_UPLOAD_KEYSTORE_BASE64, ANDROID_UPLOAD_KEYSTORE_PASSWORD, ANDROID_UPLOAD_KEY_ALIAS, ANDROID_UPLOAD_KEY_PASSWORD, APPLE_CERTIFICATE_P12_BASE64, APPLE_CERTIFICATE_PASSWORD, APPLE_PROVISIONING_PROFILE_BASE64 and APPLE_TEAM_ID.
 - iOS: `ITSAppUsesNonExemptEncryption` false, `supportsTablet` false, deployment target 15.1 or higher (set to 16.4, the minimum of Expo SDK 58's own modules, D-50), a privacy manifest with `NSPrivacyTracking` false and the required-reason entries the dependencies need (read from the manifests in `node_modules`, listed in D-50).
@@ -687,7 +687,7 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 
 | F-ID | Title | Tests |
 |---|---|---|
-| F-STORE-01 | Predictive back and unsaved changes | T-STORE-001, T-STORE-002, T-STORE-003 |
+| F-STORE-01 | Back and unsaved changes | T-STORE-001, T-STORE-002, T-STORE-003 |
 | F-STORE-02 | Edge to edge | T-STORE-004, T-STORE-005 |
 | F-STORE-03 | Tablets, landscape and split screen | T-STORE-006, T-STORE-007, T-STORE-008 |
 | F-STORE-04 | Version name and number | T-STORE-009, T-STORE-010, T-STORE-011 |

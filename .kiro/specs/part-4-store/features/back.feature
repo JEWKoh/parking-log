@@ -1,10 +1,10 @@
-Feature: Predictive back and unsaved changes
-  The form asks before it throws away changes, with the Android 16 back gesture on.
+Feature: Back and unsaved changes
+  The form asks before it throws away changes, on every supported Android version.
 
   @F-STORE-01 @SC-STORE-01a
-  Scenario: Predictive back is on
+  Scenario: The app hears the back button
     When the app config is read
-    Then predictiveBackGestureEnabled is true
+    Then predictiveBackGestureEnabled is false
 
   @F-STORE-01 @SC-STORE-01b
   Scenario: Back with unsaved changes
