@@ -23,20 +23,38 @@ function walk(dir: string, accept: (file: string) => boolean): string[] {
   });
 }
 
+type Overrides = { [name: string]: string | Overrides };
+
 interface PackageJson {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
-  overrides?: Record<string, string>;
+  overrides?: Overrides;
 }
 
 const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as PackageJson;
+
+/** Every override as the path of package names to it and its version. */
+function overrideList(overrides: Overrides = {}, path: string[] = []): { path: string[]; version: string }[] {
+  return Object.entries(overrides).flatMap(([name, value]) =>
+    typeof value === 'string' ? [{ path: [...path, name], version: value }] : overrideList(value, [...path, name]),
+  );
+}
+
+/** The version of `name` that a package at `from` in the lockfile gets, looked up the way Node does. */
+function resolvedVersion(packages: Record<string, { version?: string }>, from: string, name: string): string | undefined {
+  for (let base = from; ; base = base.slice(0, Math.max(0, base.lastIndexOf('/node_modules/')))) {
+    const found = packages[`${base === '' ? '' : `${base}/`}node_modules/${name}`];
+    if (found || base === '') return found?.version;
+    if (!base.includes('/node_modules/')) return packages[`node_modules/${name}`]?.version;
+  }
+}
 
 describe('dependencies', () => {
   it('T-SEC-020: package.json has exact versions only and a lockfile exists', () => {
     const versions = {
       ...packageJson.dependencies,
       ...packageJson.devDependencies,
-      ...packageJson.overrides,
+      ...Object.fromEntries(overrideList(packageJson.overrides).map(({ path, version }) => [path.join(' > '), version])),
     };
     expect(Object.keys(versions).length).toBeGreaterThan(5);
     for (const [name, version] of Object.entries(versions)) {
@@ -45,6 +63,32 @@ describe('dependencies', () => {
     expect(existsSync(join(root, 'package-lock.json'))).toBe(true);
     const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')) as { lockfileVersion: number };
     expect(lock.lockfileVersion).toBeGreaterThanOrEqual(3);
+  });
+
+  it('T-SEC-020: the lockfile uses every override, and no override is left without its package', () => {
+    const { packages } = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')) as {
+      packages: Record<string, { version?: string }>;
+    };
+    for (const { path, version } of overrideList(packageJson.overrides)) {
+      const name = path[path.length - 1]!;
+      const owner = path[path.length - 2];
+      if (owner === undefined) {
+        const copies = Object.keys(packages).filter((key) => key.endsWith(`node_modules/${name}`));
+        expect({ name, versions: [...new Set(copies.map((key) => packages[key]!.version))] }).toEqual({ name, versions: [version] });
+        continue;
+      }
+      // An owner can be limited to a major version: test-exclude@7.
+      const [, ownerName, major] = /^(@?[^@]+)(?:@(\d+))?$/.exec(owner)!;
+      const owners = Object.keys(packages).filter(
+        (key) =>
+          key.endsWith(`node_modules/${ownerName}`) &&
+          (major === undefined || packages[key]!.version!.split('.')[0] === major),
+      );
+      expect({ owner, found: owners.length > 0 }).toEqual({ owner, found: true });
+      for (const key of owners) {
+        expect({ key, name, version: resolvedVersion(packages, key, name) }).toEqual({ key, name, version });
+      }
+    }
   });
 
   it('T-SEC-021: no dependency name matches the analytics, ads or crash-reporting deny list', () => {
@@ -108,7 +152,7 @@ describe('CI files', () => {
     }
   });
 
-  it('T-CI-004: dependabot.yml covers npm and github-actions in one group each and leaves Expo-managed versions alone', () => {
+  it('T-CI-004: dependabot.yml covers npm and github-actions in one group for each kind of update and leaves Expo-managed versions alone', () => {
     const file = join(root, '.github', 'dependabot.yml');
     expect(existsSync(file)).toBe(true);
     const text = readFileSync(file, 'utf8');
@@ -117,6 +161,8 @@ describe('CI files', () => {
     const actions = sections.find((section) => /^["']?github-actions["']?\s/.test(section)) ?? '';
     for (const section of [npm, actions]) {
       expect(section).toMatch(/groups:\s+[\w-]+:\s+patterns:\s*\["\*"\]/);
+      // A group without applies-to is for version updates only.
+      expect(section).toMatch(/[\w-]+:\s+applies-to:\s*security-updates\s+patterns:\s*\["\*"\]/);
     }
 
     const rules = [...npm.matchAll(/- dependency-name:\s*"([^"]+)"\s+update-types:\s*\[([^\]]*)\]/g)].map((m) => ({
