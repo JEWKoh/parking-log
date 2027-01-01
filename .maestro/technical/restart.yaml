@@ -1,0 +1,15 @@
+appId: io.github.jewkoh.parkinglog
+name: "T-DEV-001: a parking is still there after the app was stopped"
+---
+- runFlow: ../shared/start.yaml
+- runFlow:
+    file: ../shared/add-parking.yaml
+    env:
+      BUILDING: Test Mall
+      LOT: "12"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "B1, Lot 12"
+    timeout: 90000
+- assertVisible: "Test Mall"

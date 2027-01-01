@@ -1,0 +1,24 @@
+# Journey 5 in UIUX.md: I change my mind.
+appId: io.github.jewkoh.parkinglog
+name: "T-JNY-005: leaving a form with changes asks first"
+---
+- runFlow: ../shared/start.yaml
+# Nothing typed: no question.
+- tapOn: "Add parking"
+- tapOn: "Close"
+- assertVisible: "No parking saved yet."
+# Close keeps the text when I choose to keep editing.
+- tapOn: "Add parking"
+- tapOn: "Lot number"
+- inputText: "99"
+- hideKeyboard
+- tapOn: "Close"
+- assertVisible: 'Discard changes\?'
+- takeScreenshot: screenshots/journeys/5-discard
+- tapOn: "Keep editing"
+- assertVisible: "99"
+# The back button of the phone asks the same question.
+- back
+- assertVisible: 'Discard changes\?'
+- tapOn: "Discard"
+- assertVisible: "No parking saved yet."

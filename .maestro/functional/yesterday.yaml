@@ -1,0 +1,27 @@
+# Journey 4 in UIUX.md: I forgot to log it yesterday. TODAY and YESTERDAY are the dates of the phone, written as
+# the app writes them ("Thu 31 Dec 2026"). scripts/device-journeys.sh passes them.
+appId: io.github.jewkoh.parkinglog
+name: "T-JNY-004: a parking of yesterday"
+---
+- runFlow: ../shared/start.yaml
+- tapOn: "Add parking"
+- assertVisible: ${TODAY}
+# The next day is not offered on today.
+- tapOn: "Next day"
+- assertVisible: ${TODAY}
+- tapOn: "Previous day"
+- assertVisible: ${YESTERDAY}
+- tapOn: "Choose building"
+- tapOn: "Filter buildings"
+- inputText: "Test Mall"
+- hideKeyboard
+- tapOn: "Add Test Mall"
+- tapOn: "Choose level"
+- tapOn: "B1"
+- tapOn: "Lot number"
+- inputText: "12"
+- hideKeyboard
+- takeScreenshot: screenshots/journeys/4-yesterday
+- tapOn: "Save"
+- assertVisible: "B1, Lot 12"
+- assertVisible: ${YESTERDAY}

@@ -1,9 +1,8 @@
 # Main flow of the records feature: add a building, choose a level and a lot, save, open Trends, edit, delete,
 # set Home and delete all data. It also checks that the photo section and its note show on the form.
-# The camera, the photo picker and the gallery are system screens and are not automated here: taking,
-# choosing, viewing and removing photos are covered by the screen and adapter tests only. Also not automated:
-# the 60-day expiry (a fresh app has no old records), chips (they need an earlier visit to a building) and the splash
-# screenshot (the script starts the app but takes no screenshot of the splash). Run twice by device-check.yml, once with the device in light mode
+# Journey 1 in UIUX.md. The other journeys are in .maestro/functional, and .maestro/technical holds the technical flows.
+# The camera is a screen of Android and is a manual check (docs/release-tests.md). The script takes no screenshot of
+# the splash. Run twice by device-check.yml, once with the device in light mode
 # and once in dark mode (MODE is light or dark). Screenshots go to screenshots/ for the artifact.
 # Every text below must exist in src, except the id android:id/button1: tests/scripts/device-check.test.ts
 # checks it. Maestro reads a text as a case-insensitive regular expression, so "?" is written as '\?'.
@@ -13,7 +12,7 @@
 # The flow name is plain text: Maestro 2.14 does not substitute MODE in it. MODE is used in the
 # screenshot names, where it is substituted.
 appId: io.github.jewkoh.parkinglog
-name: Main flow
+name: "T-JNY-001: my first parking, Trends, Home and delete everything"
 ---
 # Clean start: an empty list.
 - launchApp:

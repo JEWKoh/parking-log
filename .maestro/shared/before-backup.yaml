@@ -1,0 +1,9 @@
+# Not a test. It saves the parking that T-DEV-008 looks for after the restore.
+appId: io.github.jewkoh.parkinglog
+---
+- runFlow: ../shared/start.yaml
+- runFlow:
+    file: ../shared/add-parking.yaml
+    env:
+      BUILDING: Test Mall
+      LOT: "12"

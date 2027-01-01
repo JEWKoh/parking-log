@@ -1,0 +1,28 @@
+# Journey 2 in UIUX.md: back at a building I know.
+appId: io.github.jewkoh.parkinglog
+name: "T-JNY-002: a usual level is filled in with one tap"
+---
+- runFlow: ../shared/start.yaml
+- runFlow:
+    file: ../shared/add-parking.yaml
+    env:
+      BUILDING: Test Mall
+      LOT: "12"
+- tapOn: "Add parking"
+- tapOn: "Choose building"
+- tapOn: "Test Mall"
+- assertVisible: "Usual here"
+# Nothing is filled without a tap.
+- assertVisible: "Choose level"
+- takeScreenshot: screenshots/journeys/2-usual-level
+- tapOn: "Use B1"
+- assertVisible: "Level, B1"
+# The lot number is never suggested.
+- tapOn: "Save"
+- assertVisible: "Enter the lot number"
+- tapOn: "Lot number"
+- inputText: "45"
+- hideKeyboard
+- tapOn: "Save"
+- assertVisible: "B1, Lot 45"
+- assertVisible: "B1, Lot 12"

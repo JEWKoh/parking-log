@@ -1,0 +1,37 @@
+# The script sets 320 dp width, font scale 2 and the three-button bar before this flow.
+appId: io.github.jewkoh.parkinglog
+name: "T-DEV-004: 320 dp, the largest text and the three-button bar"
+---
+- runFlow: ../shared/start.yaml
+- runFlow:
+    file: ../shared/add-parking.yaml
+    env:
+      BUILDING: Test Mall
+      LOT: "12"
+- takeScreenshot: screenshots/technical/small-list
+# The last row of each sheet can be reached above the navigation bar.
+- tapOn: "Add parking"
+- takeScreenshot: screenshots/technical/small-form
+- tapOn: "Choose building"
+- scrollUntilVisible:
+    element: "Privacy policy"
+- takeScreenshot: screenshots/technical/small-building-list
+- tapOn: "Close list"
+- scrollUntilVisible:
+    element: "Choose level"
+- tapOn: "Choose level"
+- scrollUntilVisible:
+    element: "21"
+    timeout: 60000
+- takeScreenshot: screenshots/technical/small-level-list
+- tapOn: "Close list"
+- scrollUntilVisible:
+    element: "Kept in the app for 30 days. Photos you take are also saved to your gallery."
+- takeScreenshot: screenshots/technical/small-form-end
+- tapOn: "Close"
+- tapOn: "Trends"
+- assertVisible: "4 weeks"
+- takeScreenshot: screenshots/technical/small-trends
+- scrollUntilVisible:
+    element: "Where you usually park"
+- takeScreenshot: screenshots/technical/small-trends-end

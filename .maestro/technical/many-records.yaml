@@ -1,0 +1,17 @@
+# The script puts 600 parkings and 300 photos on the phone (scripts/make-device-data.mjs) and measures the start.
+appId: io.github.jewkoh.parkinglog
+name: "T-DEV-007: 600 parkings and 300 photos"
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "B1, Lot 600"
+    timeout: 90000
+- takeScreenshot: screenshots/technical/many-list
+- scrollUntilVisible:
+    element: "B1, Lot 580"
+    timeout: 60000
+- tapOn: "Trends"
+- tapOn: "8 weeks"
+- assertVisible: "Total parkings"
+- assertVisible: "560"
+- takeScreenshot: screenshots/technical/many-trends

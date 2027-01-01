@@ -1,0 +1,24 @@
+# Journey 6 in UIUX.md: I miss a field.
+appId: io.github.jewkoh.parkinglog
+name: "T-JNY-006: Save names every missing detail"
+---
+- runFlow: ../shared/start.yaml
+- tapOn: "Add parking"
+- tapOn: "Save"
+- assertVisible: "Choose a building"
+- assertVisible: "Choose a level"
+- assertVisible: "Enter the lot number"
+- takeScreenshot: screenshots/journeys/6-missing-details
+- tapOn: "Choose building"
+- tapOn: "Filter buildings"
+- inputText: "Test Mall"
+- hideKeyboard
+- tapOn: "Add Test Mall"
+- assertNotVisible: "Choose a building"
+- tapOn: "Choose level"
+- tapOn: "B1"
+- tapOn: "Lot number"
+- inputText: "12"
+- hideKeyboard
+- tapOn: "Save"
+- assertVisible: "B1, Lot 12"

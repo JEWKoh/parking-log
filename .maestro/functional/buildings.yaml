@@ -1,0 +1,41 @@
+# Journey 7 in UIUX.md: I tidy my building list.
+appId: io.github.jewkoh.parkinglog
+name: "T-JNY-007: rename and delete buildings"
+---
+- runFlow: ../shared/start.yaml
+- runFlow:
+    file: ../shared/add-parking.yaml
+    env:
+      BUILDING: Old Mall
+      LOT: "12"
+- tapOn: "Add parking"
+- tapOn: "Choose building"
+- tapOn: "Edit Old Mall"
+- tapOn: "Rename"
+- tapOn: "Building name"
+- eraseText
+- inputText: "New Mall"
+- hideKeyboard
+- tapOn: "Save name"
+- assertVisible: "Edit New Mall"
+# A building with a parking cannot be deleted.
+- tapOn: "Delete"
+- assertVisible: "This is used by a saved parking, so it cannot be deleted."
+- takeScreenshot: screenshots/journeys/7-building-in-use
+# An unused one can.
+- tapOn: "Filter buildings"
+- inputText: "Spare"
+- hideKeyboard
+- tapOn: "Add Spare"
+- tapOn: "Building, Spare"
+- tapOn: "Edit Spare"
+- tapOn: "Delete"
+- assertVisible: 'Delete Spare\?'
+- tapOn:
+    id: "android:id/button1"
+- assertNotVisible: "Edit Spare"
+- tapOn: "Close list"
+- assertVisible: "Choose building"
+- tapOn: "Close"
+# The saved parking shows the new name.
+- assertVisible: "New Mall"

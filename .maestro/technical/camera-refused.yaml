@@ -1,0 +1,23 @@
+appId: io.github.jewkoh.parkinglog
+name: "T-DEV-002: the app works when the camera is refused"
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: "No parking saved yet."
+    timeout: 90000
+- tapOn: "Add parking"
+- scrollUntilVisible:
+    element: "Take photo"
+- tapOn: "Take photo"
+# Android asks. When it does not ask because the permission is already refused, this step is skipped.
+- tapOn:
+    id: "com.android.permissioncontroller:id/permission_deny_button"
+    optional: true
+- assertVisible: "Camera access is off. You can still choose a photo from your library."
+- assertVisible: "Choose photo"
+- takeScreenshot: screenshots/technical/camera-refused
+- tapOn: "Close"
+- assertVisible: "No parking saved yet."
