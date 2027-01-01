@@ -121,6 +121,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | F-UI-07 | All validation messages at once | features/ui.feature | 1 |
 | F-UI-08 | Home screen title | features/ui.feature | 1 |
 | F-UI-09 | Empty state is centred | features/ui.feature | 1 |
+| F-UI-14 | Sheets and the photo viewer clear the bottom inset (added in Part 4) | features/ui.feature | 1 |
 | NF-UI-03 | Touch targets and labels | features/ui.feature | 1 |
 | NF-UI-04 | Theme in one file | features/ui.feature | 1 |
 | NF-UI-05 | Two-tab shell | features/ui.feature | 1 |
@@ -311,6 +312,9 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-UI-011 | F-UI-09 | SC-UI-09a | component | The empty state fills the space above the button and centres its content |
 | T-UI-012 | F-UI-10 | SC-UI-10a | component | In dark mode the header uses the dark surface, divider and text colours |
 | T-UI-013 | F-UI-10 | SC-UI-10b | component | In light mode the header uses the light surface, divider and text colours |
+| T-UI-029 | F-UI-14 | SC-UI-14a | component | With a bottom inset of 48 the content of a sheet has bottom padding of space.s4 plus 48 |
+| T-UI-030 | F-UI-14 | SC-UI-14b | component | With insets of 48 the photo viewer pads its picture and header by those insets, bottom included |
+| T-UI-031 | F-UI-14 | SC-UI-14c | component | Without a provider, or with an inset of 0, the sheet padding stays space.s4 |
 | T-UI-004 | NF-UI-03 | SC-UI-03a | component | All buttons on the screens have a label and a minimum 48 dp target |
 | T-UI-005 | NF-UI-04 | SC-UI-04a | script | No raw colour literal exists outside src/shared/theme |
 | T-UI-014 | NF-UI-04 | SC-UI-04b | script | No font size number is written outside src/shared/theme |

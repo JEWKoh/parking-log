@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 
 import type { Building, BuildingSearchResult } from '@/features/buildings';
 import { AppText } from '@/shared/components/app-text';
@@ -8,6 +8,7 @@ import { confirmAction } from '@/shared/components/confirm';
 import { HomeIcon, CheckIcon } from '@/shared/components/icons';
 import { Sheet } from '@/shared/components/sheet';
 import { FieldError, TextField } from '@/shared/components/text-field';
+import { POLICY_URL } from '@/shared/constants';
 import { AppError, messageForError } from '@/shared/errors';
 import { useServices } from '@/shared/services';
 import { shape, space, usePalette } from '@/shared/theme';
@@ -236,6 +237,19 @@ export function BuildingSheet({ selectedId, onSelect, onClose, onChanged, onData
       <View style={{ marginTop: space.s5, paddingTop: space.s4, borderTopWidth: shape.borderWidth, borderTopColor: palette.divider }}>
         <Button variant="danger" label="Delete all my data" onPress={confirmDeleteAll} />
       </View>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel="Privacy policy"
+        onPress={() => {
+          // No browser can mean a rejected promise. The list stays open and nothing else happens.
+          Linking.openURL(POLICY_URL).catch(() => undefined);
+        }}
+        style={{ minHeight: shape.minTouch, justifyContent: 'center', alignItems: 'center', marginTop: space.s3 }}
+      >
+        <AppText variant="caption" tone="accent">
+          Privacy policy
+        </AppText>
+      </Pressable>
     </Sheet>
   );
 }

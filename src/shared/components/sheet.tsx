@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { useAppInactive } from '@/shared/components/app-cover';
 import { AppText } from '@/shared/components/app-text';
 import { Button } from '@/shared/components/button';
 import { CloseIcon } from '@/shared/components/icons';
+import { MAX_CONTENT_WIDTH } from '@/shared/constants';
 import { shape, space, usePalette } from '@/shared/theme';
 
 interface SheetProps {
@@ -19,6 +21,8 @@ interface SheetProps {
 export function Sheet({ title, onClose, contentTestID, children }: SheetProps) {
   const palette = usePalette();
   const inactive = useAppInactive();
+  // The sheet is edge to edge: its last row must scroll above the navigation or gesture bar (F-UI-14).
+  const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView
@@ -28,6 +32,9 @@ export function Sheet({ title, onClose, contentTestID, children }: SheetProps) {
         <View
           style={{
             maxHeight: '85%',
+            width: '100%',
+            maxWidth: MAX_CONTENT_WIDTH,
+            alignSelf: 'center',
             backgroundColor: palette.surface,
             borderTopLeftRadius: shape.radius,
             borderTopRightRadius: shape.radius,
@@ -58,7 +65,7 @@ export function Sheet({ title, onClose, contentTestID, children }: SheetProps) {
           <ScrollView
             testID={contentTestID}
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ padding: space.s4, gap: space.s2 }}
+            contentContainerStyle={{ padding: space.s4, paddingBottom: space.s4 + bottomInset, gap: space.s2 }}
           >
             {children}
           </ScrollView>

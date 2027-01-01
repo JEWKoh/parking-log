@@ -227,3 +227,49 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Decided: Hallmark (nutlope/hallmark at commit 04977e15f3dfd6ee4b74c887dac3eb52665d6c92) is used as a review checklist for app screens and charts (SPEC.md 8.2, row E). Its files are read from the source and not copied into the repository. Its scripts, themes, photos and tokens are not used, and no package is added.
 - Options: install it and run its scripts; copy its rules into the repository; skip it.
 - Why: it is made for websites, and SPEC.md, UIUX.md and the theme file already set this app's rules and win where they differ. Reading the checklist costs nothing and can find real problems in states, charts and dark mode.
+
+### D-45: Store rules checked on 31 Dec 2026, with what is verified and what is not
+- Decided: Read on the official page on 31 Dec 2026: [target API](https://support.google.com/googleplay/android-developer/answer/11926878) (new apps and updates must target Android 16, API 36, from 31 Aug 2026; an extension request runs to 1 Nov 2026; existing apps need API 35 to stay available to new users on newer OS), [Play listing limits](https://support.google.com/googleplay/android-developer/answer/9859152) (name 30, short description 80, full description 4000, version code up to 2100000000, upload as `.aab` with Play App Signing) and [Play screenshots](https://support.google.com/googleplay/android-developer/answer/9866151) (phone: 2 to 8 images, PNG without alpha or JPEG, up to 8 MB, each side 320 to 3840 px, long side at most 2.3 times the short side). Read on the official page in the review on 1 Jan 2027: the [16 KB page size rule](https://developer.android.com/guide/practices/page-sizes) (apps that target API 35 or higher; an update without support cannot be released from 1 Feb 2027), [Apple upload minimums](https://developer.apple.com/news/upcoming-requirements/) (Xcode 26 and the iOS 26 SDK since 28 Apr 2026, deployment target iOS 13 or later since 9 Sep 2026; the page names no iOS 27 or iOS 15 rule), the [App Store text limits](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) (promotional text 170, description 4000, keywords 100 bytes and each longer than two characters, what's new 4000), the Play feature graphic (required, 1024 by 500, no alpha, on the screenshots page above) and the [closed test for new personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465) (12 testers, 14 days in a row). Still UNVERIFIED: the App Store name and subtitle limits (30 each), the screenshot sizes of Apple and the [privacy manifest](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files) page. Check them in App Store Connect.
+- Options: trust P9 without a check; wait for network access; write only the facts that were read.
+- Why: a wrong limit would fail a store upload late, so each claim says whether it was read, and the checks (package script, listing test) use the values above until the owner confirms them.
+
+### D-46: The sheet and the photo viewer read the insets from the safe-area context
+- Decided: `Sheet` adds the bottom inset to the padding of its scrolling content and `PhotoViewer` pads by all four insets, both read with `useContext(SafeAreaInsetsContext)` (no provider means 0). The tests use `SafeAreaProvider` with `initialMetrics` and an inset of 48. The photo viewer no longer uses `SafeAreaView`, which a Modal may leave at 0 on Android.
+- Options: `useSafeAreaInsets()` (throws when there is no provider, so every existing sheet test would need one); `SafeAreaView` in the sheet (padding lands outside the scroll area, so the last row cannot scroll above the bar); a fixed padding (wrong on phones with a gesture bar).
+- Why: content can scroll above the bar, and no existing test changes. A later look at a real device is still needed (not run here).
+
+### D-47: Free orientation, one content width, iPhone only on iOS
+- Decided: Android orientation is `default` because Android 16 ignores a portrait lock on large screens anyway; every screen limits its content to MAX_CONTENT_WIDTH (640 dp) and centres it; iOS stays iPhone only (`supportsTablet` false).
+- Options: keep the portrait lock (ignored on tablets, so the layout is untested there); a second tablet layout (more code, nobody asked for it); `supportsTablet` true.
+- Why: one narrow layout works at 320 dp, in landscape and on tablets, with the least code.
+
+### D-48: Version code from STORE_BUILD_NUMBER, name from package.json
+- Decided: `package.json` holds the one semver name. `android.versionCode` and `ios.buildNumber` come from the environment variable STORE_BUILD_NUMBER (CI: `github.run_number`; default 1; whole number from 1 to 2100000000, otherwise the config stops).
+- Options: a number written in app.json by hand (forgotten, so the store refuses the upload); `autoIncrement` of EAS (needs an Expo account and a server); a date-based number.
+- Why: it rises with every CI run with no account and no commit, and a wrong value stops the build instead of reaching the store.
+
+### D-49: Release workflow, policy page and package check use no new package
+- Decided: `store-release` is by hand only in the environment `store` and is the only workflow with secrets; it signs after the build with `apksigner`, `jarsigner` and `xcodebuild` (the generated Gradle project is not in the repository to patch) and makes the SBOM with `npm sbom --sbom-format cyclonedx` (npm 10 and later). `pages` copies `docs/privacy` to `_site/privacy` (so the address ends in `/privacy/`) and publishes it with GitHub's own Pages actions pinned to SHAs. The package check is one `.mjs` file that reads zip and ELF headers itself. The policy link opens the page with `Linking.openURL` (the browser does the network call, the app needs no INTERNET).
+- Options: Fastlane or EAS Submit (accounts, and an automatic store submit that P9 forbids); a CycloneDX action (a third-party action to pin and trust); a site generator for the policy; a WebView in the app (needs INTERNET).
+- Why: no new dependency (checked with NF-STORE-16), fewer secrets, and the release stays a manual decision by the owner. The 60 MB size limit in the package check is our own, chosen to catch a build that grew by mistake.
+
+### D-50: iOS privacy manifest from the installed packages, deployment target 16.4
+- Decided: `ios.privacyManifests` lists the union of the `PrivacyInfo.xcprivacy` files found in `node_modules` on the day of Part 4: react-native (FileTimestamp C617.1, UserDefaults CA92.1, SystemBootTime 35F9.1), expo-constants (UserDefaults CA92.1), expo-file-system (FileTimestamp 0A2A.1 and 3B52.1, DiskSpace E174.1 and 85F4.1), expo-media-library (FileTimestamp 0A2A.1), expo-system-ui (UserDefaults CA92.1). No package ships a tracking domain or collected data type. `ios.deploymentTarget` is 16.4.
+- Options: no app-level manifest (relies on each pod's own bundle, and Apple reads the app's merged manifest); 15.1 (the P9 floor, but Expo SDK 58 podspecs for expo-modules-core and expo-sqlite require 16.4).
+- Why: the merged list matches what the code can touch (correctness), and 16.4 is the lowest target that builds. The manifests were read from files, not from the Apple page (not fetched, D-45). The other packages have no manifest of their own.
+
+### D-51: Store texts claim what was checked, the release stays a draft
+- Decided: the policy page and the iPhone listing say the app's own code makes no network request, not that the phone has no network access (iOS has no system block, SECURITY section 5). The dependency table says "None known". The Android backup note says the database folder only. The store release creates a draft GitHub Release marked sideload only, `check-secrets` stops on an existing release before the builds, the build number is `run_number * 100 + run_attempt`, and `check-store-package.mjs` also requires `maxSdkVersion="32"` on WRITE_EXTERNAL_STORAGE.
+- Options: keep the plain "no network access" wording; publish the release at once; keep `run_number` alone.
+- Why: a public policy must match what was verified (correctness). A draft lets the owner run the manual checks first (safety). `run_number` does not change on a re-run, so a second upload would be rejected as a duplicate code.
+- Not changed, see `.kiro/specs/part-4-store/review.md`: the iOS signing overrides (cannot be tried here) and the aab manifest read (apkanalyzer cannot print a bundle manifest).
+
+### D-52: One platform at a time, and the profile only on the app target
+- Decided: `store-release` asks for android (default), ios or both and checks only the secrets of that choice. `scripts/set-ios-signing.mjs` writes the signing settings into the app target of the generated project and turns off separate signing of the Pods targets.
+- Options: always need all eight secrets (Android waits for a paid Apple account); signing settings on the `xcodebuild` command line (they reach every target, and Xcode stops with "does not support provisioning profiles"); Fastlane (a new tool).
+- Why: Android can go out first, and the iOS build no longer has a known reason to fail. The signed iOS build has still never run.
+
+### D-53: One size limit per file type
+- Decided: the package check allows an `.apk` up to 112 MB and an `.aab` up to 76 MB, about 20 percent above the sizes measured in CI run 53004696317 (`.apk` 92.9 MB, `.aab` 63.1 MB). The numbers are our own, not store rules.
+- Options: keep one limit of 60 MB (both real files fail); one raised limit for both types (too loose for the `.aab`); drop processor types or libraries to fit (changes the app, not wanted).
+- Why: the `.apk` holds native code for four processor types and is much bigger than what Play sends to one phone, so one number fits neither file; per-type limits still catch a build that grew by mistake.

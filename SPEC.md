@@ -47,7 +47,7 @@ Part 5 (backup service) is built only on request. See section 3.
 | 4 | Store | Store builds, signing, listing, privacy policy, store checks |
 | 5 | Backup | On request only. One line: backup becomes one small microservice with its own database and file storage; each request carries a short-lived signed token that the service checks itself; the app works fully without it. Nothing is built for it. |
 
-One branch and one pull request per Part (`part-<n>-<name>`). Inside a Part, work is split into batches `K-<part>.<batch>.<n>`. Part 1 batches: 1.1 project set-up, 1.2 spec documents and failing tests, 1.3 storage, rules and configuration, 1.4 screens, 1.5 CI and wrap-up (see `.kiro/specs/part-1-records/tasks.md`). Part 2 batches: 2.1 spec documents, 2.2 feature files and failing tests, 2.3 storage, rules and configuration, 2.4 screens, 2.5 CI and wrap-up (see `.kiro/specs/part-2-photos/tasks.md`). Part 3 batches: 3.1 spec documents, 3.2 feature files and failing tests, 3.3 storage, rules, services and the two start-of-Part-3 fixes, 3.4 screens, 3.5 CI, documents and review (see `.kiro/specs/part-3-trends/tasks.md`).
+One branch and one pull request per Part (`part-<n>-<name>`). Inside a Part, work is split into batches `K-<part>.<batch>.<n>`. Part 1 batches: 1.1 project set-up, 1.2 spec documents and failing tests, 1.3 storage, rules and configuration, 1.4 screens, 1.5 CI and wrap-up (see `.kiro/specs/part-1-records/tasks.md`). Part 2 batches: 2.1 spec documents, 2.2 feature files and failing tests, 2.3 storage, rules and configuration, 2.4 screens, 2.5 CI and wrap-up (see `.kiro/specs/part-2-photos/tasks.md`). Part 3 batches: 3.1 spec documents, 3.2 feature files and failing tests, 3.3 storage, rules, services and the two start-of-Part-3 fixes, 3.4 screens, 3.5 CI, documents and review (see `.kiro/specs/part-3-trends/tasks.md`). Part 4 batches: 4.1 spec documents and the start-of-Part fix (sheet bottom inset, F-UI-14), 4.2 Android build and CI, 4.3 iOS, listing, policy and checklist, 4.4 documents and review (see `.kiro/specs/part-4-store/tasks.md`).
 
 Part 1 built no photo, trend or expiry code. The 60-day record expiry runs together with the memory update, so it ships in Part 3 (D-12). Part 1 and Part 2 kept records and enforced the 60-day date window on new and changed dates. From Part 3 the app deletes records older than 60 days, shows the line "Records are kept for 60 days." at the end of the parking list, and starts with the two fixes of section 5.5.
 
@@ -77,6 +77,12 @@ Each value is defined here once. Code names each constant in one file (`src/shar
 | RANGE_DAYS | 28 and 56 | The 4-week and 8-week ranges, as entries of one list (Part 3) |
 | TREND_DAYS | 28 | Trend compares the last 28 days with the 28 days before (Part 3) |
 | MEMORY_DAYS | 180 | Stored memory of a building is deleted when its last visit is older than this (Part 3) |
+| TARGET_SDK_MIN | 36 | Lowest Android target and compile SDK (Part 4) |
+| PAGE_SIZE_MIN | 16384 | Native libraries are aligned to this many bytes (Part 4) |
+| MAX_CONTENT_WIDTH | 640 | Widest content of a screen in dp, centred on larger windows (Part 4) |
+| MAX_APK_MB | 112 | Largest `.apk` that the package check accepts; our own limit, about 20 percent above the measured 92.9 MB, not a store limit (Part 4, D-53) |
+| MAX_AAB_MB | 76 | Largest `.aab` that the package check accepts; our own limit, about 20 percent above the measured 63.1 MB, not a store limit (Part 4, D-53) |
+| POLICY_URL | `https://jewkoh.github.io/parking-log/privacy/` | The privacy policy page on GitHub Pages (Part 4) |
 | OPEN_AIR | "OPEN_AIR" | Stored code for the Open air level, displayed as "Open air" |
 
 ### 4.2 Error codes
@@ -309,6 +315,10 @@ Upgrade from migration 1 with existing records; fourth photo rejected; files cle
 
 The two start-of-Part-3 fixes; migration 3 on a new database and as an upgrade from version 2; exact 28 and 56 day boundaries; empty weeks; renamed building counted once; tie order; top 3 order, dots and trend for one level, two alternating levels, four or more levels, and a change of habit; level forgotten below 0.5; same level in two zones; no trend when both periods are empty; same answer before and after records expire; edited or deleted record corrects it; record on day 60 and day 61; most recent parking kept; memory older than 180 days removed; failed clean-up changes nothing; chips fill only when tapped; delete all my data also removes photos and scores; range crossing the year end; the 4 and 8 week switch; the trends reader refuses writes; expired text gone from the database file and the -wal file; no logging of details.
 
+### 7.5a Part 4 targets
+
+The sheet bottom inset of 48 and no inset; predictive back flag; back with and without unsaved changes, from a sheet and from the viewer; edge to edge not turned off; orientation default and iPhone only; content width 640 on a 1000 dp window and a 320 dp window; version code from STORE_BUILD_NUMBER, default and invalid values; target and compile SDK 36; the package check on good and bad samples (target level, 16 KB alignment, permissions, INTERNET, version, size); iOS encryption flag, privacy manifest, deployment target and permission texts; store-check and store-release structure (triggers, permissions, secrets, pinned actions, environment, always() clean-up, no store submission); ci.yml job names; listing limits and claims; every dependency named in the data safety file; policy page statements; policy link and URL; store icon sizes and screenshot sizes; checklist names every secret; runbook has no number for a check that was not run. Checks that need Gradle, Xcode, an emulator or a store account do not run in the sandbox and are listed as not run.
+
 ### 7.6 ID chain (S2)
 
 | Kind | Format |
@@ -469,7 +479,7 @@ Two tabs, "Parking" and "Trends", plus one add/edit screen. The Trends tab was a
 
 ### 10.5 Look and feel
 
-Clean, calm and consistent. One accent colour. Light and dark follow the phone. Touch targets are at least 48 dp. Accessibility labels on every button, image and chart bar. The layout survives large system text. Respect safe areas. The focused field and Save stay reachable with the keyboard open. Replace the template icon and splash with a car on a tissue pack (in Singapore a tissue pack on a seat means "chope", this seat is taken), with no text. The iPhone icon has light, dark and tinted versions. Android has separate foreground, background and monochrome layers. `docs/app-icon.md` explains the design. Values are in UIUX.md.
+Clean, calm and consistent. One accent colour. Light and dark follow the phone. Touch targets are at least 48 dp. Accessibility labels on every button, image and chart bar. The layout survives large system text. Respect safe areas, the bottom one included in sheets and the photo viewer (F-UI-14). The focused field and Save stay reachable with the keyboard open. Replace the template icon and splash with a car on a tissue pack (in Singapore a tissue pack on a seat means "chope", this seat is taken), with no text. The iPhone icon has light, dark and tinted versions. Android has separate foreground, background and monochrome layers. `docs/app-icon.md` explains the design. Values are in UIUX.md.
 
 ## 11. Technology (P5)
 
@@ -493,7 +503,7 @@ Clean, calm and consistent. One accent colour. Light and dark follow the phone. 
 
 ## 13. Part 4: store (P9)
 
-Check the official Google and Apple pages again at the start of Part 4 and record the date and links in DECISIONS.md. Known as of 31 Dec 2026:
+Check the official Google and Apple pages again at the start of Part 4 and record the date and links in DECISIONS.md (D-45). Known as of 31 Dec 2026 (D-45 says which facts were read on the official page and which are still unverified):
 
 **Android**
 
@@ -505,13 +515,13 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 
 **iOS**
 
-- A signed `.ipa` built on macOS. Xcode 26 or newer and the iOS 26 SDK. From April 2027, the iOS 27 SDK and a minimum of iOS 15.
+- A signed `.ipa` built on macOS. Xcode 26 or newer and the iOS 26 SDK, and a deployment target of iOS 13 or later (Apple's page, D-45). Our target is 16.4.
 - Privacy manifests, clear camera and photo text, and `ITSAppUsesNonExemptEncryption` false if it is still true that the app has no encryption of its own. iPhone only (`supportsTablet` false).
 
 **CI**
 
 - `store-check` on pull requests: build the `.aab` and `.apk` without a real key; check target level, page size, permissions, version and size; a macOS runner builds the iOS simulator app and an unsigned archive; fail if Xcode is older than 26.
-- `store-release` is started by hand only, in the protected GitHub environment "store". It builds and signs the `.aab` and `.apk` with the upload key, signs the `.ipa`, uploads them as artifacts, and publishes the signed `.apk` to a GitHub Release tagged with the version. It never submits to a store automatically.
+- `store-release` is started by hand only, in the protected GitHub environment "store". It builds and signs the `.aab` and `.apk` with the upload key, signs the `.ipa`, uploads them as artifacts, and publishes the signed `.apk` to a draft GitHub Release tagged with the version (sideload only; the owner publishes it after the manual checks). It asks for the platform (android, ios or both; android is the default) and needs only the secrets of that platform. It never submits to a store automatically.
 - Secrets come only from that environment and only in `store-release`. Delete temporary files. If a secret is missing, stop and name it. Never create, print or commit a key. Missing secrets do not block the Part.
 - Version name is semver. The Android version code and the iOS build number rise with every store build.
 
@@ -520,7 +530,7 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 - Name, short and full description within limits, category, keywords, release notes and age rating answers.
 - Data safety and App Privacy answers that match the code (expected: the developer collects and shares no data; explain that the phone's own backup may copy records to the user's Google or Apple account; check every dependency).
 - A privacy policy page on GitHub Pages: what is stored; that it stays on the phone apart from the phone's own backup; that photos are deleted after 30 days and records after 60; that a strength score for levels per building is remembered; how to delete everything; camera use; saving to and choosing from the gallery; that the app cannot browse or delete gallery photos; the GitHub issues page as contact. It is linked from the app's building list or Trends footer in one small line.
-- Icons in every required size. Real screenshots, no mock-ups. `STORE-CHECKLIST.md`.
+- Icons in every required size and the Play feature graphic (1024 by 500). Real screenshots, no mock-ups. `STORE-CHECKLIST.md`.
 
 **Quality before release**
 
@@ -529,6 +539,19 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 - An upgrade test from the previous build with records and photos.
 - 600 records and 300 photos on a small emulator with measured numbers.
 - A screen reader pass, largest text, dark mode, no camera permission and full storage.
+
+### 13.1 Part 4 contracts
+
+- Version name: `package.json` only (semver). Android version code and iOS build number: STORE_BUILD_NUMBER, a whole number from 1 to 2100000000 (default 1, anything else stops the config). CI passes `github.run_number` (`store-release` passes `run_number * 100 + run_attempt`, so a re-run of the jobs gets a new code).
+- Android config: `predictiveBackGestureEnabled` true, orientation `default` (the iPhone app stays iPhone only), `targetSdkVersion` 36 (TARGET_SDK_MIN) and `compileSdkVersion` 37 (the React Native 0.88 default, 36 or higher is the rule), shrinking on. Screens use at most MAX_CONTENT_WIDTH, centred. Insets: F-UI-14 and UIUX section 4.
+- Unsaved changes: the form already asks "Discard changes?" on back and Close (`usePreventRemove`). Part 4 proves it with predictive back on, and sheets and the viewer close first.
+- Package check (`scripts/check-store-package.mjs`): target SDK at least TARGET_SDK_MIN, every `.so` aligned to PAGE_SIZE_MIN, permissions only from the allow list, no INTERNET, semver version name, a version code, size at most MAX_APK_MB (`.apk`) or MAX_AAB_MB (`.aab`).
+- Workflows: `store-check` (pull requests, read-only, no secret), `store-release` (by hand, environment `store`, the only workflow with secrets), `pages` (publishes `docs/privacy`). The release secrets are ANDROID_UPLOAD_KEYSTORE_BASE64, ANDROID_UPLOAD_KEYSTORE_PASSWORD, ANDROID_UPLOAD_KEY_ALIAS, ANDROID_UPLOAD_KEY_PASSWORD, APPLE_CERTIFICATE_P12_BASE64, APPLE_CERTIFICATE_PASSWORD, APPLE_PROVISIONING_PROFILE_BASE64 and APPLE_TEAM_ID.
+- iOS: `ITSAppUsesNonExemptEncryption` false, `supportsTablet` false, deployment target 15.1 or higher (set to 16.4, the minimum of Expo SDK 58's own modules, D-50), a privacy manifest with `NSPrivacyTracking` false and the required-reason entries the dependencies need (read from the manifests in `node_modules`, listed in D-50).
+- Listing limits (in `store/listing.md`): Play name 30, short description 80, full description 4000; App Store name 30, subtitle 30, promotional text 170, description 4000, keywords 100 bytes, what's new 4000 (the App Store limits are unverified, D-45). Screenshots: real only, phone size, each side 320 to 3840 px.
+- The policy link: one small "Privacy policy" line at the end of the building list sheet that opens POLICY_URL in the browser. The app gets no INTERNET permission and no new package (NF-STORE-16).
+- The nine quality checks above are a manual runbook in `docs/release-tests.md`. A check that did not run has no number.
+- Requirements, scenarios and tests: `.kiro/specs/part-4-store/requirements.md`.
 
 ## 14. Part 5 (P10), on request only
 
@@ -620,6 +643,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | F-UI-07 | All validation messages at once | T-UI-008, T-UI-009 |
 | F-UI-08 | Home screen title | T-UI-010 |
 | F-UI-09 | Empty state is centred | T-UI-011 |
+| F-UI-14 | Sheets and the photo viewer clear the bottom inset (added at the start of Part 4) | T-UI-029, T-UI-030, T-UI-031 |
 | NF-UI-03 | Touch targets and labels | T-UI-004 |
 | NF-UI-04 | Theme in one file | T-UI-005, T-UI-014 |
 | NF-UI-05 | Two-tab shell | T-UI-006 |
@@ -662,11 +686,28 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | UI, CI | NF-UI-11, NF-UI-12, NF-UI-13, NF-CI-15 |
 | FIX | F-FIX-01 and F-FIX-02 (camera-open mark on throw, one photo folder name) |
 
-### 16.4 Later Parts (areas only)
+### 16.4 Part 4 (planned scenarios and tests are in `.kiro/specs/part-4-store/requirements.md`)
 
-| Part | Areas |
-|---|---|
-| 4 | STORE (builds, signing, listing, policy, checks) |
+| F-ID | Title | Tests |
+|---|---|---|
+| F-STORE-01 | Predictive back and unsaved changes | T-STORE-001, T-STORE-002, T-STORE-003 |
+| F-STORE-02 | Edge to edge | T-STORE-004, T-STORE-005 |
+| F-STORE-03 | Tablets, landscape and split screen | T-STORE-006, T-STORE-007, T-STORE-008 |
+| F-STORE-04 | Version name and number | T-STORE-009, T-STORE-010, T-STORE-011 |
+| F-STORE-05 | Target API 36 and release shrinking | T-STORE-012 |
+| F-STORE-06 | The package check | T-STORE-013 to T-STORE-017, T-STORE-046 |
+| F-STORE-07 | iOS configuration | T-STORE-018, T-STORE-019, T-STORE-020 |
+| F-STORE-08 | The store-check workflow | T-STORE-021, T-STORE-022, T-STORE-023 |
+| F-STORE-09 | The store-release workflow | T-STORE-024 to T-STORE-027, T-STORE-043, T-STORE-044 |
+| F-STORE-10 | Listing text within limits | T-STORE-028, T-STORE-029 |
+| F-STORE-11 | Data safety and App Privacy answers | T-STORE-030, T-STORE-031 |
+| F-STORE-12 | The privacy policy page | T-STORE-032, T-STORE-033 |
+| F-STORE-13 | The policy link in the app | T-STORE-034, T-STORE-035 |
+| F-STORE-14 | Icons and screenshots | T-STORE-036, T-STORE-037, T-STORE-045 |
+| F-STORE-15 | Owner checklist and release runbook | T-STORE-038, T-STORE-039 |
+| NF-STORE-16 | No new permission, package or network use | T-STORE-040, T-STORE-041 |
+| NF-STORE-17 | Earlier CI stays as it was | T-STORE-042 |
+| F-UI-14 | Sheets and the photo viewer clear the bottom inset (Part 1 file) | T-UI-029, T-UI-030, T-UI-031 |
 
 ## 17. Known limitations
 
@@ -679,5 +720,6 @@ Backup becomes one small microservice with its own database and file storage. Ea
 - Records older than 60 days are deleted when the app opens, except the most recent parking. The strength scores of deleted records stay as memory for up to 180 days after the last visit to the building, then they are deleted (section 5.3).
 - A card on the Trends tab is only as good as the visits the user saved. A building not visited for 180 days loses its memory even if its most recent parking is kept.
 - Building and zone names use SQLite NOCASE, which folds ASCII case only. Names that differ only by a non-ASCII capital (for example "É" and "é") count as different (D-16).
-- Release APKs signed with Expo's public debug key before Part 4 are for testing only.
+- Release APKs signed with Expo's public debug key before Part 4 are for testing only. From Part 4 only `store-release` signs with the upload key, and it has not run: the owner must create the secrets (STORE-CHECKLIST.md).
+- Part 4 facts about the store rules that could not be read on the official page are marked unverified in D-45 and are checked again by the owner before the first upload.
 - Sandbox checks cannot run an emulator, Gradle or Docker. Those checks run in CI.

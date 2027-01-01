@@ -25,6 +25,7 @@ export const tabsScreenOptions: { current: Record<string, any> | undefined } = {
 
 export function resetRouterMock(): void {
   tabsScreenOptions.current = undefined;
+  preventRemove.current = null;
   for (const fn of Object.values(mockRouter)) fn.mockClear();
   routeParams.current = {};
   tabScreens.clear();
@@ -56,7 +57,17 @@ export function useNavigation() {
   };
 }
 
-export function usePreventRemove(): void {}
+/** What the last rendered screen passed to usePreventRemove. */
+export const preventRemove: {
+  current: { prevent: boolean; handler: (event: { data: { action: unknown }; repeat: () => void }) => void } | null;
+} = { current: null };
+
+export function usePreventRemove(
+  prevent: boolean,
+  handler: (event: { data: { action: unknown }; repeat: () => void }) => void,
+): void {
+  preventRemove.current = { prevent, handler };
+}
 
 export function Link({ children }: { children?: ReactNode }) {
   return <>{children}</>;

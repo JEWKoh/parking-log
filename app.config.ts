@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import type { ExpoConfig } from 'expo/config';
 
 interface ConfigContext {
@@ -31,6 +34,31 @@ const ALWAYS_BLOCKED = [
   'VIBRATE',
 ].map((name) => `${PREFIX}${name}`);
 
+/** The Android target and compile level. Play requires 36 or higher (SPEC 13.1, TARGET_SDK_MIN). Set here so an Expo upgrade cannot lower it silently. */
+const TARGET_SDK = 36;
+const COMPILE_SDK = 37;
+
+/** STORE_BUILD_NUMBER is a whole number in this range (Play accepts version codes up to 2100000000). */
+const BUILD_NUMBER_MAX = 2100000000;
+
+/** The version name has one source: package.json. */
+function packageVersion(): string {
+  const { version } = JSON.parse(readFileSync(join(__dirname, 'package.json'), 'utf8')) as { version: string };
+  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`package.json version "${version}" is not semver (major.minor.patch)`);
+  return version;
+}
+
+/** The Android version code and the iOS build number come from STORE_BUILD_NUMBER. Unset gives 1. */
+function buildNumber(): number {
+  const raw = process.env.STORE_BUILD_NUMBER;
+  if (raw === undefined) return 1;
+  const value = /^[0-9]+$/.test(raw) ? Number(raw) : Number.NaN;
+  if (!Number.isInteger(value) || value < 1 || value > BUILD_NUMBER_MAX) {
+    throw new Error(`STORE_BUILD_NUMBER must be a whole number from 1 to ${BUILD_NUMBER_MAX}`);
+  }
+  return value;
+}
+
 /**
  * Builds the Expo config from app.json. Reads PARKING_LOG_DEV_BUILD: when it is "1" the build
  * is a local development build and INTERNET is not blocked (Metro needs it). Every other build
@@ -38,15 +66,18 @@ const ALWAYS_BLOCKED = [
  */
 export default function makeConfig({ config }: ConfigContext): ExpoConfig {
   const developmentBuild = process.env.PARKING_LOG_DEV_BUILD === '1';
+  const number = buildNumber();
   const blockedPermissions = developmentBuild ? ALWAYS_BLOCKED : [...ALWAYS_BLOCKED, `${PREFIX}INTERNET`];
 
   return {
     ...config,
     name: config.name ?? 'Parking Log',
     slug: config.slug ?? 'parking-log',
+    version: packageVersion(),
     ios: {
       ...config.ios,
       supportsTablet: false,
+      buildNumber: String(number),
       entitlements: {
         ...config.ios?.entitlements,
         'com.apple.developer.default-data-protection': 'NSFileProtectionComplete',
@@ -54,6 +85,7 @@ export default function makeConfig({ config }: ConfigContext): ExpoConfig {
     },
     android: {
       ...config.android,
+      versionCode: number,
       permissions: ALLOWED,
       blockedPermissions,
     },
@@ -63,6 +95,8 @@ export default function makeConfig({ config }: ConfigContext): ExpoConfig {
         'expo-build-properties',
         {
           android: {
+            targetSdkVersion: TARGET_SDK,
+            compileSdkVersion: COMPILE_SDK,
             enableProguardInReleaseBuilds: true,
             enableShrinkResourcesInReleaseBuilds: true,
             usesCleartextTraffic: false,

@@ -1,0 +1,86 @@
+name: Store check
+
+# Builds the store packages without a real key and checks them. It holds no secret and cannot
+# publish anything. The signed build is store-release.yml, started by hand.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      STORE_BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: npm ci
+      - name: Generate the Android project (release configuration)
+        run: |
+          unset PARKING_LOG_DEV_BUILD
+          npx expo prebuild --platform android --no-install
+      - name: Build the aab and the apk with the debug key of the generated project
+        working-directory: android
+        run: ./gradlew bundleRelease assembleRelease --console=plain
+      - name: Name the packages
+        run: |
+          cp android/app/build/outputs/bundle/release/app-release.aab parking-log-store-check.aab
+          cp android/app/build/outputs/apk/release/app-release.apk parking-log-store-check.apk
+      - name: Check target level, page size, permissions, version and size
+        run: |
+          APKANALYZER="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/apkanalyzer | head -n 1)"
+          "$APKANALYZER" manifest print parking-log-store-check.apk > apk-manifest.xml
+          node scripts/check-store-package.mjs --manifest apk-manifest.xml parking-log-store-check.apk parking-log-store-check.aab
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      STORE_BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Fail if Xcode is older than 26
+        run: |
+          xcodebuild -version
+          MAJOR="$(xcodebuild -version | awk '/^Xcode/ { split($2, v, "."); print v[1] }')"
+          if [ -z "$MAJOR" ] || [ "$MAJOR" -lt 26 ]; then
+            echo "::error::Xcode 26 or newer is required (found: ${MAJOR:-none})"
+            exit 1
+          fi
+      - name: Generate the iOS project
+        run: |
+          unset PARKING_LOG_DEV_BUILD
+          npx expo prebuild --platform ios
+      - name: Build the simulator app and an unsigned archive
+        run: |
+          set -euo pipefail
+          WORKSPACE="$(find ios -maxdepth 1 -name '*.xcworkspace' | head -n 1)"
+          SCHEME="$(basename "$WORKSPACE" .xcworkspace)"
+          xcodebuild build -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+          xcodebuild archive -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/parking-log-store-check.xcarchive" CODE_SIGNING_ALLOWED=NO

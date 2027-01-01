@@ -625,6 +625,15 @@ Tests: T-UI-011
 Scenarios: SC-UI-10a, SC-UI-10b
 Tests: T-UI-012, T-UI-013
 
+### F-UI-14: Sheets and the photo viewer clear the bottom inset   (Part 1, added at the start of Part 4)
+
+- R1. THE scrolling content of every sheet (building, zone and level) SHALL end above the bottom safe-area inset: its bottom padding is the normal padding plus the inset, so the last row is never under the system navigation bar or the gesture bar (edge to edge, Android 15 and later).
+- R2. THE photo viewer SHALL keep its picture and its close button inside the safe area on all four sides, using the same inset values.
+- R3. WHILE no inset is known (no provider, or an inset of 0) THE padding SHALL be the normal padding.
+
+Scenarios: SC-UI-14a, SC-UI-14b, SC-UI-14c
+Tests: T-UI-029, T-UI-030, T-UI-031
+
 ### NF-UI-03: Touch targets and labels   (Part 1)
 
 - R1. EVERY button SHALL be at least 48 dp high and wide and every button and image SHALL have an accessibility label.

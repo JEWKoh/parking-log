@@ -94,6 +94,7 @@ Minimum text size is 13. Field labels are always visible above the field; a plac
 - Every button, row and icon button is at least 48 by 48 dp. A smaller icon uses `hitSlop` to reach 48.
 - Content respects safe areas on all sides. The form scrolls, and the focused field and the Save button stay reachable with the keyboard open.
 - Primary actions ("Add parking", "Save") sit in the lower third of the screen, within thumb reach, above the safe-area inset.
+- Edge to edge (Android 15 and later draws behind the system bars). The scrolling content of every sheet gets the bottom inset added to its bottom padding, so the last row clears the navigation bar or gesture bar (F-UI-14). The photo viewer pads its header and picture by all four insets. Both read the insets from the safe-area provider of the root layout and use the plain padding when there is none.
 
 ## 5. Components and states
 
@@ -168,6 +169,13 @@ Rare and short. Allowed: a 150 ms fade for sheets and dialogs, a 100 ms press fe
 - Everything works without dragging. Reordering and swiping are not used.
 - The layout survives the largest system text and a 320 dp wide screen.
 - Words stay plain: "Add parking", "Save", "Delete", "Set home", "Add zone", "Enter the lot number". No "demo" wording and no invented names, addresses or testimonials.
+
+### 8.1 Large screens and the policy line (Part 4)
+
+- Every screen keeps its content at most 640 dp wide (`MAX_CONTENT_WIDTH`) and centred, so a tablet and a landscape phone show the phone layout. At 320 dp wide or 360 dp high the content still scrolls to its last element.
+- The back gesture and the Close button of the form ask "Discard changes?" when something was typed. A sheet or the photo viewer closes first.
+- The building list ends with one small "Privacy policy" line: `caption` type, accent colour, link role, a 48 dp touch target, centred below "Delete all my data". It opens the policy page in the browser.
+- The policy page (`docs/privacy/index.html`) is a plain text page in the system font with the light and dark palettes of section 2, no image, script or hero. It was not opened in a browser in the sandbox.
 
 ## 9. Trends and chips (Part 3)
 

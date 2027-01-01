@@ -4,9 +4,7 @@
 
 The icon is a tissue pack because in Singapore that is how you "chope" (save) a spot. See [docs/app-icon.md](docs/app-icon.md).
 
-A phone app that remembers where you parked: building, zone, level, lot number, date and up to three photos, and which levels you use most in each building. It works offline and keeps everything on the phone.
-
-There is no release or store listing yet.
+A phone app that remembers where you parked: building, zone, level, lot number, date and up to three photos, and which levels you use most in each building. It works offline and keeps everything on the phone. The app is not on a store yet. The store texts, the privacy policy page and the release workflows are ready; the owner steps are in [STORE-CHECKLIST.md](STORE-CHECKLIST.md).
 
 ## Features
 
@@ -14,15 +12,16 @@ There is no release or store listing yet.
 - Choose a building from your own list. Mark one building as Home for a quick pick.
 - Optional zones inside a building. A building with zones needs a zone on each record.
 - Level list with levels you used before at that building first, then Open air, B1 to B5, 1 to 21 (with a split A or B) and Other.
-- Date with previous-day and next-day buttons. A record can be up to 60 days back and never in the future.
+- Date with previous-day and next-day buttons. A record can be up to 60 days back, never in the future.
 - The list is grouped by month, newest first. It ends with the line "Records are kept for 60 days."
 - Records older than 60 days are deleted when the app opens, with their photos. Your most recent parking is always kept.
 - Trends tab with a switch between 4 and 8 weeks: total parkings, different buildings, a bar chart per week, your most used buildings, and a card per building with the three levels you use most. Each level shows five dots for how strong the habit is and an arrow for whether you use it more, less or the same as before.
 - On the form, after you choose a building, up to three buttons offer its usual levels (for example "Green Zone, B2"). A tap fills zone and level. Nothing is filled without a tap, and a lot number is never suggested.
 - Up to three photos per record: take one with the camera or choose from your photo library. A photo you take is also saved to your gallery. Photos are kept in the app for 30 days, except those of your most recent parking; removing one never touches your gallery.
-- The list shows the first photo of each record and the number of photos.
 - "Delete all my data" at the bottom of the building list. It also removes every photo the app keeps and the remembered level scores.
 - Light and dark theme that follow the phone. Text grows with the system text size.
+- Works in landscape, in split screen and on tablets (content is at most 640 dp wide). The back gesture asks "Discard changes?" when a form has unsaved changes.
+- The end of the building list has a small "Privacy policy" line that opens the policy page in the browser.
 
 There are no accounts, no ads, no analytics and no network use in release builds. The charts are plain views, with no chart library.
 
@@ -54,13 +53,14 @@ npm ci
 npx expo start
 ```
 
-This starts the Metro bundler. To run the app, make a development build with `PARKING_LOG_DEV_BUILD=1 npx expo run:android` (needs the Android SDK and a device or emulator).
+Metro starts. To run the app, make a development build with `PARKING_LOG_DEV_BUILD=1 npx expo run:android` (needs the Android SDK and a device or emulator).
 
 ## Configure
 
 | Variable | Meaning |
 |---|---|
 | `PARKING_LOG_DEV_BUILD` | Set to `1` for a local development build. The Android `INTERNET` permission is kept, because Metro needs it. Every other build blocks it. |
+| `STORE_BUILD_NUMBER` | Whole number from 1 to 2100000000 for the Android version code and the iOS build number. Default 1. CI uses the run number (`store-release` also adds the run attempt). The version name is the `version` in `package.json`. |
 
 ## Test
 
@@ -71,7 +71,7 @@ npm test
 npm run traceability
 ```
 
-`npm run traceability` checks that each requirement in the specification has a scenario and a test.
+`npm run traceability` checks that each requirement has a scenario and a test.
 
 ## Security
 
@@ -81,8 +81,7 @@ npm run traceability
 - Android: only the launcher screen is exported, cleartext traffic is off, and cloud backup includes only the database folder. A list of permissions is blocked.
 - Permissions: only the camera, and on Android 12L and older the storage write needed to save a taken photo to the gallery. The app never reads your gallery; choosing a photo uses the system picker.
 - Photos are re-encoded at 1600 px at most and stripped of metadata such as GPS. They are stored in the app's own folder under generated names.
-- iOS: data protection class Complete.
-- The app logs nothing from your records.
+- iOS: data protection class Complete. The app logs nothing from your records.
 
 [SECURITY.md](SECURITY.md) has the threat model and the list of controls. This is not a certification or an audit.
 
@@ -96,20 +95,21 @@ src/shared         database, theme, components, clock, ids
 plugins            Android config plugin (backup rules, manifest settings)
 eslint-rules       project lint rules
 tests              Jest tests and helpers
-scripts            repository checks and icon generator
-docs               app icon notes
+scripts            repository checks, package check and icon generator
+docs               app icon notes, privacy policy page, release test runbook
+store              store listing text, data answers, store icons, screenshots notes
 SPEC.md UIUX.md DECISIONS.md SECURITY.md   design documents
 ```
 
 ## Limits
 
 - A record is a note you made. The app cannot tell whether a spot is allowed, and a record or its photos are not proof of anything.
-- Android is the main target. iOS is bundled in CI but is not released and has not been tested on a device.
+- Android is the main target. iOS is bundled in CI but is not released and has not been tested on a device. The iOS signing steps of the release workflow have never run.
 - The automated checks run in Node. The device check in CI runs the app on an Android emulator; the app has not been tried on a phone, and the splash screen is not confirmed on a device.
-- The GitHub Actions workflows (`.github/workflows`) and the Maestro flow (`.maestro`) run on GitHub. The device check (run 52939199510 on 542bdf6) builds the APK, starts an Android emulator (profile `Nexus 4`, API 34), starts the app and passes the Maestro flow in light and dark mode; the screenshots and device logs are in the `device-check-screenshots` artifact. An earlier run (52934755346) failed because a "Pixel Launcher isn't responding" dialog from Android covered the app. The emulator commands are in `scripts/device-check.sh`. The Android confirmation dialogs use the system button colour. The device check also runs on pull requests, as a check that is not required.
+- The GitHub Actions workflows (`.github/workflows`) and the Maestro flow (`.maestro`) run on GitHub. The device check (run 52939199510 on 542bdf6) built the APK, started an Android emulator (profile `Nexus 4`, API 34) and passed the Maestro flow in light and dark mode; screenshots and logs are in its artifact. It also runs on pull requests, not as a required check. The emulator commands are in `scripts/device-check.sh`.
+- `store-check` ran in CI: the package check passed on a real `.apk` and `.aab`, and the iOS simulator build passed. `store-release` and `pages` have not run. The release checks in `docs/release-tests.md` are all marked not run, and there are no store screenshots yet.
 - Records and photos are deleted automatically (60 and 30 days). The level scores of deleted records stay for up to 180 days after the last visit to the building, then they go too.
-- The Trends tab, the form buttons and the 60-day clean-up are tested in Node only. They have not been tried on a phone or emulator. The Maestro flow has steps that open the Trends tab and switch to 8 weeks; it has not run on GitHub since they were added, and it cannot check the clean-up or the form buttons.
-- Photos have not been tried on a phone or emulator. The camera, the photo picker and the gallery save are checked with stand-ins only.
+- Photos, the Trends tab, the form buttons and the 60-day clean-up are tested in Node with stand-ins only. They have not been tried on a phone or emulator, and the Maestro flow cannot check the camera, the clean-up or the form buttons.
 - Names are matched ignoring case for the letters A to Z only, so "É" and "é" count as different names.
 - The phone's own backup may hold an older copy of your records. "Delete all my data" does not reach it, and the phone's next backup replaces it.
 - If the saved data is damaged, the app says so and keeps a copy of the file. The copy is made on a best-effort basis and an existing copy is never replaced. "Start again" removes the damaged file and the copy after a confirmation. "Delete all my data" also removes the copy.
