@@ -7,6 +7,11 @@ name: "T-JNY-005: leaving a form with changes asks first"
 - tapOn: "Add parking"
 - tapOn: "Close"
 - assertVisible: "No parking saved yet."
+# The back button of the phone goes back to the list. It does not leave the app.
+- tapOn: "Add parking"
+- assertVisible: "Choose building"
+- back
+- assertVisible: "No parking saved yet."
 # Close keeps the text when I choose to keep editing.
 - tapOn: "Add parking"
 - tapOn: "Lot number"
@@ -17,7 +22,7 @@ name: "T-JNY-005: leaving a form with changes asks first"
 - takeScreenshot: screenshots/journeys/5-discard
 - tapOn: "Keep editing"
 - assertVisible: "99"
-# Android gives the focus back to the lot number and opens the keyboard. Without this the back button only closes it.
+# The keyboard may be open again after the question. Then the back button would only close it.
 - hideKeyboard
 # The back button of the phone asks the same question.
 - back

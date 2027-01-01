@@ -15,7 +15,7 @@ function buttons(spy: jest.SpyInstance): AlertButton[] {
   return call[2] ?? [];
 }
 
-describe('predictive back and unsaved changes (F-STORE-01)', () => {
+describe('back and unsaved changes (F-STORE-01)', () => {
   let alertSpy: jest.SpyInstance;
 
   beforeEach(async () => {
@@ -32,8 +32,9 @@ describe('predictive back and unsaved changes (F-STORE-01)', () => {
     jest.restoreAllMocks();
   });
 
-  it('T-STORE-001: predictive back is on in app.json', () => {
-    expect(appJson.expo.android.predictiveBackGestureEnabled).toBe(true);
+  // With true, React Native 0.88 hears the back button from Android 16 on only, and Android 13 to 15 leaves the app (D-59).
+  it('T-STORE-001: the preview of the back gesture is off in app.json, so the app hears the back button on every version', () => {
+    expect(appJson.expo.android.predictiveBackGestureEnabled).toBe(false);
   });
 
   it('T-STORE-002: back with an unsaved change asks "Discard changes?" and leaves only after Discard', async () => {
