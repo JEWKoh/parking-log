@@ -1,0 +1,10 @@
+{
+  "note": "Recorded exceptions (DECISIONS.md D-55). All are build or test tools that run on the developer's machine or in CI. None is in the app.",
+  "packages": [
+    { "prefix": "@resvg/resvg-js", "licence": "MPL-2.0", "developmentOnly": true, "reason": "Draws the icons, used unmodified" },
+    { "prefix": "lightningcss", "licence": "MPL-2.0", "reason": "CSS tool inside Expo's bundler, used unmodified" },
+    { "name": "caniuse-lite", "licence": "CC-BY-4.0", "reason": "Browser data read by Expo's bundler" },
+    { "name": "argparse", "licence": "Python-2.0", "reason": "Command line parser inside build tools" },
+    { "name": "exit", "licence": null, "reason": "No licence field in the lock file; its package.json says MIT" }
+  ]
+}

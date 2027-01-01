@@ -36,3 +36,13 @@ Also missing: real screenshots (`store/screenshots/README.md`) and every check i
 10. Fill the Play listing and data safety form from `store/listing.md` and `store/data-safety.md`. Fill the App Store listing and App Privacy from `store/listing.md` and `store/app-privacy.md`. Use `https://jewkoh.github.io/parking-log/privacy/` as the privacy policy URL and `https://github.com/JEWKoh/parking-log/issues` as support.
 11. Upload the `.aab` to a Play internal testing track and the `.ipa` to TestFlight (Transporter or App Store Connect). A personal Play account created after 13 November 2023 must first run a closed test with at least 12 testers who stay opted in for 14 days in a row, before it can ask for production access. An internal test does not count, so plan for it. Test on real devices.
 12. Check the store rules again on the official pages (D-45 lists what was not read) and submit for review yourself. The workflows never submit to a store.
+
+## If a release is bad
+
+1. Stop it. In Play Console, halt the staged rollout of the release. In App Store Connect, pause the phased release, or remove the app from sale if it harms users.
+2. Do not try to go back to the older build. A store accepts only a higher build number, and a phone that already ran a newer migration keeps its data in the new form.
+3. Fix it on a branch, or revert the commit that caused it, and add a test that fails without the fix. Keep every migration that was released and add a new one if the data needs a change.
+4. Raise the version in `package.json`, run `node scripts/check-lifecycle.mjs --release`, then run `Store release` again.
+5. Write what happened and how it was found in `docs/LIMITATIONS.md` if it still affects anyone.
+
+Use a staged rollout for every production release, so step 1 is possible.

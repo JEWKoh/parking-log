@@ -273,3 +273,18 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Decided: the package check allows an `.apk` up to 112 MB and an `.aab` up to 76 MB, about 20 percent above the sizes measured in CI run 53004696317 (`.apk` 92.9 MB, `.aab` 63.1 MB). The numbers are our own, not store rules.
 - Options: keep one limit of 60 MB (both real files fail); one raised limit for both types (too loose for the `.aab`); drop processor types or libraries to fit (changes the app, not wanted).
 - Why: the `.apk` holds native code for four processor types and is much bigger than what Play sends to one phone, so one number fits neither file; per-type limits still catch a build that grew by mistake.
+
+### D-54: Framework version 2 with a lifecycle checklist
+- Decided: FRAMEWORK.md version 2 lists every stage of the work. LIFECYCLE.md answers each item with proof, a reason or what is missing, and CI checks it. Finished Parts keep their single test table.
+- Options: keep version 1 (it does not mention releases, documents, upkeep or how to plan end-to-end tests, and nobody noticed that the licence audit was missing); rewrite all earlier Parts in the new format (much work, no better product).
+- Why: a stage that is left out is now visible, and a claim without proof fails the build (correctness, smaller change).
+
+### D-55: Licences that are allowed
+- Decided: MIT, MIT-0, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, 0BSD, BlueOak-1.0.0, CC0-1.0 and Unlicense. Recorded exceptions are in `scripts/licence-exceptions.json`: @resvg/resvg-js and lightningcss (MPL-2.0), caniuse-lite (CC-BY-4.0), argparse (Python-2.0) and exit (no field in the lock file, MIT in its own package.json).
+- Options: allow these licences for every package; remove the packages (Expo and Jest bring them in).
+- Why: each exception is a build or test tool that is used unmodified and is not in the app, so a new package with such a licence still fails the audit.
+
+### D-56: Coverage limits
+- Decided: line coverage of at least 90 percent in `src/features`, 80 in `src/shared` and 70 in `src/screens`, the defaults of FRAMEWORK.md section 5. The tests were above all three when the limits were set.
+- Options: no limit (as before); one number for everything; a limit at today's value (every small change would fail).
+- Why: the rules of the app need the most proof, and the screens are also covered by the emulator flow. The files that talk to the phone (camera, database driver) are low because they cannot run in Node.
