@@ -6,10 +6,13 @@
 - `npm run typecheck`: TypeScript in strict mode.
 - `npm test`: Jest with `jest-expo` and Testing Library. The SQL tests run the real SQL on `node:sqlite`. Both repositories of each feature (SQLite and in memory) pass the same contract suite.
 - `npm run traceability`: checks that each requirement has a scenario and a test.
+- `npm run test:coverage`: the same tests with a lower limit for the covered lines: 90 percent in `src/features`, 80 in `src/shared`, 70 in `src/screens`.
+- `npm run lifecycle`: checks that every stage in [LIFECYCLE.md](../LIFECYCLE.md) is done with proof, not needed with a reason, or open.
+- `npm run licences`: checks the licence of every package in the lock file.
 
 ## Counts
 
-From a local run on this branch: 544 tests in 58 suites, and traceability reports 181 requirements, 457 scenarios and 458 tests. CI on main runs the same checks: [run 53062176359](https://github.com/JEWKoh/parking-log/actions/runs/53062176359).
+From a local run on this branch: 548 tests in 59 suites, and traceability reports 184 requirements, 461 scenarios and 462 tests. CI on main runs the same checks: [run 53062176359](https://github.com/JEWKoh/parking-log/actions/runs/53062176359).
 
 ## Checks that run only on GitHub
 

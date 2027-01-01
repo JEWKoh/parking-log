@@ -62,10 +62,11 @@ npm run lint && npm run typecheck && npm test && npm run traceability
 ## Tests and proof
 | Kind | Command | What it shows |
 |---|---|---|
-| Unit and SQL | `npm test` | 544 tests in 58 suites; the SQL runs on `node:sqlite` |
+| Unit and SQL | `npm test` | 548 tests in 59 suites; the SQL runs on `node:sqlite` |
 | Lint rules | `npm run lint` | no network code, photo packages only in one file |
 | Types | `npm run typecheck` | strict TypeScript |
 | Traceability | `npm run traceability` | each requirement has a scenario and a test |
+| Lifecycle, licences | `npm run lifecycle`, `npm run licences` | no stage of the work is left out; every package licence is allowed |
 | Emulator check | `bash scripts/device-check.sh` | the Maestro flow on an Android emulator; runs in CI only |
 | Package check | Store check workflow | the `.apk` and `.aab` pass the package rules in CI |
 
