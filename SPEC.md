@@ -687,7 +687,7 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 
 | F-ID | Title | Tests |
 |---|---|---|
-| F-STORE-01 | Predictive back and unsaved changes | T-STORE-001, T-STORE-002, T-STORE-003, T-STORE-047 |
+| F-STORE-01 | Predictive back and unsaved changes | T-STORE-001, T-STORE-002, T-STORE-003 |
 | F-STORE-02 | Edge to edge | T-STORE-004, T-STORE-005 |
 | F-STORE-03 | Tablets, landscape and split screen | T-STORE-006, T-STORE-007, T-STORE-008 |
 | F-STORE-04 | Version name and number | T-STORE-009, T-STORE-010, T-STORE-011 |

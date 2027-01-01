@@ -12,7 +12,7 @@
 
 ## Counts
 
-From a local run on this branch: 574 tests in 60 suites, and traceability reports 202 requirements, 484 scenarios and 485 tests. CI on main runs the same checks: [run 53062176359](https://github.com/JEWKoh/parking-log/actions/runs/53062176359).
+From a local run on this branch: 548 tests in 59 suites, and traceability reports 184 requirements, 461 scenarios and 462 tests. CI on main runs the same checks: [run 53062176359](https://github.com/JEWKoh/parking-log/actions/runs/53062176359).
 
 ## Checks that run only on GitHub
 

@@ -1,6 +1,6 @@
 import { usePreventRemove, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, BackHandler, ScrollView, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import type { Building, Zone } from '@/features/buildings';
 import {
@@ -102,18 +102,6 @@ export function ParkingForm({ parking, initialBuilding }: ParkingFormProps) {
       setLeaving('repeat');
       repeat();
     });
-  });
-
-  // On Android 14 the hardware back key left the app without reaching usePreventRemove, so the form answers it.
-  // A sheet or the photo viewer closes first, and with nothing to lose the navigator goes back as before.
-  const sheetOpen = open !== 'none' || viewing !== null;
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (!dirty || leaving !== 'no' || sheetOpen) return false;
-      askToDiscard(() => setLeaving('back'));
-      return true;
-    });
-    return () => subscription.remove();
   });
 
   useEffect(() => {
