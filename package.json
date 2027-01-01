@@ -57,6 +57,19 @@
     "licences": "node scripts/licence-audit.mjs"
   },
   "overrides": {
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "@expo/fingerprint": {
+      "minimatch": "11.0.31"
+    },
+    "test-exclude@7": {
+      "glob": "15.0.14",
+      "minimatch": "11.0.31"
+    },
+    "jsdom": {
+      "parse5": "8.1.1"
+    },
+    "@types/jsdom": {
+      "parse5": "8.1.1"
+    }
   }
 }
