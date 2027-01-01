@@ -1,6 +1,6 @@
 # SPEC.md: Parking Log master spec
 
-This is the single source of truth for Parking Log. A reader needs nothing else to build, test or review it. FRAMEWORK.md holds the working method and is never edited. UIUX.md holds colours, type and spacing. DECISIONS.md holds the reasons for choices. SECURITY.md holds the threat model, the MASVS table and the personal data table. Where documents disagree, this file wins.
+This is the single source of truth for Parking Log. A reader needs nothing else to build, test or review it. FRAMEWORK.md holds the working method (version 2) and is never edited here. LIFECYCLE.md shows which stage of the work is done, not needed or open. UIUX.md holds colours, type and spacing. DECISIONS.md holds the reasons for choices. SECURITY.md holds the threat model, the MASVS table and the personal data table. Where documents disagree, this file wins.
 
 ## 1. Purpose
 
@@ -43,8 +43,9 @@ Do NOT add: addresses, GPS, maps, location permission, cost, duration, start or 
 | 2 | Photos | Camera and library photos, gallery save, 30-day photo clean-up, migration 2 |
 | 3 | Trends | Trends tab, weekly bars, usual levels with strength and trend, 60-day record expiry with memory, chips on the form, migration 3 |
 | 4 | Store | Store builds, signing, listing, privacy policy, store checks |
+| 5 | Quality | Framework version 2 with the lifecycle check, licence audit and coverage limits. No change of the app |
 
-One branch and one pull request per Part (`part-<n>-<name>`). Inside a Part, work is split into batches `K-<part>.<batch>.<n>`. Part 1 batches: 1.1 project set-up, 1.2 spec documents and failing tests, 1.3 storage, rules and configuration, 1.4 screens, 1.5 CI and wrap-up (see `.kiro/specs/part-1-records/tasks.md`). Part 2 batches: 2.1 spec documents, 2.2 feature files and failing tests, 2.3 storage, rules and configuration, 2.4 screens, 2.5 CI and wrap-up (see `.kiro/specs/part-2-photos/tasks.md`). Part 3 batches: 3.1 spec documents, 3.2 feature files and failing tests, 3.3 storage, rules, services and the two start-of-Part-3 fixes, 3.4 screens, 3.5 CI, documents and review (see `.kiro/specs/part-3-trends/tasks.md`). Part 4 batches: 4.1 spec documents and the start-of-Part fix (sheet bottom inset, F-UI-14), 4.2 Android build and CI, 4.3 iOS, listing, policy and checklist, 4.4 documents and review (see `.kiro/specs/part-4-store/tasks.md`).
+The work is cut by feature, because this is one app without services. One branch and one pull request per Part (`part-<n>-<name>`), because the batches of a Part are only useful together. Inside a Part, work is split into batches `K-<part>.<batch>.<n>`. Part 1 batches: 1.1 project set-up, 1.2 spec documents and failing tests, 1.3 storage, rules and configuration, 1.4 screens, 1.5 CI and wrap-up (see `.kiro/specs/part-1-records/tasks.md`). Part 2 batches: 2.1 spec documents, 2.2 feature files and failing tests, 2.3 storage, rules and configuration, 2.4 screens, 2.5 CI and wrap-up (see `.kiro/specs/part-2-photos/tasks.md`). Part 3 batches: 3.1 spec documents, 3.2 feature files and failing tests, 3.3 storage, rules, services and the two start-of-Part-3 fixes, 3.4 screens, 3.5 CI, documents and review (see `.kiro/specs/part-3-trends/tasks.md`). Part 4 batches: 4.1 spec documents and the start-of-Part fix (sheet bottom inset, F-UI-14), 4.2 Android build and CI, 4.3 iOS, listing, policy and checklist, 4.4 documents and review (see `.kiro/specs/part-4-store/tasks.md`).
 
 Part 1 built no photo, trend or expiry code. The 60-day record expiry runs together with the memory update, so it ships in Part 3 (D-12). Part 1 and Part 2 kept records and enforced the 60-day date window on new and changed dates. From Part 3 the app deletes records older than 60 days, shows the line "Records are kept for 60 days." at the end of the parking list, and starts with the two fixes of section 5.5.
 
@@ -496,6 +497,7 @@ Clean, calm and consistent. One accent colour. Light and dark follow the phone. 
 - device-check (from Part 1, not required): start an Android emulator, install the APK, and run a pinned Maestro flow for the main flow of the finished Parts. Upload light and dark screenshots as an artifact. If the app fails the flow, fix the app. The check runs on pull requests and on demand, never as a required check (NF-CI-11). The flow starts from a clean app state and uses only text and ids that exist in `src`, checked by a script test (NF-CI-10). The emulator step runs `scripts/device-check.sh`, which saves the device log next to the screenshots (NF-CI-11).
 - The README says plainly that iOS is bundled in CI but is not released or tested on a device unless that changes.
 - Other jobs: see section 8.5.
+- test measures coverage and fails below 90 percent of the lines in `src/features`, 80 in `src/shared` and 70 in `src/screens` (NF-CI-18). traceability also runs `scripts/check-lifecycle.mjs` (NF-CI-16). audit also runs `scripts/licence-audit.mjs` (NF-CI-17).
 - Rules settled in Parts 1 and 2: installed native packages match `expo/bundledNativeModules.json` (T-CI-005). The Jest limit is 20 seconds and is not raised; keep single tests fast. Dependabot opens one grouped pull request for npm and one for GitHub Actions and ignores versions that Expo sets, and every `github/codeql-action` step uses one commit (T-CI-004). Job names `check`, `test`, `traceability`, `build`, `audit`, `secret-scan`, `mobsfscan`, `codeql` and `dependency-review` are not renamed. `scripts/device-check.sh` clears the app and waits 5 seconds before each run: do not remove that and do not add a retry. Each Part extends `.maestro/main-flow.yaml` with its main steps; a step that cannot be automated reliably, such as the camera, is said to be manual and is not faked. A splash screenshot is taken because the splash has not been seen on a device yet. When a job fails, read its log and artifacts, name the cause from that evidence, then fix it.
 
 ## 13. Part 4: store (P9)
@@ -701,6 +703,14 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 | NF-STORE-16 | No new permission, package or network use | T-STORE-040, T-STORE-041 |
 | NF-STORE-17 | Earlier CI stays as it was | T-STORE-042 |
 | F-UI-14 | Sheets and the photo viewer clear the bottom inset (Part 1 file) | T-UI-029, T-UI-030, T-UI-031 |
+
+### 15.5 Part 5 (scenarios and tests are in `.kiro/specs/part-5-quality/requirements.md`)
+
+| F-ID | Title | Tests |
+|---|---|---|
+| NF-CI-16 | The lifecycle is complete and true | T-CI-031, T-CI-032 |
+| NF-CI-17 | Every package has an allowed licence | T-CI-033 |
+| NF-CI-18 | Coverage has a lower limit | T-CI-034 |
 
 ## 16. Known limitations
 
