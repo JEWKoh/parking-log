@@ -218,3 +218,65 @@ One quiet line at the end of the list, `caption` type in `textMuted`, centred, 1
 ### 9.5 Motion and reduced motion
 
 Part 3 adds no animation. The only change on a tap is the pressed state and the selected state of the switch, both instant (the 100 ms press feedback of section 7 stays). Nothing needs a reduced-motion branch because there is no motion to remove.
+
+## 10. User journeys
+
+What a driver wants to do, step by step, and what the app shows. They were written from the requirements and the finished screens, not from interviews with users. Each journey is one end-to-end test that runs on an emulator, so a screen change that breaks a journey is noticed. A new screen or a changed path starts here, before the code.
+
+The user is one driver who parks in the same few buildings, holds the phone in one hand and has little time.
+
+### 10.1 My first parking
+
+- **Goal:** save where I parked, in a new app.
+- **Steps:** Add parking, type a new building name and add it, choose level 3A, type the lot number, Save. The list shows "Level 3A, Lot 12". Trends shows the building. Later: correct the lot, delete the parking, mark the building as Home, delete everything. Saving takes 9 taps and two short texts.
+- **Can go wrong:** the list is empty and gives no hint. It says "No parking saved yet." above "Add parking", and the building list says how to add the first building.
+- **Test:** T-JNY-001, in light and dark mode
+
+### 10.2 Back at a building I know
+
+- **Goal:** save a parking with as little typing as possible.
+- **Steps:** Add parking, choose the building, tap the usual level, type the lot number, Save: 6 taps and one short text.
+- **Can go wrong:** the app fills in a wrong level or an old lot. Nothing is filled without a tap, and a lot number is never suggested.
+- **Test:** T-JNY-002
+
+### 10.3 A large building with zones
+
+- **Goal:** remember the zone too.
+- **Steps:** choose the building, Add zone, type its name, choose the level, type the lot number, Save. The list shows "Green Zone, B1, Lot 7". A renamed zone shows its new name on the saved parking.
+- **Can go wrong:** I delete a zone that a parking needs. The app refuses and says why. An unused zone is deleted after a question.
+- **Test:** T-JNY-003
+
+### 10.4 I forgot to save it yesterday
+
+- **Goal:** save it with the right date.
+- **Steps:** Add parking, Previous day, fill in the rest, Save. The list shows yesterday's date.
+- **Can go wrong:** I choose a day that has not come. The button for the next day is off on today.
+- **Test:** T-JNY-004
+
+### 10.5 I change my mind
+
+- **Goal:** leave the form without losing something by accident.
+- **Steps:** type something, tap Close or the back button of the phone. The app asks "Discard changes?". "Keep editing" keeps the text, "Discard" leaves.
+- **Can go wrong:** the question is asked when nothing was typed. Then the form closes at once.
+- **Test:** T-JNY-005
+
+### 10.6 I miss a field
+
+- **Goal:** learn what is missing in one go.
+- **Steps:** Save an empty form. The app names the building, the level and the lot number at once, each beside its field. Fill them in and Save.
+- **Can go wrong:** a message stays after the field was filled in. It goes away with the change.
+- **Test:** T-JNY-006
+
+### 10.7 I tidy my building list
+
+- **Goal:** correct a name and remove what I do not need.
+- **Steps:** open the building list, Edit, Rename, save the name. The saved parking shows the new name. Delete a building that was never used.
+- **Can go wrong:** I delete a building that has parkings. The app refuses and says why.
+- **Test:** T-JNY-007
+
+### 10.8 A photo helps me find the car
+
+- **Goal:** keep a picture with the parking.
+- **Steps:** Choose photo, pick one, open it full screen, Save. Later: Remove, confirm, Save.
+- **Can go wrong:** I think the picture in my gallery is deleted too. The question says "Your gallery copy stays."
+- **Test:** T-JNY-008. Taking a photo with the camera is a manual check in `docs/release-tests.md`.

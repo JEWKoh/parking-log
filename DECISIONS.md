@@ -288,3 +288,13 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Decided: line coverage of at least 90 percent in `src/features`, 80 in `src/shared` and 70 in `src/screens`, the defaults of FRAMEWORK.md section 5. The tests were above all three when the limits were set.
 - Options: no limit (as before); one number for everything; a limit at today's value (every small change would fail).
 - Why: the rules of the app need the most proof, and the screens are also covered by the emulator flow. The files that talk to the phone (camera, database driver) are low because they cannot run in Node.
+
+### D-57: User journeys after the screens, and one end-to-end test for each
+- Decided: UIUX.md section 10 describes eight journeys, each with one functional flow. They come after the code here and are checked against it. A new screen or a changed path starts with its journey.
+- Options: no journeys (the flows would have no stated purpose); write them only for a next project (the missing flows of this app would again be chosen by chance).
+- Why: a journey says which paths matter, so a missing test is visible (correctness). They are not based on interviews, and the document says so.
+
+### D-58: Every flow runs twice, on an emulator and in Node
+- Decided: the emulator run stays optional and covers layout, keyboard and Android. `tests/helpers/maestro.tsx` replays the same flow files on the real screens in the required job test.
+- Options: emulator only (a changed text is found late, in a check that is not required); make the emulator check required (slow, and it can fail because of the runner); a second set of tests (two descriptions of one journey).
+- Why: one file per journey, a fast required check, and no claim that Node proves the layout (correctness, lower cost).
