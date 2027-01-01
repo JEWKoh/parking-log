@@ -17,8 +17,6 @@ name: "T-JNY-005: leaving a form with changes asks first"
 - takeScreenshot: screenshots/journeys/5-discard
 - tapOn: "Keep editing"
 - assertVisible: "99"
-# Android gives the focus back to the lot number and opens the keyboard. Without this the back button only closes it.
-- hideKeyboard
 # The back button of the phone asks the same question.
 - back
 - assertVisible: 'Discard changes\?'

@@ -8,7 +8,7 @@ Source of truth for contracts, limits and constants is SPEC.md (section 13 for t
 - Each requirement block holds exactly one line `Scenarios: <SC-ids, comma separated>` and one line `Tests: <T-ids, comma separated>`.
 - Scenario ID: `SC-<AREA>-<nn><letter>`, for example `SC-STORE-04a`. Its Gherkin scenario in `.kiro/specs/part-4-store/features/<name>.feature` carries the tags `@F-<AREA>-<nn>` (or `@NF-...`) and `@SC-<AREA>-<nn><letter>`. A scenario ID uses the number of its requirement, so `F-STORE-nn` and `NF-STORE-nn` never share a number.
 - Test ID: `T-<AREA>-<nnn>`. The test name starts with the ID, for example `it('T-STORE-012: ...')`, written as a plain `it(` or `test(` call. Each T-ID covers exactly one requirement and one scenario. design.md section 6 maps files to tests.
-- Every requirement has at least one scenario and one test. Numbers are never reused. Part 4 adds one area, STORE: F-STORE-01 to F-STORE-15, NF-STORE-16 and NF-STORE-17, T-STORE-001 to T-STORE-046. It also adds F-UI-14 (Part 1 file, T-UI-029 to T-UI-031). Test numbers inside an area may skip.
+- Every requirement has at least one scenario and one test. Numbers are never reused. Part 4 adds one area, STORE: F-STORE-01 to F-STORE-15, NF-STORE-16 and NF-STORE-17, T-STORE-001 to T-STORE-047. It also adds F-UI-14 (Part 1 file, T-UI-029 to T-UI-031). Test numbers inside an area may skip.
 - The traceability script reads every folder in `.kiro/specs` together. The Part 4 tests are written in batches 4.2 and 4.3, so until they exist `npm run traceability` reports each missing test as "test T-STORE-nnn not found" and nothing else. This is expected between the spec commit and the end of batch 4.3.
 - No new error code is added. No new runtime package is added (NF-STORE-16).
 
@@ -24,11 +24,11 @@ Part 1 to 3 tests that Part 4 changes on purpose (the code batch updates them wi
 ### F-STORE-01: Predictive back and unsaved changes   (Part 4)
 
 - R1. `android.predictiveBackGestureEnabled` SHALL be true in app.json.
-- R2. WHEN the user goes back from the add or edit form with unsaved changes (the Android back button, the back gesture or the Close button) THE form SHALL ask "Discard changes?" and SHALL leave only after "Discard".
+- R2. WHEN the user goes back from the add or edit form with unsaved changes (the Android back button, the back gesture or the Close button) THE form SHALL answer the Android back button itself (a `hardwareBackPress` listener, because on Android 14 the key left the app without reaching `usePreventRemove`), SHALL ask "Discard changes?" and SHALL leave only after "Discard".
 - R3. WHEN the form has no unsaved changes THE form SHALL close at once with no question. An open sheet or the photo viewer SHALL close first on back, and the form stays open.
 
-Scenarios: SC-STORE-01a, SC-STORE-01b, SC-STORE-01c
-Tests: T-STORE-001, T-STORE-002, T-STORE-003
+Scenarios: SC-STORE-01a, SC-STORE-01b, SC-STORE-01c, SC-STORE-01d
+Tests: T-STORE-001, T-STORE-002, T-STORE-003, T-STORE-047
 
 ### F-STORE-02: Edge to edge   (Part 4)
 
