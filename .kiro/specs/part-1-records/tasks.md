@@ -238,3 +238,14 @@ Depends on: Batch 1.16
 | K-4.1.1 | docs | F-UI-14 with scenarios, design rows, UIUX section 4 and SPEC (one docs commit with the Part 4 documents) | F-UI-14 | - |
 | K-4.1.2 | test | Failing tests: Sheet and photo viewer padding with an inset of 48, and no inset | F-UI-14 | T-UI-029, T-UI-030, T-UI-031 |
 | K-4.1.3 | fix | Sheet adds the bottom inset to the content padding; the photo viewer pads by the insets | F-UI-14 | T-UI-029, T-UI-030, T-UI-031 |
+
+## Batch 1.18: Security alerts of development packages (after Part 6)      Services touched: docs, tests, package files, CI
+
+Covers: NF-SEC-09, NF-CI-04
+Depends on: Batch 1.17
+
+| Task | Commit type | Description | F-IDs | T-IDs |
+|---|---|---|---|---|
+| K-1.18.1 | docs | NF-SEC-09 R2, NF-CI-04 R5, D-60, SPEC, SECURITY, PROGRESS | NF-SEC-09, NF-CI-04 | - |
+| K-1.18.2 | test | T-SEC-020 reads overrides at any depth and compares them with the lockfile; T-CI-004 checks the security groups | NF-SEC-09, NF-CI-04 | T-SEC-020, T-CI-004 |
+| K-1.18.3 | fix | Overrides for minimatch, glob and parse5 in `package.json` and the lockfile; security groups in `.github/dependabot.yml` | NF-SEC-09, NF-CI-04 | T-SEC-020, T-CI-004 |

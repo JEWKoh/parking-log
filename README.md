@@ -62,7 +62,7 @@ npm run lint && npm run typecheck && npm test && npm run traceability
 ## Tests and proof
 | Kind | Command | What it shows |
 |---|---|---|
-| Unit and SQL | `npm test` | 573 tests in 60 suites; the SQL runs on `node:sqlite` |
+| Unit and SQL | `npm test` | 574 tests in 60 suites; the SQL runs on `node:sqlite` |
 | Lint rules | `npm run lint` | no network code, photo packages only in one file |
 | Types | `npm run typecheck` | strict TypeScript |
 | Traceability | `npm run traceability` | each requirement has a scenario and a test |

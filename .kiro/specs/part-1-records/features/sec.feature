@@ -110,6 +110,7 @@ Feature: Security basics
   Scenario: Exact versions
     When package.json is read
     Then every dependency version is exact and package-lock.json exists
+    And every override is exact at any depth and is the version in package-lock.json
 
   @NF-SEC-09 @SC-SEC-09b
   Scenario: No tracking packages

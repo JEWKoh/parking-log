@@ -295,7 +295,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-SEC-017 | NF-SEC-07 | SC-SEC-07c | config | iOS file sharing keys are absent |
 | T-SEC-018 | NF-SEC-08 | SC-SEC-08a | config | Only the launcher activity is exported and cleartext is off |
 | T-SEC-019 | NF-SEC-08 | SC-SEC-08b | config | Release shrinking is on and the iOS data protection entitlement is Complete |
-| T-SEC-020 | NF-SEC-09 | SC-SEC-09a | script | package.json has exact versions only and a lockfile exists |
+| T-SEC-020 | NF-SEC-09 | SC-SEC-09a | script | package.json has exact versions only, overrides at any depth included, and the lockfile uses every override |
 | T-SEC-021 | NF-SEC-09 | SC-SEC-09b | script | No dependency name matches the analytics, ads or crash-reporting deny list |
 | T-SEC-022 | NF-SEC-10 | SC-SEC-10a | component | Error messages for each error code contain no technical detail |
 | T-SEC-023 | NF-SEC-10 | SC-SEC-10b | component | The cover shows when the app state is inactive or background |
@@ -327,7 +327,7 @@ Migration 1 in SPEC.md section 5. Files owned: one SQLite file under files/SQLit
 | T-CI-001 | NF-CI-01 | SC-CI-01a | script | Each workflow file has read-only permissions and no unpinned third-party action |
 | T-CI-002 | NF-CI-02 | SC-CI-02a | script | The script passes on this repository and fails on a sample with a missing test |
 | T-CI-003 | NF-CI-03 | SC-CI-03a | script | The script fails on a sample manifest with a blocked permission and passes on a clean one |
-| T-CI-004 | NF-CI-04 | SC-CI-04a | script | dependabot.yml covers npm and github-actions in one group each, leaves Expo-managed versions alone, and every codeql-action step uses the same commit |
+| T-CI-004 | NF-CI-04 | SC-CI-04a | script | dependabot.yml covers npm and github-actions, with one group for version updates and one for security updates each, leaves Expo-managed versions alone, and every codeql-action step uses the same commit |
 | T-CI-005 | NF-CI-05 | SC-CI-05a | script | Every locked package named by Expo's bundledNativeModules.json, at any depth, is inside Expo's range, and the three native packages are direct exact dependencies |
 | T-CI-006 | NF-CI-05 | SC-CI-05b | script | The range check accepts exact, tilde and caret matches and rejects versions outside them |
 | T-CI-007 | NF-CI-06 | SC-CI-06a | script | The APK check fails on a permission off the allow list, ignores tools:node="remove" entries and accepts the package's own dynamic receiver permission |

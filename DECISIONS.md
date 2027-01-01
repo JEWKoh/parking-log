@@ -303,3 +303,8 @@ Each entry has three lines: what was decided, the options, and why it won (order
 - Decided: `predictiveBackGestureEnabled` is false. It was true since Part 4.
 - Options: keep it on (React Native 0.88 registers its back callback only on Android 16 and later, see `ReactActivity.java` and `AndroidVersion.kt`, so on Android 13 to 15 the system handles back itself and leaves the app, without the discard question); keep it on and add our own native callback (more native code to maintain); support Android 16 and later only.
 - Why: back has to work on every supported version (correctness), and false is the default of Expo. Lost: the small preview animation. Look again when React Native registers the callback on older versions. Found by T-JNY-005 on the emulator with Android 14. The tests in Node replace the router and could not see it.
+
+### D-60: Fixed versions of three development packages through overrides
+- Decided: `overrides` set minimatch 11.0.31 for @expo/fingerprint, glob 15.0.14 and minimatch 11.0.31 for test-exclude 7, and parse5 8.1.1 for jsdom and @types/jsdom.
+- Options: wait for Expo, Jest and jsdom (the alerts stay open, and no fixed version is inside the ranges they ask for, so Dependabot cannot open a pull request); `npm audit fix --force` (it goes back to Expo 52); dismiss the alerts as development only.
+- Why: security first, at a low cost. None of the packages is in the app. With the old and the new packages the JavaScript bundle, the generated Android project, the Expo fingerprint and the test coverage were the same. Lost: these tools run with a major version they did not ask for. Look at each override at every Expo SDK update and remove it when the tool asks for a fixed version itself.

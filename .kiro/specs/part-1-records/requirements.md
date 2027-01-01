@@ -540,6 +540,7 @@ Tests: T-SEC-018, T-SEC-019
 ### NF-SEC-09: Dependencies   (Part 1)
 
 - R1. THE project SHALL pin exact versions, commit the lockfile and contain no analytics, advertising or crash-reporting package.
+- R2. EVERY version in `overrides` SHALL be exact, at any depth, and package-lock.json SHALL use it. An override whose package is gone SHALL fail the check, so that it is removed.
 
 Scenarios: SC-SEC-09a, SC-SEC-09b
 Tests: T-SEC-020, T-SEC-021
@@ -712,6 +713,7 @@ Tests: T-CI-003
 - R2. DEPENDABOT SHALL open at most one version update pull request for npm and one for GitHub Actions at a time (one group each).
 - R3. DEPENDABOT SHALL NOT propose version updates for packages whose version the Expo SDK sets.
 - R4. EVERY github/codeql-action step SHALL use the same commit.
+- R5. DEPENDABOT SHALL put the security updates of each ecosystem in one pull request, apart from the version updates.
 
 Scenarios: SC-CI-04a
 Tests: T-CI-004
