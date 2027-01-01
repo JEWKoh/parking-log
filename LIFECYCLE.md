@@ -34,9 +34,9 @@ One row for every item of FRAMEWORK.md section 8. Checked by `scripts/check-life
 | L-SEC-04 | done | Jobs codeql and mobsfscan in `.github/workflows/ci.yml`, T-CI-011 |
 | L-SEC-05 | done | `scripts/check-apk-permissions.mjs`, T-SEC-039, T-CI-001 |
 | L-SEC-06 | done | `SECURITY.md` section 3, `docs/privacy/index.html`, https://jewkoh.github.io/parking-log/privacy/ |
-| L-REV-01 | done | `.kiro/specs/part-1-records/review.md`, `.kiro/specs/part-2-photos/review.md`, `.kiro/specs/part-3-trends/review.md`, `.kiro/specs/part-4-store/review.md` |
+| L-REV-01 | done | `.kiro/specs/part-1-records/review.md`, `.kiro/specs/part-2-photos/review.md`, `.kiro/specs/part-3-trends/review.md`, `.kiro/specs/part-4-store/review.md`, `.kiro/specs/part-5-quality/review.md` |
 | L-REV-02 | done | Checks with broken code in `.kiro/specs/part-2-photos/review.md` and `.kiro/specs/part-3-trends/review.md` |
-| L-REV-03 | done | Design check in `.kiro/specs/part-3-trends/review.md`, light and dark screenshots from `.github/workflows/device-check.yml` |
+| L-REV-03 | open | `.kiro/specs/part-3-trends/review.md` has a design check of the Part 1 to 3 screens against a checklist. No review records that anyone looked at the light and dark screenshots of `.github/workflows/device-check.yml` or at a small screen. Part 4 has no design check |
 | L-REV-04 | open | Nobody has read the whole project as a newcomer and reported what is unclear |
 | L-REL-01 | done | T-STORE-009, T-STORE-010, `.github/workflows/store-release.yml` |
 | L-REL-02 | done | `STORE-CHECKLIST.md`, T-STORE-024 |
@@ -50,4 +50,4 @@ One row for every item of FRAMEWORK.md section 8. Checked by `scripts/check-life
 | L-OPS-01 | done | `.github/dependabot.yml`, T-CI-004 |
 | L-OPS-02 | done | `SECURITY.md` section "Reporting a problem", https://github.com/JEWKoh/parking-log/issues |
 | L-OPS-03 | open | Backup rules are tested in the configuration (T-SEC-015, T-SEC-016). A restore was never tried |
-| L-OPS-04 | done | The app sends nothing, so a failure is shown in the app (T-DB-009, T-DB-021) and the stores report crashes |
+| L-OPS-04 | open | A failure is shown in the app (T-DB-009, T-DB-021), but nobody is told. The app sends no crash data (`SECURITY.md` sections 3 and 4) and is not published, so no store crash report exists yet |
