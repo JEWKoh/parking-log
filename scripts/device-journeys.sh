@@ -62,6 +62,18 @@ flow() {
   adb logcat -d > "$OUT/$name-logcat.txt"
 }
 
+# all_landscape <folder>: every screenshot in it is wider than high, and there is at least one.
+all_landscape() {
+  local picture size pictures=0
+  while IFS= read -r picture; do
+    # A PNG holds its width and height in the bytes 16 to 23.
+    size="$(od -An -tu1 -j16 -N8 "$picture" | awk '{ w = $1 * 16777216 + $2 * 65536 + $3 * 256 + $4; h = $5 * 16777216 + $6 * 65536 + $7 * 256 + $8; print (w > h) ? "wide" : "high" }')"
+    [ "$size" = "wide" ] || return 1
+    pictures=$((pictures + 1))
+  done < <(find "$1" -name 'landscape-*.png')
+  [ "$pictures" -gt 0 ]
+}
+
 # put_database <file>: replaces the app's database. The app is closed and keeps its own user as the owner.
 put_database() {
   local home="/data/data/$APP" owner
@@ -95,8 +107,16 @@ adb shell wm density reset
 
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
+# In the first runs the two settings above did not turn the screen, and the flow passed in portrait. These two
+# commands lock the window manager itself to landscape. The pictures are the proof, so they are measured.
+adb shell wm fixed-to-user-rotation enabled
+adb shell wm user-rotation lock 1
 empty_app landscape
+adb shell dumpsys window displays > "$OUT/landscape-window.txt"
 flow .maestro/technical/landscape.yaml
+all_landscape "$OUT/landscape" || fail landscape "The screen was not in landscape. See landscape-window.txt."
+adb shell wm user-rotation lock 0
+adb shell wm fixed-to-user-rotation default
 adb shell settings put system user_rotation 0
 
 # Data of the first version, then a large amount of data.

@@ -134,7 +134,7 @@ Tests: T-CI-035, T-CI-036, T-CI-037
 ### NF-CI-20: The journeys run on an emulator   (Part 6)
 
 - R1. `scripts/device-journeys.sh` SHALL run every flow once. A failed flow SHALL NOT stop the next one, SHALL be named with its failed step in an annotation, and SHALL fail the job.
-- R2. THE script SHALL set the screen back after the small-screen and landscape flows.
+- R2. THE script SHALL set the screen back after the small-screen and landscape flows. It SHALL fail when a screenshot of the landscape flow is not wider than high.
 - R3. THE test data SHALL come from the app's own migrations and hold made-up data only.
 - R4. THE device-check workflow SHALL run the script on a second emulator with the same settings, also after a failure of the main flow, and stay optional, with no retry.
 

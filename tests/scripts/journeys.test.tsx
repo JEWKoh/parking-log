@@ -115,6 +115,9 @@ describe('end-to-end flows', () => {
       ]);
       tool('maestro', [
         'echo "maestro $*" >> "$FAKE_CALLS"',
+        'for flow; do :; done',
+        // The head of a PNG: 1280 x 768, or 768 x 1280 when the screen did not turn.
+        'if [ "$(basename "$flow")" = "landscape.yaml" ]; then for last in "$@"; do [ "$before" = "--test-output-dir" ] && mkdir -p "$last" && printf "\\211PNG\\r\\n\\032\\n\\0\\0\\0\\015IHDR${FAKE_SIZE:-\\0\\0\\005\\0\\0\\0\\003\\0}" > "$last/landscape-list.png"; before="$last"; done; fi',
         'while [ $# -gt 1 ]; do [ "$1" = "--output" ] && report="$2"; [ "$1" = "--test-output-dir" ] && mkdir -p "$2/T-JNY-007: name" && echo x > "$2/T-JNY-007: name/commands.json"; shift; done',
         'if [ "$(basename "$1")" = "${FAKE_FAIL:-none}" ]; then echo "<testsuite><failure>Assertion is false: X is visible</failure></testsuite>" > "$report"; exit 1; fi',
         'exit 0',
@@ -145,6 +148,9 @@ describe('end-to-end flows', () => {
       expect(at('small-screen.yaml')).toBeLessThan(at('wm density reset'));
       expect(at('font_scale 2.0')).toBeLessThan(at('font_scale 1.0'));
       expect(at('user_rotation 1')).toBeLessThan(at('landscape.yaml'));
+      expect(at('wm user-rotation lock 1')).toBeLessThan(at('landscape.yaml'));
+      expect(at('landscape.yaml')).toBeLessThan(at('wm user-rotation lock 0'));
+      expect(at('landscape.yaml')).toBeLessThan(at('wm fixed-to-user-rotation default'));
       expect(at('landscape.yaml')).toBeLessThan(at('user_rotation 0'));
       expect(at('old.db')).toBeLessThan(at('old-data.yaml'));
       expect(at('backupnow')).toBeLessThan(at('adb uninstall'));
@@ -163,6 +169,13 @@ describe('end-to-end flows', () => {
       expect(result.stdout).toContain(`${all - 1} passed, 1 problems`);
       expect(readdirSync(join(result.work, 'screenshots'), { recursive: true }).map(String).filter((path) => path.includes(':'))).toEqual([]);
       expect(result.flows.filter((file) => !file.endsWith('before-backup.yaml'))).toHaveLength(all);
+    });
+
+    it('T-CI-038: a landscape flow whose pictures are in portrait is a failure, although the flow passed', () => {
+      const result = run({ FAKE_SIZE: '\\0\\0\\003\\0\\0\\0\\005\\0' });
+      expect(result.status).toBe(1);
+      expect(result.stdout).toContain('::error title=landscape::The screen was not in landscape');
+      expect(result.calls.some((line) => line.includes('wm user-rotation lock 0'))).toBe(true);
     });
 
     it('T-CI-038: a backup that is refused is a failure', () => {

@@ -60,6 +60,6 @@ Technical tests:
 | T-CI-035 | NF-CI-19 | component | Every flow, replayed in Node | Passes |
 | T-CI-036 | NF-CI-19 | component | Wrong text, missing control, unclear tap | The replay fails and names it |
 | T-CI-037 | NF-CI-19 | script | Journeys against flows | One flow per journey, one T-ID per flow |
-| T-CI-038 | NF-CI-20 | script | The device script with stand-in tools: pass, failed flow, refused backup, failed install | Runs all, names the failure, exit code |
+| T-CI-038 | NF-CI-20 | script | The device script with stand-in tools: pass, failed flow, screen not turned, refused backup, failed install | Runs all, names the failure, exit code |
 | T-CI-039 | NF-CI-20 | script | The test data | Versions, counts and dates are right |
 | T-CI-040 | NF-CI-20 | config | The workflow | A second emulator step with the same settings |

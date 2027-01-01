@@ -21,6 +21,7 @@ Feature: The end-to-end flows and their scripts
   Scenario: The device script runs everything and reports each failure
     When scripts/device-journeys.sh runs with stand-in adb and maestro commands
     Then every flow runs once, a failed one is named with its failed step, and the exit code is 1
+    And a landscape flow with a picture in portrait counts as failed
 
   @NF-CI-20 @SC-CI-20b
   Scenario: The test data is right
