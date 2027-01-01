@@ -86,6 +86,13 @@ The developer receives no data. All of it stays on the phone, except the copy th
 
 No location, contact, identifier, usage statistics or crash data is collected.
 
+Storage and logging controls:
+
+- iOS data protection class Complete: `app.config.ts` sets `com.apple.developer.default-data-protection` to `NSFileProtectionComplete`.
+- The app logs nothing from the user's records: the lint rule `no-console` is an error (`eslint.config.js`) and `src` has no `console` call.
+- The write-ahead log file is truncated: `src/shared/db/index.ts` runs `PRAGMA wal_checkpoint(TRUNCATE)`. Together with `secure_delete`, tests search the database files for deleted text.
+- Tables are `STRICT` and have `CHECK` rules on names, levels, lot numbers, dates, positions and scores (`src/shared/db/migrations.ts`).
+
 ## 4. Not added, on purpose
 
 | Item | Reason |
