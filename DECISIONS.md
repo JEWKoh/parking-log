@@ -2,10 +2,10 @@
 
 Each entry has three lines: what was decided, the options, and why it won (order: security, correctness, smaller change, lower cost, simplicity). Part 4 adds the dated store-rule links here.
 
-### D-01: No microservices in the MVP
+### D-01: No server
 - Decided: one app with a local store and no server.
-- Options: local only; a small backup service now.
-- Why: the app works offline and a server would add accounts, network permission and data collection; Part 5 stays on request only (security, smaller change).
+- Options: local only; a small backup service.
+- Why: the app works offline and a server would add accounts, network permission and data collection (security, smaller change).
 
 ### D-02: expo-sqlite for storage
 - Decided: `expo-sqlite` 58.0.20, opened only in `src/shared/db`.

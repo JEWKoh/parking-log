@@ -35,8 +35,6 @@ Each saved building has:
 
 Do NOT add: addresses, GPS, maps, location permission, cost, duration, start or end time, timers, reminders, notifications, notes, vehicles, accounts, cloud sync, a server, analytics, ads, export, search, settings, onboarding, or AI features.
 
-Part 5 (backup service) is built only on request. See section 3.
-
 ## 3. Parts and batches
 
 | Part | Name | Content |
@@ -45,7 +43,6 @@ Part 5 (backup service) is built only on request. See section 3.
 | 2 | Photos | Camera and library photos, gallery save, 30-day photo clean-up, migration 2 |
 | 3 | Trends | Trends tab, weekly bars, usual levels with strength and trend, 60-day record expiry with memory, chips on the form, migration 3 |
 | 4 | Store | Store builds, signing, listing, privacy policy, store checks |
-| 5 | Backup | On request only. One line: backup becomes one small microservice with its own database and file storage; each request carries a short-lived signed token that the service checks itself; the app works fully without it. Nothing is built for it. |
 
 One branch and one pull request per Part (`part-<n>-<name>`). Inside a Part, work is split into batches `K-<part>.<batch>.<n>`. Part 1 batches: 1.1 project set-up, 1.2 spec documents and failing tests, 1.3 storage, rules and configuration, 1.4 screens, 1.5 CI and wrap-up (see `.kiro/specs/part-1-records/tasks.md`). Part 2 batches: 2.1 spec documents, 2.2 feature files and failing tests, 2.3 storage, rules and configuration, 2.4 screens, 2.5 CI and wrap-up (see `.kiro/specs/part-2-photos/tasks.md`). Part 3 batches: 3.1 spec documents, 3.2 feature files and failing tests, 3.3 storage, rules, services and the two start-of-Part-3 fixes, 3.4 screens, 3.5 CI, documents and review (see `.kiro/specs/part-3-trends/tasks.md`). Part 4 batches: 4.1 spec documents and the start-of-Part fix (sheet bottom inset, F-UI-14), 4.2 Android build and CI, 4.3 iOS, listing, policy and checklist, 4.4 documents and review (see `.kiro/specs/part-4-store/tasks.md`).
 
@@ -392,7 +389,7 @@ Every Part gets a fresh review of the whole diff against main using `code-review
 
 ## 9. Architecture and folder layout (P2)
 
-One installable package that works with no network. Four feature modules with strict borders. There are no microservices in the MVP (D-01).
+One installable package that works with no network. Four feature modules with strict borders. The app has no server (D-01).
 
 ```
 src/
@@ -553,11 +550,7 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 - The nine quality checks above are a manual runbook in `docs/release-tests.md`. A check that did not run has no number.
 - Requirements, scenarios and tests: `.kiro/specs/part-4-store/requirements.md`.
 
-## 14. Part 5 (P10), on request only
-
-Backup becomes one small microservice with its own database and file storage. Each request carries a short-lived signed token that the service checks itself. The app works fully without it. Nothing is built for it until the user asks.
-
-## 15. How to work from this spec
+## 14. How to work from this spec
 
 1. Read `git status`, `git log`, PROGRESS.md and the files you will change.
 2. Pick one batch from the Part's `tasks.md`.
@@ -566,9 +559,9 @@ Backup becomes one small microservice with its own database and file storage. Ea
 5. Update PROGRESS.md and DECISIONS.md if a choice was made. Commit with the K-ID.
 6. At the end of a Part, run the review pass (section 8.4).
 
-## 16. Requirement index
+## 15. Requirement index
 
-### 16.1 Part 1 (planned scenarios and tests are in `.kiro/specs/part-1-records/requirements.md`)
+### 15.1 Part 1 (planned scenarios and tests are in `.kiro/specs/part-1-records/requirements.md`)
 
 | F-ID | Title | Tests |
 |---|---|---|
@@ -662,7 +655,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | NF-CI-10 | The Maestro flow matches the screens | T-CI-012, T-CI-021 |
 | NF-CI-11 | The device check runs on pull requests | T-CI-013, T-CI-015, T-CI-019, T-CI-020, T-CI-022..024 |
 
-### 16.2 Part 2 (planned scenarios and tests are in `.kiro/specs/part-2-photos/requirements.md`)
+### 15.2 Part 2 (planned scenarios and tests are in `.kiro/specs/part-2-photos/requirements.md`)
 
 | Area | IDs |
 |---|---|
@@ -671,7 +664,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | SEC | NF-SEC-14 to NF-SEC-20 (no metadata, temporary files, permissions, write-only gallery port, media library lint rule, file names, viewer cover) |
 | DATA, ARC, CI | F-DATA-03, NF-ARC-03, NF-CI-14 |
 
-### 16.3 Part 3 (planned scenarios and tests are in `.kiro/specs/part-3-trends/requirements.md`)
+### 15.3 Part 3 (planned scenarios and tests are in `.kiro/specs/part-3-trends/requirements.md`)
 
 | Area | IDs |
 |---|---|
@@ -686,7 +679,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | UI, CI | NF-UI-11, NF-UI-12, NF-UI-13, NF-CI-15 |
 | FIX | F-FIX-01 and F-FIX-02 (camera-open mark on throw, one photo folder name) |
 
-### 16.4 Part 4 (planned scenarios and tests are in `.kiro/specs/part-4-store/requirements.md`)
+### 15.4 Part 4 (planned scenarios and tests are in `.kiro/specs/part-4-store/requirements.md`)
 
 | F-ID | Title | Tests |
 |---|---|---|
@@ -709,7 +702,7 @@ Backup becomes one small microservice with its own database and file storage. Ea
 | NF-STORE-17 | Earlier CI stays as it was | T-STORE-042 |
 | F-UI-14 | Sheets and the photo viewer clear the bottom inset (Part 1 file) | T-UI-029, T-UI-030, T-UI-031 |
 
-## 17. Known limitations
+## 16. Known limitations
 
 - A record is not proof of anything. The app cannot tell whether a spot is legal.
 - No location, map or reminder. The user types the lot number.

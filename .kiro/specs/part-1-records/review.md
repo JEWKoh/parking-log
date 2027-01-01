@@ -35,6 +35,8 @@ Reviewed against main with the code-review-and-quality and security-and-hardenin
 ## Not run here (sandbox)
 Not run in the sandbox: Gradle, emulator, Maestro, GitHub Actions (CI run 52939199510 ran the emulator and Maestro, item 14). Never checked: app switcher on real devices, the splash on a device. All lint, typecheck, jest, traceability and both `expo export` runs pass locally.
 
-## Left for a later Part
-- Sheet load errors, form state after delete all, `exported` on non-activities, Maestro checksum, `eslint .` on root JS files, plain `run` inside an open transaction.
-- Date shape check still shares the date window message (only the first message differs).
+## Known limitations from review
+- The manifest plugin sets `exported` only on activities, not on other components.
+- The Maestro download in `device-check.yml` has no checksum check.
+- `eslint .` on the root JavaScript files is not part of `npm run lint`.
+- The adapter `run` does not wait for an open transaction; only `transaction` is queued.

@@ -88,7 +88,7 @@ Status: done. K-3.6.1 to K-3.6.8 are documents. K-3.6.9 to K-3.6.16 are the desi
 | K-3.6.6 | docs | UIUX.md section 1 says what was used from the Hallmark checklist | - | - |
 | K-3.6.7 | docs | D-44 Hallmark is a read-only checklist | - | - |
 | K-3.6.8 | docs | Final read of Parts 1 to 3 against SPEC.md, code and tests | - | - |
-| K-3.6.9 | docs | Rules first: NF-UI-12 (F1 bar foot, F2 tabular digits) in requirements, trend.feature, design.md, UIUX 9.1 and SPEC 16.3; F-BLD-06 (F4) and NF-UI-04 R2 (F5) in Part 1 requirements, features, design.md and SPEC | NF-UI-12, F-BLD-06, NF-UI-04 | - |
+| K-3.6.9 | docs | Rules first: NF-UI-12 (F1 bar foot, F2 tabular digits) in requirements, trend.feature, design.md, UIUX 9.1 and SPEC 15.3; F-BLD-06 (F4) and NF-UI-04 R2 (F5) in Part 1 requirements, features, design.md and SPEC | NF-UI-12, F-BLD-06, NF-UI-04 | - |
 | K-3.6.10 | test | Failing tests: bar corners and tabular digits | NF-UI-12 | T-UI-023, T-UI-024 |
 | K-3.6.11 | test | Failing tests: building sheet loading and error (Part 1 screen), no literal font size | F-BLD-06, NF-UI-04 | T-BLD-017, T-BLD-018, T-UI-014 |
 | K-3.6.12 | fix | F1 and F2: top-only bar corners, `tabular` prop on `AppText` used for figures, bar counts and building counts | NF-UI-12 | T-UI-023, T-UI-024 |
