@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Checks the ID chain of a Part: requirement -> Gherkin scenario -> test.
-// Usage: node scripts/check-traceability.mjs [--spec <dir>]... [--tests <dir>]
+// Usage: node scripts/check-traceability.mjs [--spec <dir>]... [--tests <dir>] [--flows <dir>]
+// A test is a Jest test or a Maestro flow whose name starts with a T-ID. Without --tests the flows are read from .maestro.
 // Without --spec every folder in .kiro/specs that holds a requirements.md is checked together, so
 // a test of one Part is never reported as unlisted. The ID format is written at the top of each
 // Part's requirements.md.
@@ -29,6 +30,7 @@ function specDirectories() {
 
 const specDirs = specDirectories();
 const testsDir = resolve(option('--tests', 'tests'));
+const flowsDir = option('--flows', args.includes('--tests') ? '' : '.maestro');
 const errors = [];
 
 function walk(dir, accept) {
@@ -110,6 +112,12 @@ for (const file of testFiles) {
   for (const match of source.matchAll(/(?:it|test)\(\s*(['"`])(T-[A-Z]{2,5}-\d{3}):/g)) testIds.add(match[2]);
   const skipped = /\b(?:it|test|describe)\.(?:skip|only|todo)\b|\b(?:xit|xtest|xdescribe|fit|fdescribe)\(/.exec(source);
   if (skipped) errors.push(`${file}: ${skipped[0]} is not allowed`);
+}
+for (const file of flowsDir === '' ? [] : walk(resolve(flowsDir), (name) => name.endsWith('.yaml'))) {
+  const name = /^name:\s*["']?(T-[A-Z]{2,5}-\d{3}):/m.exec(readFileSync(file, 'utf8'));
+  if (!name) continue;
+  if (testIds.has(name[1])) errors.push(`${file}: ${name[1]} is used twice`);
+  testIds.add(name[1]);
 }
 
 // 4. Compare.
