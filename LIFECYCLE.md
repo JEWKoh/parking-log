@@ -22,12 +22,12 @@ One row for every item of FRAMEWORK.md section 8. Checked by `scripts/check-life
 | L-BLD-04 | done | `docs/RUN-LOCALLY.md`, `STORE-CHECKLIST.md` |
 | L-BLD-05 | done | T-SEC-005, T-SEC-006, T-SEC-022 |
 | L-TST-01 | done | `jest.config.js` limits, job test in `.github/workflows/ci.yml`, T-CI-034 |
-| L-TST-02 | open | One flow, `.maestro/main-flow.yaml`, covers add, edit, delete, Home, Trends and delete all. Zones, usual levels, dates, discarding changes and deleting a zone or building have no end-to-end test |
-| L-TST-03 | open | No separate end-to-end test for restart, permissions, large text, landscape, large amounts of data, upgrade or restore |
+| L-TST-02 | done | T-JNY-001 to T-JNY-008, one for each journey in `UIUX.md` section 10, on an emulator: https://github.com/JEWKoh/parking-log/actions/runs/53095511266. Taking a photo with the camera is a manual check |
+| L-TST-03 | done | T-DEV-001 to T-DEV-008, on an emulator: https://github.com/JEWKoh/parking-log/actions/runs/53095511266. What is not automated is in `.kiro/specs/part-6-journeys/design.md` section 3 |
 | L-TST-04 | open | Labels, 48 dp targets and large text are tested in Node (T-UI-004, T-UI-021). No screen reader pass and no scan on a device |
-| L-TST-05 | open | Not measured with 600 records and 300 photos |
-| L-TST-06 | open | Migrations are tested on real SQL (T-DB-031, T-DB-041). An installed app was not upgraded |
-| L-TST-07 | open | `docs/release-tests.md` has nine checks, all marked not run |
+| L-TST-05 | done | T-DEV-007 with 600 parkings and 300 photos: 399 ms until the first screen on the emulator, https://github.com/JEWKoh/parking-log/actions/runs/53095511266. Not measured on a phone |
+| L-TST-06 | done | T-DEV-006 opens a database of the first version in the built app, https://github.com/JEWKoh/parking-log/actions/runs/53095511266. T-DB-031 and T-DB-041 check the SQL |
+| L-TST-07 | open | `docs/release-tests.md`: the camera, the screen reader, full storage and the oldest Android are not run |
 | L-SEC-01 | done | Job secret-scan in `.github/workflows/ci.yml` |
 | L-SEC-02 | done | Jobs audit and dependency-review in `.github/workflows/ci.yml` |
 | L-SEC-03 | done | `scripts/licence-audit.mjs`, `scripts/licence-exceptions.json`, T-CI-033 |
@@ -49,5 +49,5 @@ One row for every item of FRAMEWORK.md section 8. Checked by `scripts/check-life
 | L-DOC-04 | done | `LICENSE` and `scripts/licence-exceptions.json`. The app holds no third-party art or fonts |
 | L-OPS-01 | done | `.github/dependabot.yml`, T-CI-004 |
 | L-OPS-02 | done | `SECURITY.md` section "Reporting a problem", https://github.com/JEWKoh/parking-log/issues |
-| L-OPS-03 | open | Backup rules are tested in the configuration (T-SEC-015, T-SEC-016). A restore was never tried |
+| L-OPS-03 | done | T-DEV-008: backup, new install and restore with the test backup service of Android, https://github.com/JEWKoh/parking-log/actions/runs/53095511266. Not tried with a Google account |
 | L-OPS-04 | open | A failure is shown in the app (T-DB-009, T-DB-021), but nobody is told. The app sends no crash data (`SECURITY.md` sections 3 and 4) and is not published, so no store crash report exists yet |

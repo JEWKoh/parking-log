@@ -1,0 +1,10 @@
+# The script saved a parking, made a backup, removed the app and installed it again before this flow.
+appId: io.github.jewkoh.parkinglog
+name: "T-DEV-008: records come back from the phone's backup"
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "B1, Lot 12"
+    timeout: 90000
+- assertVisible: "Test Mall"
+- takeScreenshot: screenshots/technical/restored

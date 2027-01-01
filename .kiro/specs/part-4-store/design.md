@@ -16,7 +16,7 @@ Contracts, limits and constants live in SPEC.md (sections 4.1, 12 and 13). This 
 
 | File | Content |
 |---|---|
-| app.json | `orientation` default, `predictiveBackGestureEnabled` true, iOS `infoPlist`, `privacyManifests` |
+| app.json | `orientation` default, `predictiveBackGestureEnabled` false (D-59), iOS `infoPlist`, `privacyManifests` |
 | app.config.ts | `versionCode`, `buildNumber` from STORE_BUILD_NUMBER (default 1, invalid stops), `targetSdkVersion` 36, `compileSdkVersion` 37, iOS `deploymentTarget` 16.4 (D-50) |
 | src/shared/constants.ts | `MAX_CONTENT_WIDTH` (640), `POLICY_URL` |
 | src/shared/components/screen-container.tsx | Centres its children and limits the width to MAX_CONTENT_WIDTH |

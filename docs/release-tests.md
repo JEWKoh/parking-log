@@ -1,17 +1,17 @@
 # Release test runbook
 
-Nine checks before a store release (SPEC 13). They need an emulator or a phone, so none could be run where Part 4 was written. Each row says "run" or "not run". Write a result only when you ran the check, with the date and the build (version name and number). A row marked "not run" has no measured number.
+Nine checks before a store release (SPEC 13). Some run on the emulator of the device check, the others need a person with a phone. Each row says "run" or "not run". Write a result only when you ran the check, with the date and the build (version name and number). A row marked "not run" has no measured number.
 
 | # | Check | Status | Result |
 |---|---|---|---|
 | 1 | No crash on the oldest supported Android, on Android 16 and on the newest stable | not run | Not measured |
-| 2 | Backup and restore on an emulator (`adb shell bmgr`) | not run | Not measured |
-| 3 | Upgrade from the previous build with records and photos | not run | Not measured |
-| 4 | 600 records and 300 photos on a small emulator, with measured start time and scroll behaviour | not run | Not measured |
+| 2 | Backup and restore on an emulator (`adb shell bmgr`) | run | Passed on Android 14 with the test backup service: T-DEV-008, [run 53095511266](https://github.com/JEWKoh/parking-log/actions/runs/53095511266) |
+| 3 | Upgrade from the previous build with records and photos | not run | Not measured. Opening old data passes on the emulator, photos were not part of it |
+| 4 | 600 records and 300 photos on a small emulator, with measured start time and scroll behaviour | run | 399 ms until the first screen, the list scrolls and Trends counts: T-DEV-007, [run 53095511266](https://github.com/JEWKoh/parking-log/actions/runs/53095511266) |
 | 5 | Screen reader pass (TalkBack and VoiceOver) | not run | Not measured |
-| 6 | Largest system text size | not run | Not measured |
+| 6 | Largest system text size | not run | Not measured. The emulator flow reaches every field and last row, but nobody has looked for cut-off text on a phone |
 | 7 | Dark mode | not run | Not measured |
-| 8 | Camera permission refused | not run | Not measured |
+| 8 | Camera permission refused | run | Passed: T-DEV-002, [run 53095511266](https://github.com/JEWKoh/parking-log/actions/runs/53095511266) |
 | 9 | Full storage on photo save and on database write | not run | Not measured |
 
 ## How to run each check
@@ -27,3 +27,7 @@ Use the signed release `.apk` from `Store release` (or `parking-log-store-check.
 7. Dark mode: `adb shell cmd uimode night yes`. The device check already takes dark screenshots; also check the sheets and the policy page.
 8. No camera permission: deny it, tap Take photo. The app must say so and stay usable.
 9. Full storage: fill the emulator storage (`adb shell fallocate -l <size> /sdcard/fill`), then save a parking with a photo. The app must show an error and keep the old data.
+
+## Camera, on a phone (not run)
+
+Add a parking and tap Take photo. The photo shows in the form and in the list, and a copy is in the gallery. Remove it in the app: the gallery copy stays.

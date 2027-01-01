@@ -1,0 +1,11 @@
+appId: io.github.jewkoh.parkinglog
+name: "T-DEV-003: code typed as a name is shown as plain text"
+---
+- runFlow: ../shared/start.yaml
+- runFlow:
+    file: ../shared/add-parking.yaml
+    env:
+      BUILDING: "<b>Mall</b>'; DROP TABLE parking"
+      LOT: "12"
+- assertVisible: "<b>Mall</b>'; DROP TABLE parking"
+- takeScreenshot: screenshots/technical/hostile-text

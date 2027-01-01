@@ -1,0 +1,20 @@
+# The script turns the phone before this flow.
+appId: io.github.jewkoh.parkinglog
+name: "T-DEV-005: landscape"
+---
+- runFlow: ../shared/start.yaml
+- runFlow:
+    file: ../shared/add-parking.yaml
+    env:
+      BUILDING: Test Mall
+      LOT: "12"
+- takeScreenshot: screenshots/technical/landscape-list
+- tapOn: "Add parking"
+- takeScreenshot: screenshots/technical/landscape-form
+- scrollUntilVisible:
+    element: "Kept in the app for 30 days. Photos you take are also saved to your gallery."
+- tapOn: "Close"
+- tapOn: "Trends"
+- scrollUntilVisible:
+    element: "Where you usually park"
+- takeScreenshot: screenshots/technical/landscape-trends

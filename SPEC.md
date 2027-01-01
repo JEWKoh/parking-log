@@ -44,6 +44,7 @@ Do NOT add: addresses, GPS, maps, location permission, cost, duration, start or 
 | 3 | Trends | Trends tab, weekly bars, usual levels with strength and trend, 60-day record expiry with memory, chips on the form, migration 3 |
 | 4 | Store | Store builds, signing, listing, privacy policy, store checks |
 | 5 | Quality | Framework version 2 with the lifecycle check, licence audit and coverage limits. No change of the app |
+| 6 | Journeys | User journeys, functional and technical end-to-end tests on an emulator. No change of the app |
 
 The work is cut by feature, because this is one app without services. One branch and one pull request per Part (`part-<n>-<name>`), because the batches of a Part are only useful together. Inside a Part, work is split into batches `K-<part>.<batch>.<n>`. Part 1 batches: 1.1 project set-up, 1.2 spec documents and failing tests, 1.3 storage, rules and configuration, 1.4 screens, 1.5 CI and wrap-up (see `.kiro/specs/part-1-records/tasks.md`). Part 2 batches: 2.1 spec documents, 2.2 feature files and failing tests, 2.3 storage, rules and configuration, 2.4 screens, 2.5 CI and wrap-up (see `.kiro/specs/part-2-photos/tasks.md`). Part 3 batches: 3.1 spec documents, 3.2 feature files and failing tests, 3.3 storage, rules, services and the two start-of-Part-3 fixes, 3.4 screens, 3.5 CI, documents and review (see `.kiro/specs/part-3-trends/tasks.md`). Part 4 batches: 4.1 spec documents and the start-of-Part fix (sheet bottom inset, F-UI-14), 4.2 Android build and CI, 4.3 iOS, listing, policy and checklist, 4.4 documents and review (see `.kiro/specs/part-4-store/tasks.md`).
 
@@ -315,7 +316,7 @@ The two start-of-Part-3 fixes; migration 3 on a new database and as an upgrade f
 
 ### 7.5a Part 4 targets
 
-The sheet bottom inset of 48 and no inset; predictive back flag; back with and without unsaved changes, from a sheet and from the viewer; edge to edge not turned off; orientation default and iPhone only; content width 640 on a 1000 dp window and a 320 dp window; version code from STORE_BUILD_NUMBER, default and invalid values; target and compile SDK 36; the package check on good and bad samples (target level, 16 KB alignment, permissions, INTERNET, version, size); iOS encryption flag, privacy manifest, deployment target and permission texts; store-check and store-release structure (triggers, permissions, secrets, pinned actions, environment, always() clean-up, no store submission); ci.yml job names; listing limits and claims; every dependency named in the data safety file; policy page statements; policy link and URL; store icon sizes and screenshot sizes; checklist names every secret; runbook has no number for a check that was not run. Checks that need Gradle, Xcode, an emulator or a store account do not run in the sandbox and are listed as not run.
+The sheet bottom inset of 48 and no inset; back gesture preview off; back with and without unsaved changes, from a sheet and from the viewer; edge to edge not turned off; orientation default and iPhone only; content width 640 on a 1000 dp window and a 320 dp window; version code from STORE_BUILD_NUMBER, default and invalid values; target and compile SDK 36; the package check on good and bad samples (target level, 16 KB alignment, permissions, INTERNET, version, size); iOS encryption flag, privacy manifest, deployment target and permission texts; store-check and store-release structure (triggers, permissions, secrets, pinned actions, environment, always() clean-up, no store submission); ci.yml job names; listing limits and claims; every dependency named in the data safety file; policy page statements; policy link and URL; store icon sizes and screenshot sizes; checklist names every secret; runbook has no number for a check that was not run. Checks that need Gradle, Xcode, an emulator or a store account do not run in the sandbox and are listed as not run.
 
 ### 7.6 ID chain (S2)
 
@@ -495,6 +496,7 @@ Clean, calm and consistent. One accent colour. Light and dark follow the phone. 
 - build: `npx expo export` for android and ios, then `npx expo prebuild --platform android --no-install`, then `./gradlew assembleRelease` with Java 17. Upload the APK as an artifact.
 - Until Part 4 release builds use Expo's public debug key. This is for testing only and is published only as a CI artifact named `parking-log-test.apk`. An app signed with a different key cannot update an installed one.
 - device-check (from Part 1, not required): start an Android emulator, install the APK, and run a pinned Maestro flow for the main flow of the finished Parts. Upload light and dark screenshots as an artifact. If the app fails the flow, fix the app. The check runs on pull requests and on demand, never as a required check (NF-CI-11). The flow starts from a clean app state and uses only text and ids that exist in `src`, checked by a script test (NF-CI-10). The emulator step runs `scripts/device-check.sh`, which saves the device log next to the screenshots (NF-CI-11).
+- device-check then runs `scripts/device-journeys.sh` on a second emulator: the functional flows of the journeys in UIUX.md section 10 and the technical flows (NF-CI-20). The same flows are replayed in Node in the job test (NF-CI-19).
 - The README says plainly that iOS is bundled in CI but is not released or tested on a device unless that changes.
 - Other jobs: see section 8.5.
 - test measures coverage and fails below 90 percent of the lines in `src/features`, 80 in `src/shared` and 70 in `src/screens` (NF-CI-18). traceability also runs `scripts/check-lifecycle.mjs` (NF-CI-16). audit also runs `scripts/licence-audit.mjs` (NF-CI-17).
@@ -508,7 +510,7 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 
 - Play takes `.aab`. Build that and a signed `.apk` from the same commit and version.
 - Target API 36 or higher (CI fails if lower). Native libraries support 16 KB pages (checked in CI).
-- Android 16: edge to edge; large screens may ignore the portrait lock; predictive back is on (`predictiveBackGestureEnabled` true, and unsaved changes are handled with it).
+- Android 16: edge to edge; large screens may ignore the portrait lock; the preview animation of the back gesture is off (`predictiveBackGestureEnabled` false, D-59). Back itself works and unsaved changes are handled.
 - The layout works on tablets, in landscape and in split screen.
 - Code and resource shrinking on release, and device-check runs on that build.
 
@@ -542,8 +544,8 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 ### 13.1 Part 4 contracts
 
 - Version name: `package.json` only (semver). Android version code and iOS build number: STORE_BUILD_NUMBER, a whole number from 1 to 2100000000 (default 1, anything else stops the config). CI passes `github.run_number` (`store-release` passes `run_number * 100 + run_attempt`, so a re-run of the jobs gets a new code).
-- Android config: `predictiveBackGestureEnabled` true, orientation `default` (the iPhone app stays iPhone only), `targetSdkVersion` 36 (TARGET_SDK_MIN) and `compileSdkVersion` 37 (the React Native 0.88 default, 36 or higher is the rule), shrinking on. Screens use at most MAX_CONTENT_WIDTH, centred. Insets: F-UI-14 and UIUX section 4.
-- Unsaved changes: the form already asks "Discard changes?" on back and Close (`usePreventRemove`). Part 4 proves it with predictive back on, and sheets and the viewer close first.
+- Android config: `predictiveBackGestureEnabled` false (D-59), orientation `default` (the iPhone app stays iPhone only), `targetSdkVersion` 36 (TARGET_SDK_MIN) and `compileSdkVersion` 37 (the React Native 0.88 default, 36 or higher is the rule), shrinking on. Screens use at most MAX_CONTENT_WIDTH, centred. Insets: F-UI-14 and UIUX section 4.
+- Unsaved changes: the form already asks "Discard changes?" on back and Close (`usePreventRemove`). Sheets and the viewer close first. T-JNY-005 proves the back button on the emulator.
 - Package check (`scripts/check-store-package.mjs`): target SDK at least TARGET_SDK_MIN, every `.so` aligned to PAGE_SIZE_MIN, permissions only from the allow list, no INTERNET, semver version name, a version code, size at most MAX_APK_MB (`.apk`) or MAX_AAB_MB (`.aab`).
 - Workflows: `store-check` (pull requests, read-only, no secret), `store-release` (by hand, environment `store`, the only workflow with secrets), `pages` (publishes `docs/privacy`). The release secrets are ANDROID_UPLOAD_KEYSTORE_BASE64, ANDROID_UPLOAD_KEYSTORE_PASSWORD, ANDROID_UPLOAD_KEY_ALIAS, ANDROID_UPLOAD_KEY_PASSWORD, APPLE_CERTIFICATE_P12_BASE64, APPLE_CERTIFICATE_PASSWORD, APPLE_PROVISIONING_PROFILE_BASE64 and APPLE_TEAM_ID.
 - iOS: `ITSAppUsesNonExemptEncryption` false, `supportsTablet` false, deployment target 15.1 or higher (set to 16.4, the minimum of Expo SDK 58's own modules, D-50), a privacy manifest with `NSPrivacyTracking` false and the required-reason entries the dependencies need (read from the manifests in `node_modules`, listed in D-50).
@@ -685,7 +687,7 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 
 | F-ID | Title | Tests |
 |---|---|---|
-| F-STORE-01 | Predictive back and unsaved changes | T-STORE-001, T-STORE-002, T-STORE-003 |
+| F-STORE-01 | Back and unsaved changes | T-STORE-001, T-STORE-002, T-STORE-003 |
 | F-STORE-02 | Edge to edge | T-STORE-004, T-STORE-005 |
 | F-STORE-03 | Tablets, landscape and split screen | T-STORE-006, T-STORE-007, T-STORE-008 |
 | F-STORE-04 | Version name and number | T-STORE-009, T-STORE-010, T-STORE-011 |
@@ -711,6 +713,29 @@ Check the official Google and Apple pages again at the start of Part 4 and recor
 | NF-CI-16 | The lifecycle is complete and true | T-CI-031, T-CI-032 |
 | NF-CI-17 | Every package has an allowed licence | T-CI-033 |
 | NF-CI-18 | Coverage has a lower limit | T-CI-034 |
+
+### 15.6 Part 6 (scenarios and tests are in `.kiro/specs/part-6-journeys/requirements.md`)
+
+| F-ID | Title | Tests |
+|---|---|---|
+| F-JNY-01 | My first parking | T-JNY-001 |
+| F-JNY-02 | A usual level | T-JNY-002 |
+| F-JNY-03 | Zones | T-JNY-003 |
+| F-JNY-04 | Yesterday | T-JNY-004 |
+| F-JNY-05 | Discard | T-JNY-005 |
+| F-JNY-06 | Missing details | T-JNY-006 |
+| F-JNY-07 | Buildings | T-JNY-007 |
+| F-JNY-08 | A photo | T-JNY-008 |
+| NF-DEV-01 | Restart | T-DEV-001 |
+| NF-DEV-02 | Camera refused | T-DEV-002 |
+| NF-DEV-03 | Hostile text | T-DEV-003 |
+| NF-DEV-04 | Small screen | T-DEV-004 |
+| NF-DEV-05 | Landscape | T-DEV-005 |
+| NF-DEV-06 | Old data | T-DEV-006 |
+| NF-DEV-07 | Many records | T-DEV-007 |
+| NF-DEV-08 | Backup and restore | T-DEV-008 |
+| NF-CI-19 | The flows fit the screens | T-CI-035, T-CI-036, T-CI-037 |
+| NF-CI-20 | The journeys run on an emulator | T-CI-038, T-CI-039, T-CI-040 |
 
 ## 16. Known limitations
 

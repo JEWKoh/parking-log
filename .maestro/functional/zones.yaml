@@ -1,0 +1,58 @@
+# Journey 3 in UIUX.md: a large building with zones.
+appId: io.github.jewkoh.parkinglog
+name: "T-JNY-003: a building with zones"
+---
+- runFlow: ../shared/start.yaml
+- tapOn: "Add parking"
+- tapOn: "Choose building"
+- tapOn: "Filter buildings"
+- inputText: "Airport"
+- hideKeyboard
+- tapOn: "Add Airport"
+# The first zone.
+- tapOn: "Add zone"
+- tapOn: "New zone name"
+- inputText: "Green Zone"
+- hideKeyboard
+- tapOn: "Save new zone"
+- assertVisible: "Zone, Green Zone"
+- tapOn: "Choose level"
+- tapOn: "B1"
+- tapOn: "Lot number"
+- inputText: "7"
+- hideKeyboard
+- tapOn: "Save"
+- assertVisible: "Green Zone, B1, Lot 7"
+- takeScreenshot: screenshots/journeys/3-zone-saved
+# A zone that a parking uses cannot be deleted.
+- tapOn: "Airport"
+- tapOn: "Zone, Green Zone"
+- tapOn: "Delete Green Zone"
+- assertVisible: 'Delete Green Zone\?'
+- tapOn:
+    id: "android:id/button1"
+- assertVisible: "This is used by a saved parking, so it cannot be deleted."
+# An unused zone can.
+- tapOn: "Add zone"
+- tapOn: "New zone name"
+- inputText: "Old Zone"
+- hideKeyboard
+- tapOn: "Save new zone"
+- tapOn: "Zone, Old Zone"
+- tapOn: "Delete Old Zone"
+- assertVisible: 'Delete Old Zone\?'
+- tapOn:
+    id: "android:id/button1"
+- assertNotVisible: "Delete Old Zone"
+# A new zone name shows on the saved parking.
+- tapOn: "Rename Green Zone"
+- tapOn: "Zone name"
+- eraseText
+- inputText: "Blue Zone"
+- hideKeyboard
+- tapOn: "Save zone name"
+- assertVisible: "Delete Blue Zone"
+- tapOn: "Blue Zone"
+- assertVisible: "Zone, Blue Zone"
+- tapOn: "Save"
+- assertVisible: "Blue Zone, B1, Lot 7"

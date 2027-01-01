@@ -40,7 +40,7 @@ tests          Jest tests and helpers
 scripts        repository checks, package check, icon generator
 docs           detail documents, privacy policy page
 store          store listing text and icons
-.maestro       emulator flow
+.maestro       end-to-end flows
 ```
 How the parts fit together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -62,12 +62,12 @@ npm run lint && npm run typecheck && npm test && npm run traceability
 ## Tests and proof
 | Kind | Command | What it shows |
 |---|---|---|
-| Unit and SQL | `npm test` | 548 tests in 59 suites; the SQL runs on `node:sqlite` |
+| Unit and SQL | `npm test` | 573 tests in 60 suites; the SQL runs on `node:sqlite` |
 | Lint rules | `npm run lint` | no network code, photo packages only in one file |
 | Types | `npm run typecheck` | strict TypeScript |
 | Traceability | `npm run traceability` | each requirement has a scenario and a test |
 | Lifecycle, licences | `npm run lifecycle`, `npm run licences` | no stage of the work is left out; every package licence is allowed |
-| Emulator check | `bash scripts/device-check.sh` | the Maestro flow on an Android emulator; runs in CI only |
+| End to end | Device check workflow | 8 user journeys and 8 technical flows on an Android emulator; runs in CI only |
 | Package check | Store check workflow | the `.apk` and `.aab` pass the package rules in CI |
 
 Latest CI run on main: [run 53062176359](https://github.com/JEWKoh/parking-log/actions/runs/53062176359). Details: [docs/TESTING.md](docs/TESTING.md).
@@ -85,12 +85,12 @@ Latest CI run on main: [run 53062176359](https://github.com/JEWKoh/parking-log/a
 - It is not in a store; the only hosted page is the [privacy policy](https://jewkoh.github.io/parking-log/privacy/).
 - iOS is built in CI but was not run on a device.
 - It has not been tried on a real phone, only on an emulator in CI.
-- Camera, photo picker and gallery save are tested with stand-ins only.
+- Taking a photo with the camera is tested with stand-ins only.
 - There are no store screenshots.
 - All limits: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## License
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Except [FRAMEWORK.md](FRAMEWORK.md): all rights reserved.
 
 ## Author
 Built by [JEWKoh](https://github.com/JEWKoh).

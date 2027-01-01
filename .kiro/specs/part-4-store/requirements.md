@@ -15,15 +15,15 @@ Source of truth for contracts, limits and constants is SPEC.md (section 13 for t
 Areas: STORE (Android build, iOS config, CI, listing, policy, checklist), UI (the inset fix F-UI-14, described in `.kiro/specs/part-1-records/requirements.md`).
 
 Part 1 to 3 tests that Part 4 changes on purpose (the code batch updates them with the code, each in its own commit):
-- tests/config/app-config.test.ts, where `predictiveBackGestureEnabled` was false and the orientation was portrait.
+- tests/config/app-config.test.ts, where the orientation was portrait.
 - T-CI-012 and T-CI-004 only if the Maestro flow or Dependabot file changes; they keep their assertions.
 - The workflow tests that list workflow files (a check that every workflow is pinned) now see `store-check.yml`, `store-release.yml` and `pages.yml`.
 
 ## Android
 
-### F-STORE-01: Predictive back and unsaved changes   (Part 4)
+### F-STORE-01: Back and unsaved changes   (Part 4)
 
-- R1. `android.predictiveBackGestureEnabled` SHALL be true in app.json.
+- R1. THE app SHALL receive the back button and the back gesture on every supported Android version. `android.predictiveBackGestureEnabled` SHALL be false in app.json until React Native listens for back on Android 13 to 15 with it on (D-59).
 - R2. WHEN the user goes back from the add or edit form with unsaved changes (the Android back button, the back gesture or the Close button) THE form SHALL ask "Discard changes?" and SHALL leave only after "Discard".
 - R3. WHEN the form has no unsaved changes THE form SHALL close at once with no question. An open sheet or the photo viewer SHALL close first on back, and the form stays open.
 

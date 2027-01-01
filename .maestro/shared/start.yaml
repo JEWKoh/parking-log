@@ -1,0 +1,8 @@
+# A clean start: an empty list. A first start on a slow emulator can take a while, so wait up to 90 s.
+appId: io.github.jewkoh.parkinglog
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "No parking saved yet."
+    timeout: 90000

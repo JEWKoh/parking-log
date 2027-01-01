@@ -1,0 +1,23 @@
+# The script puts a database of the first version on the phone: Old Mall with five parkings on B2 from 70 days ago,
+# and one on B3 from yesterday (scripts/make-device-data.mjs).
+appId: io.github.jewkoh.parkinglog
+name: "T-DEV-006: data of the first version opens, old records expire and stay as usual levels"
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "B3, Lot NEW-1"
+    timeout: 90000
+- extendedWaitUntil:
+    notVisible: "B2, Lot OLD-1"
+    timeout: 30000
+- tapOn: "Add parking"
+- tapOn: "Choose building"
+- tapOn: "Old Mall"
+- assertVisible: "Use B2"
+- takeScreenshot: screenshots/technical/old-data
+- tapOn: "Use B2"
+- tapOn: "Lot number"
+- inputText: "46"
+- hideKeyboard
+- tapOn: "Save"
+- assertVisible: "B2, Lot 46"

@@ -1,0 +1,25 @@
+# Adds a building and one parking on level B1. Needs BUILDING and LOT. Every field is scrolled to first,
+# so the same steps work with the largest text and in landscape.
+appId: io.github.jewkoh.parkinglog
+---
+- tapOn: "Add parking"
+- tapOn: "Choose building"
+- tapOn: "Filter buildings"
+- inputText: ${BUILDING}
+- hideKeyboard
+- scrollUntilVisible:
+    element: Add ${BUILDING}
+- tapOn: Add ${BUILDING}
+- scrollUntilVisible:
+    element: "Choose level"
+- tapOn: "Choose level"
+- scrollUntilVisible:
+    element: "B1"
+- tapOn: "B1"
+- scrollUntilVisible:
+    element: "Lot number"
+- tapOn: "Lot number"
+- inputText: ${LOT}
+- hideKeyboard
+- tapOn: "Save"
+- assertVisible: B1, Lot ${LOT}

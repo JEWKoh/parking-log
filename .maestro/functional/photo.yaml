@@ -1,0 +1,42 @@
+# Journey 8 in UIUX.md: a photo helps me find the car. The photo comes from the phone's photo picker. The camera
+# itself is a manual check (docs/release-tests.md).
+appId: io.github.jewkoh.parkinglog
+name: "T-JNY-008: choose, open and remove a photo"
+---
+- runFlow: ../shared/start.yaml
+- addMedia:
+    - ../../assets/icon.png
+- tapOn: "Add parking"
+- tapOn: "Choose building"
+- tapOn: "Filter buildings"
+- inputText: "Test Mall"
+- hideKeyboard
+- tapOn: "Add Test Mall"
+- tapOn: "Choose level"
+- tapOn: "B1"
+- tapOn: "Lot number"
+- inputText: "12"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Choose photo"
+- tapOn: "Choose photo"
+# The picker is a screen of Android: a photo is described as "Photo taken on ...", the button as "Add (1)" or "Done".
+- tapOn: ".*taken on.*"
+- tapOn: 'Add \(1\)|Add|Done'
+- scrollUntilVisible:
+    element: "Open photo 1 of 1"
+- takeScreenshot: screenshots/journeys/8-photo
+- tapOn: "Open photo 1 of 1"
+- assertVisible: "Photo 1 of 1"
+- back
+- tapOn: "Save"
+- tapOn: "Test Mall"
+- scrollUntilVisible:
+    element: "Remove photo 1"
+- tapOn: "Remove photo 1"
+- assertVisible: 'Remove this photo\?'
+- tapOn:
+    id: "android:id/button1"
+- assertNotVisible: "Open photo 1 of 1"
+- tapOn: "Save"
+- assertVisible: "B1, Lot 12"
